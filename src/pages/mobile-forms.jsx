@@ -1,13 +1,3 @@
-import {
-  defaultSupplierCountry, withAccountBank, restoreBankDirectoryFields,
-  personalCertificateTypes, personalCertificatePhotoFields,
-} from './mobile-edit-rules.js';
-import { contactFieldError, inviteFormError } from './mobile-form-rules.js';
-export {
-  bankError, bankFieldError, blankBank, registrationBankError,
-  registrationBasicError, registrationContactError,
-} from './mobile-form-rules.js';
-export { fieldsFor } from './mobile-form-schema.js';
 import { usePanelState } from './mobile-motion.jsx';
 import { Actions, AttachmentLink, PickerHeading, ReferencePicker, CardActions, RecordCard, RecordCollection, Confirm, DateSheet, FullscreenPanel, OptionSheet, Overlay, Row, Section, UploadField } from '../components/mobile/index.js';
 import React, { useEffect, useRef, useState } from 'react';
@@ -16,10 +6,18 @@ import { ChangeTag, Field } from './mobile-ui.jsx';
 import { bankNames, bankDirectory, branches, people, permissionGroups, supplierTypes } from './mobile-data.js';
 import { createSessionId, useDirtyForm, useBackLayer, attachmentFiles, attachmentName } from './mobile-interaction.jsx';
 import { fieldIssue, focusFormError } from '../components/mobile/validation.js';
-
+import {
+  defaultSupplierCountry, withAccountBank, restoreBankDirectoryFields,
+  personalCertificateTypes, personalCertificatePhotoFields,
+} from './mobile-edit-rules.js';
+import { contactFieldError, inviteFormError } from './mobile-form-rules.js';
 import { recognizeCompanyLicense } from './mobile-document-recognition.js';
 
-
+export {
+  bankError, bankFieldError, blankBank, registrationBankError,
+  registrationBasicError, registrationContactError,
+} from './mobile-form-rules.js';
+export { fieldsFor } from './mobile-form-schema.js';
 export function BankFields({ bank, setBank, company = true, proofRequired = company, onCancel, layout }) {
   const [picker, setPicker] = useState(null);
   const guard = useDirtyForm(bank);
