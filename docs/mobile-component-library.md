@@ -20,7 +20,7 @@
 | 地址、目录 | `AddressForm`、`ReferencePicker` | 地址读取调用方的省、市、区县目录 `regions`，通过 `sheet` 以半屏形式打开，保留分级搜索、详细地址、旧草稿回显及离开确认。目录支持卡片字段、搜索前空态、即时选择和选中后确认。 |
 | 前后值对比 | `ComparisonField` | 调用方传入字段名、当前值、上一值和变更标记。当前值在上，原值在下。银行维护与供应商资料变更共用。 |
 
-业务适配集中在 [mobile-ui.jsx](../src/pages/mobile-ui.jsx)。供应商状态映射、注册步骤、筛选字段名称以及原型字段的键盘配置由适配层传给通用组件。
+页面适配集中在 [mobile-ui.jsx](../src/pages/mobile-ui.jsx)，负责注册步骤、筛选字段名称及原型字段的键盘配置。供应商状态映射与供应商身份卡片由 [supplier-primitives.jsx](../src/components/mobile/supplier-primitives.jsx) 管理，并通过 [supplier.js](../src/components/mobile/supplier.js) 作为业务组件出口；`mobile-ui.jsx` 保留兼容导出，避免改动现有页面调用。
 
 ## 页面控制器边界
 
