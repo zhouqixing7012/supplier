@@ -280,7 +280,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     supplier, selectedId, management, notify, go, select, listReturn, returnToList, views, setBatchError,
   });
   const {
-    newInviter, peoplePicker, setPeoplePicker, reinvitePrompt, historicalTarget,
+    newInviter, peoplePicker, setPeoplePicker, reinvitePrompt, setReinvitePrompt, historicalTarget,
     sendHistoricalInvite, registerHistoricalAccount, submitNewInvitation, confirmReinvite,
     selectInviter, submitSingleInviter, confirmBatchInviter,
   } = invitation;
