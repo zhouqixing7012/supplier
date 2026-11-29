@@ -296,11 +296,11 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     saveRating, returnFromRating,
   } = detailController;
   const bankController = useSupplierBankController({
-    scene, mapParams, supplier, management, notify, notifyField, go, returnToList,
+    scene, mapParams, supplier, management, notify, go, returnToList,
     setConfirm, createId: createSessionId, clone,
   });
   const {
-    banks, bankCounts, isOriginalBasicBank, bankLeaving, editingBank, setEditingBank,
+    banks, bankCounts, isOriginalBasicBank, effectiveBasicBankDeleteError, bankLeaving, editingBank, setEditingBank,
     bankForm, setBankForm, showBankForm, openAddBank, openEditBank,
     requestDeleteBank, deleteBank, leaveBank, cancelBankLeave, confirmBankLeave,
     submitBankChanges, saveBank, saveStandaloneBank, leaveBankForm,
@@ -507,7 +507,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     {scene.startsWith('approval') && <Approval actions={approvalActions} type={supplier.pendingInformation ? '资料变更' : '注册'} supplier={shot ? { ...supplier, name: '北京初然文化传媒有限公司827583' } : supplier} history={scene === 'approval-history'} number={shot?.time === '194516' ? 'SUP202610140006' : 'SUP202610140004'} showSupplier={!shot || shot.time !== '194516'} onPreview={preview} />}
     {['bank', 'bank-tip'].includes(scene) && <>
       <Section title="供应商信息"><Row label="供应商名称">{supplier.name}</Row><Row label="供应商类型">{supplier.type}</Row></Section>
-      <RecordCollection title="银行信息" count={banks.length} emptyText="暂无银行信息" addLabel="添加银行账户" onAdd={openAddBank}>{banks.map((b, i) => <BankChangeCard key={b.id} id={'mobile-bank-' + b.id} before={supplier.banks} bank={b} deleteDisabledReason={isOriginalBasicBank(b) && b.change !== '删除' ? '企业供应商基本账户不可删除' : ''} onPreview={preview} onEdit={b.change === '删除' ? undefined : () => openEditBank(b, i)} onDelete={isOriginalBasicBank(b) || b.change === '删除' ? undefined : () => requestDeleteBank(i)} />)}</RecordCollection>
+      <RecordCollection title="银行信息" count={banks.length} emptyText="暂无银行信息" addLabel="添加银行账户" onAdd={openAddBank}>{banks.map((b, i) => <BankChangeCard key={b.id} id={'mobile-bank-' + b.id} before={supplier.banks} bank={b} deleteDisabledReason={isOriginalBasicBank(b) && b.change !== '删除' ? effectiveBasicBankDeleteError : ''} onPreview={preview} onEdit={b.change === '删除' ? undefined : () => openEditBank(b, i)} onDelete={isOriginalBasicBank(b) || b.change === '删除' ? undefined : () => requestDeleteBank(i)} />)}</RecordCollection>
       {!showBankForm && <Actions className="m-bank-submit-actions" items={[{ label: '提交审批', disabled: !bankCounts.total, onClick: submitBankChanges }]} />}
       {bankLeaving && <Confirm title="银行变更待提交" text="银行信息尚未提交审批，已保存内容将保留，可稍后继续处理。" cancelLabel="继续处理" confirmLabel="确认离开" onCancel={cancelBankLeave} onConfirm={confirmBankLeave} />}
 
