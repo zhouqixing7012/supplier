@@ -148,6 +148,20 @@ try {
     await sheet.getByRole('button', { name: '个人', exact: true }).click();
     assert.equal(await page.getByRole('combobox', { name: '供应商类型' }).textContent(), '个人');
   });
+  await check('组件库供应商卡片复用列表组件并保留操作和批量选择', async () => {
+    await goto('mobile/components');
+    await page.getByRole('navigation', { name: '组件分类' }).getByRole('button', { name: '供应商资料', exact: true }).click();
+    await page.getByRole('navigation', { name: '供应商资料示例' }).getByRole('button', { name: '供应商卡片', exact: true }).click();
+    const card = page.locator('#root .m-supplier-list .m-supplier-card').filter({ hasText: '示例办公用品供应商' });
+    await card.waitFor();
+    await card.getByRole('button', { name: '更多操作', exact: true }).click();
+    const sheet = page.getByRole('dialog', { name: '更多操作', exact: true });
+    await sheet.getByRole('button', { name: '评分', exact: true }).click();
+    await page.getByRole('status').filter({ hasText: '示例操作：评分' }).waitFor();
+    await button('演示批量选择').click();
+    await card.getByRole('checkbox', { name: '选择示例办公用品供应商' }).check();
+    assert.ok(await page.getByRole('status').filter({ hasText: '已选择 1 项' }).isVisible());
+  });
   await check('组件库地址逐级搜索并回填，取消编辑保留原值', async () => {
     await goto('mobile/components');
     await button('地址与目录').click();
