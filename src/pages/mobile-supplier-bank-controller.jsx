@@ -5,10 +5,11 @@ import { useBackLayer, useDirtyForm } from './mobile-interaction.jsx';
 import { effectiveBasicBankDeleteError, isEffectiveBasicBankAccount } from './mobile-edit-rules.js';
 import { usePanelState } from './mobile-motion.jsx';
 import { bankFieldError, blankBank } from './mobile-forms.jsx';
+import { focusFormError } from '../components/mobile/validation.js';
 import { canChangeSupplier } from './mobile-rules.js';
 
 export function useSupplierBankController({
-  scene, mapParams, supplier, management, notify, notifyField, go, returnToList,
+  scene, mapParams, supplier, management, notify, go, returnToList,
   setConfirm, createId, clone,
 }) {
   const [banks, setBanks] = useState(() => management.getBankDraft(supplier.id));
@@ -35,6 +36,13 @@ export function useSupplierBankController({
 
   const bankGuard = useDirtyForm(banks, false);
   const bankFormGuard = useDirtyForm(bankForm, showBankForm || scene.startsWith('bank-form'));
+  useBackLayer(['bank', 'bank-tip'].includes(scene), leaveBank);
+  useBackLayer(showBankForm, () => bankFormGuard.leave(() => setShowBankForm(false)));
+
+  function notifyField(error) {
+    notify(error.message, false);
+    focusFormError(error);
+  }
 
   function persistBanks(entries, message = '账户已保存，待提交审批') {
     const result = management.saveBankDraft(supplier.id, entries);
@@ -141,7 +149,7 @@ export function useSupplierBankController({
   }
 
   return {
-    banks, bankCounts, isOriginalBasicBank, bankLeaving, editingBank, setEditingBank,
+    banks, bankCounts, isOriginalBasicBank, effectiveBasicBankDeleteError, bankLeaving, editingBank, setEditingBank,
     bankForm, setBankForm, showBankForm, openAddBank, openEditBank,
     requestDeleteBank, deleteBank, leaveBank, cancelBankLeave, confirmBankLeave,
     submitBankChanges, saveBank, saveStandaloneBank, leaveBankForm,
