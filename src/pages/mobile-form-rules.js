@@ -62,8 +62,8 @@ export function registrationBasicError(basic, { shot, identityReadOnly, duplicat
       if (missing) return fieldIssue(missing[1], '请上传' + missing[1]);
     }
     if (key === 'email' && checkPersonalEmail && basic.email && !validEmail(basic.email)) return fieldIssue(label, '请输入正确的邮箱格式');
-    if (key === 'capital' && basic.capital && !/^\\d+$/.test(basic.capital)) return fieldIssue(label, '注册资金只支持整数');
-    if (key === 'companyPhone' && basic.companyPhone && !/^(1\\d{10}|\\d{3,4}-?\\d{8})$/.test(basic.companyPhone)) {
+    if (key === 'capital' && basic.capital && !/^\d+$/.test(basic.capital)) return fieldIssue(label, '注册资金只支持整数');
+    if (key === 'companyPhone' && basic.companyPhone && !/^(1\d{10}|\d{3,4}-?\d{8})$/.test(basic.companyPhone)) {
       return fieldIssue(label, '公司电话须为11位手机号或区号加8位号码');
     }
   }
@@ -88,7 +88,7 @@ export function inviteFormError(data) {
   for (const [key, label] of [['type', '供应商类型'], ['name', '供应商名称'], ['contact', '联系人姓名'], ['email', '邮箱'], ['phone', '手机号']]) {
     const message = !data[key].trim() ? '请填写' + label
       : key === 'email' && !validEmail(email) ? '请输入正确的邮箱格式'
-        : key === 'phone' && !/^1\\d{10}$/.test(data.phone) ? '请输入11位手机号' : '';
+        : key === 'phone' && !/^1\d{10}$/.test(data.phone) ? '请输入11位手机号' : '';
     if (message) return fieldIssue(label, message);
   }
 }
