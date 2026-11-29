@@ -766,7 +766,7 @@ html:has(.m-query-list) { overscroll-behavior-y: none; }
 .mobile-page .m-card-actions > button > svg { width: 18px; height: 18px; }
 .mobile-page .m-card-actions > button.m-action-danger { color: var(--m-danger-text); background: transparent; }
 .mobile-page .m-card-actions > button:disabled { opacity: .5; }
-.mobile-page .m-card-actions-split > button:first-child { margin-right: auto; font-weight: 600; }
+.mobile-page .m-card-actions-split > button:first-child { margin-right: auto; }
 .mobile-page:not(.m-shot) :is(.m-card-body, .m-entity-card):has(> .m-card-actions),
 .mobile-page:not(.m-shot) .m-section:has(> .m-section-content > .m-card-actions) { padding-bottom: 0; }
 .mobile-page .m-row:has(+ .m-card-actions) { border-bottom: 0; }
