@@ -1,7 +1,8 @@
 import React from 'react';
 import { AttachmentLink, RecordCard, RecordCollection, Row, Section, Tabs } from '../components/mobile/index.js';
 import { SupplierIdentityCard } from './mobile-ui.jsx';
-import { BankCard, fieldsFor } from './mobile-forms.jsx';
+import { BankCard } from './mobile-forms.jsx';
+import { fieldsFor } from './mobile-form-schema.js';
 import { QualificationInfo, qualificationFields } from './mobile-qualifications.jsx';
 import { ChangeBadge, contactFields, informationChangeGroups, InlineChangeField } from './mobile-changes.jsx';
 import { SwipeArea } from './mobile-interaction.jsx';
