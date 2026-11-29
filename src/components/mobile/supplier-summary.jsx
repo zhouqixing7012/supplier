@@ -4,7 +4,7 @@ import { Checkbox } from './fields.jsx';
 import { CardActions } from './layout.jsx';
 import { MotionPresence } from '../../pages/mobile-motion.jsx';
 import { readMobileRoute } from '../../pages/mobile-prototype-runtime.js';
-import { StatusTag } from '../../pages/mobile-ui.jsx';
+import { StatusTag } from './supplier-primitives.jsx';
 import { canSelectSupplierForBatch, displayCertificateNumber, supplierListActions } from '../../pages/mobile-rules.js';
 
 async function copySupplierName(name) {
