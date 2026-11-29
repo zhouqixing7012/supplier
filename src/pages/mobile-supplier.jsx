@@ -35,6 +35,7 @@ import { runMotion, useMotionStructure, usePanelState, MotionPresence } from './
 import { routeMotion } from './mobile-motion.js';
 import { useSupplierListController } from './mobile-supplier-list-controller.jsx';
 import { useSupplierRegistrationController } from './mobile-supplier-registration-controller.jsx';
+import { useSupplierInvitationController } from './mobile-supplier-invitation-controller.jsx';
 
 const reviewEnabled = import.meta.env.VITE_MOBILE_REVIEW === 'true';
 
@@ -273,7 +274,16 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     scene, shot, views, mapParams, suppliers, management, notify, go, select, listReturn,
     setActiveRating, setRatingReturn, setConfirm, currentInviter,
   });
-  const [reinvitePrompt, setReinvitePrompt] = useState(null);
+  const invitation = useSupplierInvitationController({
+    scene, initialPeoplePicker: mapParams.panel === 'people',
+    historicalDemo: mapParams.historyDemo === '1',
+    supplier, selectedId, management, notify, go, select, listReturn, returnToList, views, setBatchError,
+  });
+  const {
+    newInviter, peoplePicker, setPeoplePicker, reinvitePrompt, historicalTarget,
+    sendHistoricalInvite, registerHistoricalAccount, submitNewInvitation, confirmReinvite,
+    selectInviter, submitSingleInviter, confirmBatchInviter,
+  } = invitation;
   const [tip, setTip] = useState(['bank-tip', 'approval-tip'].includes(scene));
   const [debug, setDebug] = useState(false);
   const [banks, setBanks] = useState(() => management.getBankDraft(supplier.id));
@@ -294,8 +304,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   }, [showBankForm, banks]);
   const [permissions, setPermissions] = useState(() => scene === 'permissions-added' ? [{ id: 'p2', group: '集团权限', category: '集团其他业务', note: '', change: '新增' }, ...clone(supplier.permissions)] : clone(supplier.permissions));
   const [permissionForm, setPermissionForm] = usePanelState(false);
-  const [newInviter, setNewInviter] = useState(scene === 'inviter-selected' ? '周辉' : '');
-  const [peoplePicker, setPeoplePicker] = usePanelState(mapParams.panel === 'people');
   const [changePreviewTab, setChangePreviewTab] = useState(0);
   const registrationScene = scene.startsWith('register') || ['expiry', 'address', 'region'].includes(scene);
   const [addressOpen, setAddressOpen] = usePanelState(registrationScene && mapParams.panel === 'address');
@@ -333,7 +341,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const bankGuard = useDirtyForm(banks, false);
   const bankFormGuard = useDirtyForm(bankForm, showBankForm || scene.startsWith('bank-form'));
   const permissionsGuard = useDirtyForm(permissions, scene.startsWith('permissions'));
-  const inviterGuard = useDirtyForm(newInviter, scene.startsWith('inviter'));
   useBackLayer(['bank', 'bank-tip'].includes(scene), leaveBank);
   useBackLayer(showBankForm, () => bankFormGuard.leave(() => setShowBankForm(false)));
   useBackLayer(!!permissionForm, () => window.dispatchEvent(new CustomEvent('mobile-close-permission')));
@@ -417,7 +424,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     if (action.type === 'batch-inviter') {
       const result = management.changeInviters(action.ids, action.inviter, { batch: true });
       if (result.error) return result.title ? setBatchError({ title: result.title, text: result.error }) : notify(result.error);
-      inviterGuard.accept(); views.mine = { ...views.mine, batch: false, checked: [] }; views.batchInviterIds = []; notify('已更新' + result.count + '家供应商的邀请人'); go('mine');
+      confirmBatchInviter(action);
     }
     if (action.type === 'delete') {
       const result = management.deleteSuppliers(action.ids, { mine, administrator: adminScene });
@@ -465,33 +472,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     savedBankCard.current = 'mobile-bank-' + entry.id;
     bankFormGuard.accept(); setShowBankForm(false); setEditingBank(-1);
   }
-  const historicalToken = scene === 'historical-account' ? new URLSearchParams(readMobileSearch()).get('invitation') : null;
-  const historicalTarget = historicalDemo && management.historicalInviteTarget(historicalToken);
-
-  function sendHistoricalInvite(data, accept) {
-    if (!historicalDemo) return notify('当前记录不能重新邀请注册账号');
-    const result = management.sendHistoricalInvite(selectedId, data);
-    if (result.error) return notify(result.error);
-    accept();
-    notify('演示链接已生成，未发送邮件');
-    go('detail');
-  }
-
-  function registerHistoricalAccount({ account }) {
-    const result = management.registerHistoricalAccount(historicalToken, account);
-    if (result.error) return notify(result.error);
-    notify('演示账号已注册');
-    go('portal');
-  }
-
-  function submitInvitation(data, target) {
-    const result = management.invite(data, target?.id);
-    if (result.error) return notify(result.error);
-    select(result.id);
-    setReinvitePrompt(null); notify(target ? '已重新邀请' : '邀请已提交');
-    go(scene === 'invite-again' ? listReturn.current : 'mine');
-  }
-
   function sendPortalCode() {
     const result = portalApi.sendAuthCode(portal.email, passwordScreen ? undefined : portal.account);
     if (result.message) return portalError(result.field, result.message);
@@ -582,7 +562,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     {['bank-select', 'branch-select', 'people', 'people-empty'].includes(scene) && <ReferenceList mode={scene.startsWith('people') ? 'confirm' : 'immediate'} kind={scene.startsWith('people') ? 'people' : scene === 'bank-select' ? 'bank' : 'branch'} selected={scene === 'branch-select' ? exampleBank.branch : ''} initialSearch={scene === 'people' ? '周' : ''} onConfirm={v => { notify('已选择' + v); go(scene.startsWith('people') ? 'inviter-selected' : 'bank-form-selected'); }} />}
     {scene.startsWith('permissions') && <><Section title="供应商信息"><Row label="供应商名称">{supplier.name}</Row><Row label="供应商类型">{supplier.type}</Row></Section><RecordCollection title="分配权限" count={permissions.length} emptyText="暂无权限记录" addLabel="新增权限" onAdd={() => setPermissionForm({ index: -1 })}>{permissions.map((p, i) => <PermissionCard key={p.id} data={p} onEdit={p.change === '删除' ? undefined : () => setPermissionForm({ data: p, index: i })} onDelete={p.change === '删除' ? undefined : () => setConfirm({ type: 'delete-permission', index: i, text: '是否删除该权限？提交后生效。' })} />)}</RecordCollection>{!permissionForm && <Actions items={[{ label: '提交变更', onClick: () => { const result = management.submitPermissions(supplier.id, permissions, { mine: returnToList() === 'mine' }); if (result.error) return notify(result.error); notify('原型演示：权限分配已提交，等待审批'); go(returnToList()); } }]} />}</>}
     {(scene === 'permission-form' || permissionForm) && <div className={permissionForm ? 'm-fullscreen-panel' : ''}>{permissionForm && <Header title="编辑供应商权限" onBack={() => window.dispatchEvent(new CustomEvent('mobile-close-permission'))} />}<PermissionForm initial={permissionForm?.data} notify={notify} onCancel={() => permissionForm ? setPermissionForm(false) : go('permissions')} onSave={p => { if (permissions.some((x, i) => i !== permissionForm?.index && x.change !== '删除' && x.group === p.group && x.category === p.category)) return notify('该权限已存在'); const next = { ...p, id: permissionForm?.data?.id || createSessionId(), change: permissionForm?.index >= 0 && permissionForm?.data?.change !== '新增' ? '修改' : '新增' }; setPermissions(permissionForm?.index >= 0 ? permissions.map((x, i) => i === permissionForm.index ? next : x) : [next, ...permissions]); permissionForm ? setPermissionForm(false) : go('permissions-added'); }} /></div>}
-    {scene.startsWith('inviter') && scene !== 'inviter-batch' && <><Section title="供应商信息"><Row label="供应商名称">{supplier.name}</Row><Row label="供应商类型">{supplier.type}</Row></Section><Section title="申请人信息" className="m-inviter-applicants"><Row label="原邀请人">{supplier.inviter}</Row><Field label="新邀请人" required placeholder={shot ? undefined : "请选择"} value={newInviter} onPick={() => setPeoplePicker(true)} />{supplier.mode !== '历史供应商' && <aside className="m-inviter-note"><p>审批提醒</p><ol><li>原邀请人在职：由原邀请人审批。</li><li>原邀请人离职：由原部门领导审批。</li><li>原部门无法查询：由异常管理员审批。</li><li>发起人是原邀请人：直接通过。</li></ol></aside>}</Section><Actions items={[{ label: '提交', onClick: () => { const result = management.changeInviters([supplier.id], newInviter); if (result.error) return notify(result.error); notify('原型演示：邀请人变更已提交'); go(returnToList()); } }]} /></>}
+    {scene.startsWith('inviter') && scene !== 'inviter-batch' && <><Section title="供应商信息"><Row label="供应商名称">{supplier.name}</Row><Row label="供应商类型">{supplier.type}</Row></Section><Section title="申请人信息" className="m-inviter-applicants"><Row label="原邀请人">{supplier.inviter}</Row><Field label="新邀请人" required placeholder={shot ? undefined : "请选择"} value={newInviter} onPick={() => setPeoplePicker(true)} />{supplier.mode !== '历史供应商' && <aside className="m-inviter-note"><p>审批提醒</p><ol><li>原邀请人在职：由原邀请人审批。</li><li>原邀请人离职：由原部门领导审批。</li><li>原部门无法查询：由异常管理员审批。</li><li>发起人是原邀请人：直接通过。</li></ol></aside>}</Section><Actions items={[{ label: '提交', onClick: submitSingleInviter }]} /></>}
     {scene === 'inviter-batch' && <>
       {batchInviterIds.length ? <>
         <Section title="供应商信息" collapsible={false}><div className="m-batch-supplier-list">{suppliers.filter(s => batchInviterIds.includes(s.id)).map(s => <article key={s.id} className="m-batch-supplier"><h3>{s.name}</h3><Row label="供应商类型">{s.type}</Row></article>)}</div></Section>
@@ -590,22 +570,14 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
         <Actions items={[{ label: '提交', onClick: () => { if (!newInviter) return notify('请选择新邀请人'); setConfirm({ type: 'batch-inviter', ids: [...batchInviterIds], inviter: newInviter, text: '确认将所选' + batchInviterIds.length + '家供应商的邀请人变更为「' + newInviter + '」？' }); } }]} />
       </> : <><Empty text="请先从我的邀请选择供应商" /></>}
     </>}
-    {peoplePicker && <FullscreenPanel title="选择新邀请人" onBack={() => setPeoplePicker(false)}><ReferenceList kind="people" includeCurrent={supplier.mode === '历史供应商'} mode="confirm" selected={newInviter} onConfirm={v => { setNewInviter(v); setPeoplePicker(false); }} /></FullscreenPanel>}
+    {peoplePicker && <FullscreenPanel title="选择新邀请人" onBack={() => setPeoplePicker(false)}><ReferenceList kind="people" includeCurrent={supplier.mode === '历史供应商'} mode="confirm" selected={newInviter} onConfirm={selectInviter} /></FullscreenPanel>}
     {scene === 'invite-historical' && (historicalDemo && canInviteHistoricalSupplier(supplier, currentInviter) ? <InviteForm lockIdentity
       initial={{ type: supplier.type, name: supplier.name, contact: supplier.historicalInvite?.contact || '', email: supplier.historicalInvite?.email || '', phone: supplier.historicalInvite?.phone || '' }}
       notify={notify} onSave={sendHistoricalInvite} /> : <Empty text="请由交接后的邀请人办理历史供应商账号注册" />)}
     {scene === 'historical-account' && (historicalTarget ? <SupplierAccountRegistration invitation={historicalTarget}
       accounts={management.listAccounts({ historical: true })} onComplete={registerHistoricalAccount} />
       : <Empty text="该地址已失效，请联系邀请人重新邀请！" />)}
-    {['invite', 'invite-again'].includes(scene) && <InviteForm historical={!!shot} initial={scene === 'invite-again' ? { type: supplier.type, name: supplier.name, contact: supplier.contact, email: supplier.email, phone: supplier.phone } : undefined} notify={notify} onSave={data => {
-      if (scene === 'invite-again') return submitInvitation(data, supplier);
-      const candidate = data.type === supplierTypes[1] ? undefined : management.findReinvite(data.name);
-      if (candidate) {
-        setReinvitePrompt({ data: clone(data), recordId: candidate.id });
-        return;
-      }
-      submitInvitation(data);
-    }} />}
+    {['invite', 'invite-again'].includes(scene) && <InviteForm historical={!!shot} initial={scene === 'invite-again' ? { type: supplier.type, name: supplier.name, contact: supplier.contact, email: supplier.email, phone: supplier.phone } : undefined} notify={notify} onSave={submitNewInvitation} />}
     {portalRegistration && !accountRegistered && (registrationInvitation ? <SupplierAccountRegistration invitation={registrationInvitation} accounts={management.listAccounts()} onComplete={account => {
       const result = management.registerInvitedAccount(registrationInvitation, account);
       if (result.error) return notify(result.error);
@@ -653,11 +625,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
       { label: '代注册', icon: <ClipboardPenLine aria-hidden="true" />, secondary: true, onClick: () => openRegistration('register') },
       { label: '邀请注册', icon: <Send aria-hidden="true" />, primary: true, onClick: () => openRegistration('invite') },
     ]} />}
-    {reinvitePrompt && <Confirm title="重新邀请" className="m-reinvite-prompt" text="您名下存在同名且为邀请中或草稿的供应商，是否重新进行邀请。" cancelLabel="取消" confirmLabel="重新邀请" onCancel={() => setReinvitePrompt(null)} onConfirm={() => {
-      const target = management.findReinvite(reinvitePrompt.data.name);
-      if (!target || target.id !== reinvitePrompt.recordId) { setReinvitePrompt(null); return notify('该供应商状态或归属已变化，请重新提交邀请信息'); }
-      submitInvitation(reinvitePrompt.data, target);
-    }} />}
+    {reinvitePrompt && <Confirm title="重新邀请" className="m-reinvite-prompt" text="您名下存在同名且为邀请中或草稿的供应商，是否重新进行邀请。" cancelLabel="取消" confirmLabel="重新邀请" onCancel={() => setReinvitePrompt(null)} onConfirm={confirmReinvite} />}
     {exportOpen && <SupplierExport suppliers={matching} initial={filters} query={search} busy={exportBusy} onExport={performExport} onClose={closeExport} />}
     {sheet === 'more' && <ActionSheet title="更多操作" onClose={() => setSheet(null)}>{canChangeSupplier(supplier) && [['分配权限', 'permissions'], ['变更邀请人', 'inviter']].map(([label, route]) => <button key={route} onClick={() => { setSheet(null); go(route); }}>{label}</button>)}{canRateSupplier(supplier) && <button onClick={() => { setSheet(null); startScore(supplier); }}>评分</button>}<button onClick={() => { setSheet(null); go('detail-approval'); }}>查看审批进度</button><button className="cancel" onClick={() => setSheet(null)}>取消</button></ActionSheet>}
     {sheet?.kind === 'attachment' && <AttachmentViewer value={sheet.name} onClose={() => setSheet(null)} />}
