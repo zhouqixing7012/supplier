@@ -10,6 +10,7 @@ import { SwipeArea, attachmentName } from './mobile-interaction.jsx';
 import { canChangeSupplier, canRateSupplier, canReinviteSupplier, displayCertificateNumber, supplierAccount } from './mobile-rules.js';
 
 import { runMotion } from './mobile-motion.jsx';
+import { Approval } from './mobile-approval-view.jsx';
 import { SupplierSummary } from '../components/mobile/supplier-summary.jsx';
 
 export function SupplierList({ suppliers, mine = false, batch = false, checked, setChecked, onDetail, onBank, onMore, onInviter, onReinvite, onEdit, onEditAll, onDelete, onScore, admin = false, currentInviter = '', filtered = false, copyFeedback }) {
