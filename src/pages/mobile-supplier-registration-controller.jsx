@@ -17,7 +17,7 @@ const clone = value => structuredClone(value);
 
 export function useSupplierRegistrationController({
   scene, shot, mapParams, snapshot, supplier, selectedId, management, notify, go, select, ownSupplier,
-  editingBank, registerBankForm, setRegisterBankForm, setRegisterBankPicker, setEditingBank,
+  editingBank, setRegisterBankPicker, setEditingBank,
 }) {
   const mappedStep = /^[0-3]$/.test(mapParams.step) ? Number(mapParams.step) : undefined;
   const editingRegistration = ['register-edit', 'register-edit-all'].includes(scene);
@@ -65,6 +65,7 @@ export function useSupplierRegistrationController({
     }
     : { type: supplierTypes[0], supplierName: '', registerEmail: '', country: defaultSupplierCountry(supplierTypes[0]) });
 
+  const [registerBankForm, setRegisterBankForm] = useState(() => blankBank(basic.supplierName));
   const editSteps = informationSteps(basic.type === supplierTypes[1]);
   const stepIndex = editSteps.indexOf(step);
   const previousStepActions = stepIndex > 0 ? [
@@ -224,6 +225,7 @@ export function useSupplierRegistrationController({
 
   return {
     editingRegistration, editingAll, editBaseline, portalRegistration, registrationInvitation,
+    registerBankForm, setRegisterBankForm, editSteps,
     accountRegistered, setAccountRegistered, isRegistration,
     returnPreview, previewTab, setPreviewTab, step, stepsExpanded, setStepsExpanded, changeStep,
     basic, setBasic, stepIndex, previousStepActions,
