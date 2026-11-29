@@ -34,8 +34,6 @@
 
 现有供应商银行账户维护与变更流程由 [mobile-supplier-bank-controller.jsx](../src/pages/mobile-supplier-bank-controller.jsx) 管理，包含银行草稿、账户新增编辑删除、基本账户删除限制、字段校验、变更提交、返回确认和编辑表单保护。`BankFields`、`BankChangeCard` 继续负责表单与卡片展示；注册流程中的银行资料仍由注册控制器管理，并复用银行字段及目录规则。
 
-现有供应商银行账户维护与变更流程由 [mobile-supplier-bank-controller.jsx](../src/pages/mobile-supplier-bank-controller.jsx) 管理，包含银行草稿、账户新增编辑删除、基本账户删除限制、字段校验、变更提交、返回确认和编辑表单保护。`BankFields`、`BankChangeCard` 继续负责表单与卡片展示；注册流程中的银行资料仍由注册控制器管理，并复用银行字段及目录规则。
-
 ## 供应商业务组件
 
 业务组件通过 [supplier.js](../src/components/mobile/supplier.js) 引用，预览复用原型页面中的实现。字段、审批和账户处理规则继续由各业务模块维护。
