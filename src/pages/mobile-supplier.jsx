@@ -12,7 +12,8 @@ import { Field, RegistrationSteps, ScreenshotTip, SearchBox } from './mobile-ui.
 import { BankCard, BankFields, BasicFields, ContactFields, InviteForm, PermissionForm, ReferenceList, bankFieldError, blankBank, filledBasic, registrationBasicError, registrationBankError, registrationContactError } from './mobile-forms.jsx';
 import { focusFormError } from '../components/mobile/validation.js';
 import { Approval } from './mobile-approval-view.jsx';
-import { BankApplication, FilterView, PermissionCard, RatingList, SupplierDetail, SupplierList } from './mobile-views.jsx';
+import { SupplierDetail, PermissionCard, RatingList } from './mobile-supplier-detail.jsx';
+import { BankApplication, FilterView, SupplierList } from './mobile-views.jsx';
 import { exampleBank, screenshotScenes, supplierTypes } from './mobile-data.js';
 import { BankApplicationForm, RatingEditor, RatingOperations, RatingWorkspace, ratingDetailDemo } from './mobile-workflows.jsx';
 import { InteractionProvider, SwipeArea, useInteraction, useDirtyForm, useBackLayer, usePageIsolation, useScrollAway, attachmentName } from './mobile-interaction.jsx';
