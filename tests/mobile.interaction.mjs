@@ -673,6 +673,19 @@ try {
     await page.locator('#root [data-scene="mine"]').waitFor();
     assert.match(await card('代注册草稿').innerText(), /邀请中.*13800000023/s);
     assert.equal(await card('代注册草稿').count(), 1);
+
+    await button('邀请注册').click();
+    await choose('供应商类型', '企业供应商');
+    for (const [label, value] of [['供应商名称', supplierName], ['联系人姓名', '重复邀请联系人'], ['邮箱', 'duplicate-reinvite@example.invalid'], ['手机号', '13800000024']]) {
+      await field(label).fill(value);
+    }
+    await button('提交').click();
+    const duplicatePrompt = page.locator('#root').getByRole('dialog', { name: '重新邀请', exact: true });
+    await duplicatePrompt.waitFor();
+    await duplicatePrompt.getByRole('button', { name: '重新邀请', exact: true }).click();
+    await page.locator('#root [data-scene="mine"]').waitFor();
+    assert.match(await card(supplierName).innerText(), /邀请中.*duplicate-reinvite@example.invalid/s);
+    assert.equal(await card(supplierName).count(), 1);
   });
   await check('系统返回先关闭选择层而非跳离填写页', async () => {
     await goto('mobile'); await button('邀请注册').click(); await page.locator('#root').getByRole('combobox', { name: '供应商类型', exact: true }).click(); await page.goBack(); await page.waitForURL(/#\/mobile\/invite$/); assert.equal(await page.locator('#root').getByRole('dialog').count(), 0); await page.goBack(); await page.locator('#root [data-scene="query"]').waitFor();
