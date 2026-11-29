@@ -2,7 +2,7 @@ import React from 'react';
 import { ComparisonField, AttachmentLink, Section } from '../components/mobile/index.js';
 import { bankChange } from './mobile-bank-changes.js';
 import { qualificationFields } from './mobile-qualifications.jsx';
-import { fieldsFor } from './mobile-forms.jsx';
+import { fieldsFor } from './mobile-form-schema.js';
 import { displayCertificateNumber } from './mobile-rules.js';
 import { supplierTypes } from './mobile-data.js';
 import { attachmentName } from './mobile-interaction.jsx';
