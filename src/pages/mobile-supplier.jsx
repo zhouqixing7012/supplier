@@ -9,7 +9,7 @@ import { createSessionId } from './mobile-interaction.jsx';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Check, Send, ClipboardPenLine, Landmark, Download, Filter, Plus, Search, Signal, Wifi, Battery, X } from 'lucide-react';
 import { Field, RegistrationSteps, ScreenshotTip, SearchBox } from './mobile-ui.jsx';
-import { BankCard, BankFields, BasicFields, ContactFields, InviteForm, PermissionForm, ReferenceList, bankFieldError, blankBank, filledBasic, registrationBasicError, registrationBankError, registrationContactError } from './mobile-forms.jsx';
+import { BankCard, BankFields, BasicFields, ContactFields, InviteForm, PermissionForm, ReferenceList, bankFieldError, blankBank, filledBasic } from './mobile-forms.jsx';
 import { focusFormError } from '../components/mobile/validation.js';
 import { Approval } from './mobile-approval-view.jsx';
 import { SupplierDetail, PermissionCard, RatingList } from './mobile-supplier-detail.jsx';
@@ -26,7 +26,7 @@ import { PortalWorkspace } from './mobile-portal.jsx';
 import { RegistrationPreview } from './mobile-registration-preview.jsx';
 import { RegistrationApprovalDemo } from './mobile-registration-approval.jsx';
 import { SupplierAccountRegistration } from './mobile-account-registration.jsx';
-import { defaultSupplierCountry, informationSteps, isEffectiveBasicBankAccount, effectiveBasicBankDeleteError } from './mobile-edit-rules.js';
+import { isEffectiveBasicBankAccount, effectiveBasicBankDeleteError } from './mobile-edit-rules.js';
 import { PrototypeReview } from './mobile-review.jsx';
 import { MobilePageMap, readPageMapParams } from './mobile-page-map.jsx';
 import { ScreenshotCompare } from './mobile-screenshot-compare.jsx';
@@ -34,6 +34,7 @@ import '../components/mobile/styles.js';
 import { runMotion, useMotionStructure, usePanelState, MotionPresence } from './mobile-motion.jsx';
 import { routeMotion } from './mobile-motion.js';
 import { useSupplierListController } from './mobile-supplier-list-controller.jsx';
+import { useSupplierRegistrationController } from './mobile-supplier-registration-controller.jsx';
 
 const reviewEnabled = import.meta.env.VITE_MOBILE_REVIEW === 'true';
 
@@ -244,7 +245,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const { management, portal: portalApi } = api;
   const { suppliers, ratings, bankApplication } = snapshot;
   const supplier = management.getSupplierDetail(selectedId);
-  const mappedStep = /^[0-3]$/.test(mapParams.step) ? Number(mapParams.step) : undefined;
   const sampleApplication = mapParams.record === 'sample' ? {
     bank: exampleBank.bank, branch: exampleBank.branch, country: '中国', province: '北京市',
     city: '北京市', explanation: '演示银行信息申请', attachment: '开户证明.png',
@@ -296,44 +296,23 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const [permissionForm, setPermissionForm] = usePanelState(false);
   const [newInviter, setNewInviter] = useState(scene === 'inviter-selected' ? '周辉' : '');
   const [peoplePicker, setPeoplePicker] = usePanelState(mapParams.panel === 'people');
-  const editingRegistration = ['register-edit', 'register-edit-all'].includes(scene);
-  const editingAll = scene === 'register-edit-all';
-  const editBaseline = useRef(editingAll ? clone(supplier) : null).current;
   const [changePreviewTab, setChangePreviewTab] = useState(0);
-  const registrationDraftId = useRef(editingRegistration && !editingAll ? selectedId : null);
-  const portalRegistration = scene === 'register-supplier';
-  const registrationDraft = portalRegistration ? snapshot.registrationDraft : null;
-  const [accountRegistered, setAccountRegistered] = useState(mapParams.map ? mappedStep !== undefined : Boolean(snapshot.registrationAccount));
-  const registrationInvitation = useRef(portalRegistration ? management.getRegistrationInvitation() : null).current;
-  const isRegistration = scene.startsWith('register') || ['expiry', 'address', 'region'].includes(scene);
-  const [returnPreview, setReturnPreview] = useState(false);
-  const [previewTab, setPreviewTab] = useState(0);
-  const [step, setStep] = useState(mappedStep ?? registrationDraft?.step ?? (scene.includes('contacts') ? 1 : scene.includes('banks') ? 2 : 0));
-  const [stepsExpanded, setStepsExpanded] = useState(step === 0);
-  const stepScroll = useRef({});
-  const changeStep = next => {
-    stepScroll.current[step] = window.scrollY;
-    runMotion(() => {
-      if (next === 3) setPreviewTab(0);
-      setStep(next);
-    }, next < step ? 'back' : 'forward', () => setStepsExpanded(next === 0));
-  };
-  useLayoutEffect(() => { if (isRegistration) window.scrollTo(0, stepScroll.current[step] || 0); }, [step, isRegistration]);
-  const [basic, setBasic] = useState(() => registrationDraft ? clone(registrationDraft.basic) : portalRegistration && registrationInvitation ? { type: registrationInvitation.type, supplierName: registrationInvitation.name, registerEmail: registrationInvitation.email || '', country: defaultSupplierCountry(registrationInvitation.type) } : scene === 'expiry' ? { ...clone(filledBasic), supplierName: 'Gys', creditCode: 'qqq', establishedAt: '2026-10-14', licenseUntil: '2036-12-31', legalRepresentative: '', companyPhone: '', proof: '' } : shot || (mapParams.map && !editingRegistration && mappedStep === 3) ? clone(filledBasic) : editingRegistration ? { ...(supplier.basic || {}), type: supplier.type, supplierName: supplier.name, registerEmail: supplier.email || supplier.basic?.registerEmail || '', creditCode: supplier.code } : { type: supplierTypes[0], supplierName: '', registerEmail: '', country: defaultSupplierCountry(supplierTypes[0]) });
-  const editSteps = informationSteps(basic.type === supplierTypes[1]);
-  const stepIndex = editSteps.indexOf(step);
-  const previousStepActions = stepIndex > 0 ? [
-    { label: '上一步', secondary: true, onClick: () => changeStep(editSteps[stepIndex - 1]) },
-  ] : [];
-  const legacyContacts = [supplier.contact, supplier.phone, supplier.email].some(value => String(value || '').trim()) ? [{ id: 'legacy-contact', name: supplier.contact || '', phone: supplier.phone || '', email: supplier.email || '' }] : [];
-  const existingContacts = supplier.contacts?.length ? supplier.contacts : legacyContacts;
-  const [contacts, setContacts] = useState(() => registrationDraft ? clone(registrationDraft.contacts) : editingRegistration ? clone(existingContacts) : []);
-  const [invalidContact, setInvalidContact] = useState(null);
-  const [registerBanks, setRegisterBanks] = useState(() => registrationDraft ? clone(registrationDraft.banks) : scene === 'register-banks' ? [{ ...clone(exampleBank), accountType: '一般账户', name: '1', number: '1', country: '', province: '', city: '', proof: '开户证明.png' }] : editingRegistration ? clone(supplier.banks) : []);
-  const [addressOpen, setAddressOpen] = usePanelState(isRegistration && mapParams.panel === 'address');
-  const [registerBankPicker, setRegisterBankPicker] = usePanelState(isRegistration && mapParams.panel === 'bank');
-  const [registerBankForm, setRegisterBankForm] = useState(blankBank(basic.supplierName));
-  const [saving, setSaving] = useState(false);
+  const [addressOpen, setAddressOpen] = usePanelState(['register', 'expiry', 'address', 'region'].some(prefix => scene.startsWith(prefix)) && mapParams.panel === 'address');
+  const [registerBankPicker, setRegisterBankPicker] = usePanelState(scene.startsWith('register') && mapParams.panel === 'bank');
+  const registration = useSupplierRegistrationController({
+    scene, shot, mapParams, snapshot, supplier, selectedId, management, notify, go, select,
+    ownSupplier: supplier.inviter === currentInviter,
+    editingBank, setRegisterBankPicker, setEditingBank,
+  });
+  const {
+    editingRegistration, editingAll, editBaseline, portalRegistration, registrationInvitation,
+    accountRegistered, setAccountRegistered, isRegistration,
+    returnPreview, previewTab, setPreviewTab, step, stepsExpanded, setStepsExpanded, changeStep,
+    basic, setBasic, editSteps, stepIndex, previousStepActions,
+    contacts, setContacts, invalidContact, setInvalidContact, registerBanks,
+    saving, nextStep, submitRegister, saveRegisterBank, removeRegisterBank,
+    registerBankForm, setRegisterBankForm,
+  } = registration;
   const [portalErrors, setPortalErrors] = useState({});
   const changePortal = (key, value) => { setPortal(old => ({ ...old, [key]: value })); setPortalErrors(old => ({ ...old, [key]: undefined })); };
   const portalError = (key, text) => { setPortalErrors({ [key]: text }); notify(''); focusFormError(); };
@@ -350,7 +329,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const [ratingQuery, setRatingQuery] = useState(false);
   const [ratingRange, setRatingRange] = useState(['', '']);
   const portalGuard = useDirtyForm({ portal, newPassword, passwordScreen }, scene.startsWith('portal'));
-  const registrationGuard = useDirtyForm({ basic, contacts, registerBanks }, isRegistration && (!portalRegistration || accountRegistered));
   const bankGuard = useDirtyForm(banks, false);
   const bankFormGuard = useDirtyForm(bankForm, showBankForm || scene.startsWith('bank-form'));
   const permissionsGuard = useDirtyForm(permissions, scene.startsWith('permissions'));
@@ -445,10 +423,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
       if (result.error) return result.title ? setBatchError({ title: result.title, text: result.error }) : notify(result.error);
       setChecked([]); notify('已删除' + result.count + '家供应商');
     }
-    if (action.type === 'delete-register-bank') {
-      if (editingAll && isOriginalBasicBank(registerBanks[action.index])) return notify(effectiveBasicBankDeleteError);
-      setRegisterBanks(registerBanks.filter((_, i) => i !== action.index));
-    }
+    if (action.type === 'delete-register-bank') removeRegisterBank(action.index);
     if (action.type === 'delete-bank' && isOriginalBasicBank(banks[action.index])) return notify(effectiveBasicBankDeleteError);
     if (action.type === 'delete-bank') persistBanks(banks.flatMap((b, i) => i !== action.index ? [b] : b.change === '新增' ? [] : [{ ...b, change: '删除' }]), '账户删除已保存，待提交审批');
     if (action.type === 'delete-permission') setPermissions(permissions.flatMap((p, i) => i !== action.index ? [p] : p.change === '新增' ? [] : [{ ...p, change: '删除' }]));
@@ -489,88 +464,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     savedBankCard.current = 'mobile-bank-' + entry.id;
     bankFormGuard.accept(); setShowBankForm(false); setEditingBank(-1);
   }
-  function registrationStepError(target) {
-    if (editingRegistration && (!ownSupplier || (editingAll ? !canChangeSupplier(supplier) : supplier.status !== '草稿'))) return { message: '当前记录不支持修改，请返回我的邀请核对' };
-    if (target === 0) {
-      return registrationBasicError(basic, {
-        shot, identityReadOnly: portalRegistration, checkPersonalEmail: true,
-        duplicates: management.registrationDuplicates(basic, registrationDraftId.current || selectedId),
-      });
-    }
-    if (target === 1) return registrationContactError(contacts);
-    if (target === 2) return registrationBankError(registerBanks, basic.type === supplierTypes[0], editingAll ? supplier.banks : []);
-  }
-  function showRegistrationError(target, error) {
-    notify(error.message, false);
-    if (!error.field) return;
-    if (step !== target) changeStep(target);
-    if (target === 1 && error.index !== undefined) {
-      setInvalidContact(error);
-      return;
-    }
-    if (target === 2 && error.index !== undefined) {
-      setEditingBank(error.index);
-      setRegisterBankForm(clone(registerBanks[error.index]));
-      setRegisterBankPicker(true);
-    }
-    focusFormError(error);
-  }
-  function openInformationPreview() {
-    for (const index of editSteps.slice(0, -1)) {
-      const error = registrationStepError(index);
-      if (error) return showRegistrationError(index, error);
-    }
-    changeStep(3);
-  }
-  function nextStep() {
-    const error = registrationStepError(step); if (error) return showRegistrationError(step, error);
-    if (!editingAll && !saveDraft()) return;
-    const next = step === 0 && basic.type === supplierTypes[1] ? 2 : step + 1;
-    if (editingAll && next === 3) { openInformationPreview(); return; }
-    if (returnPreview) { setReturnPreview(false); changeStep(3); } else changeStep(next);
-  }
-  function submitRegister() {
-    if (editingAll && (!ownSupplier || !canChangeSupplier(supplier))) return notify('当前状态不能修改全部信息，请返回列表核对');
-    for (const index of editSteps.slice(0, -1)) {
-      const error = registrationStepError(index);
-      if (error) return showRegistrationError(index, error);
-    }
-    if (saving) return; setSaving(true);
-    const hadDraft = !!registrationDraftId.current;
-    const result = management.submitRegistration({ basic, contacts, banks: registerBanks }, {
-      id: portalRegistration ? registrationInvitation?.id : editingAll ? supplier.id : registrationDraftId.current,
-      editingAll, invited: portalRegistration, before: editBaseline,
-    });
-    if (result.error) { setSaving(false); return notify(result.error); }
-    if (portalRegistration) {
-      registrationGuard.accept();
-      notify('');
-      go('supplier-registration-result');
-      return;
-    }
-    if (editingAll) notify('信息变更已提交，等待审批');
-    else if (hadDraft) notify('草稿已提交，等待审批');
-    else { select(result.id); notify('注册已提交，等待审批'); }
-    go(editingAll ? 'information-change' : 'mine');
-  }
-  function saveDraft() {
-    if (editingRegistration && (!ownSupplier || supplier.status !== '草稿')) {
-      notify('当前记录不支持修改草稿');
-      return false;
-    }
-    const result = management.saveRegistrationDraft({ basic, contacts, banks: registerBanks, step }, {
-      id: registrationDraftId.current, invited: portalRegistration, invitation: registrationInvitation,
-    });
-    if (result.error) { notify(result.error); return false; }
-    if (!portalRegistration && !registrationDraftId.current) {
-      registrationDraftId.current = result.id;
-      select(result.id);
-    }
-    registrationGuard.accept();
-    notify(portalRegistration ? '注册草稿保存成功' : '草稿已保存');
-    return true;
-  }
-
   const historicalToken = scene === 'historical-account' ? new URLSearchParams(readMobileSearch()).get('invitation') : null;
   const historicalTarget = historicalDemo && management.historicalInviteTarget(historicalToken);
 
@@ -619,13 +512,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
       if (result.message) return portalError(result.field, result.message);
       portalGuard.accept(); notify(''); go(procurementNoticeRoute(readMobileSearch()) || 'workspace-home');
     }
-  }
-
-  function saveRegisterBank() {
-    const hasOtherBasicAccount = registerBanks.some((b, i) => i !== editingBank && b.accountType === '基本账户');
-    const error = bankFieldError(registerBankForm, basic.type === supplierTypes[0], hasOtherBasicAccount);
-    if (error) return notifyField(error);
-    setRegisterBanks(editingBank < 0 ? [...registerBanks, { ...registerBankForm, id: createSessionId() }] : registerBanks.map((b, i) => i === editingBank ? { ...registerBankForm, id: b.id } : b)); setRegisterBankPicker(false);
   }
 
   const detailFromMine = (mapParams.from || listReturn.current) === 'mine';
