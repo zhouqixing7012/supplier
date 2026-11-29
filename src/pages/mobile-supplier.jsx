@@ -421,11 +421,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const preview = name => setSheet({ kind: 'attachment', name });
   function runConfirmation() {
     const action = confirm; setConfirm(null);
-    if (action.type === 'batch-inviter') {
-      const result = management.changeInviters(action.ids, action.inviter, { batch: true });
-      if (result.error) return result.title ? setBatchError({ title: result.title, text: result.error }) : notify(result.error);
-      confirmBatchInviter(action);
-    }
+    if (action.type === 'batch-inviter') confirmBatchInviter(action);
     if (action.type === 'delete') {
       const result = management.deleteSuppliers(action.ids, { mine, administrator: adminScene });
       if (result.error) return result.title ? setBatchError({ title: result.title, text: result.error }) : notify(result.error);
