@@ -297,8 +297,9 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const [newInviter, setNewInviter] = useState(scene === 'inviter-selected' ? '周辉' : '');
   const [peoplePicker, setPeoplePicker] = usePanelState(mapParams.panel === 'people');
   const [changePreviewTab, setChangePreviewTab] = useState(0);
-  const [addressOpen, setAddressOpen] = usePanelState(['register', 'expiry', 'address', 'region'].some(prefix => scene.startsWith(prefix)) && mapParams.panel === 'address');
-  const [registerBankPicker, setRegisterBankPicker] = usePanelState(scene.startsWith('register') && mapParams.panel === 'bank');
+  const registrationScene = scene.startsWith('register') || ['expiry', 'address', 'region'].includes(scene);
+  const [addressOpen, setAddressOpen] = usePanelState(registrationScene && mapParams.panel === 'address');
+  const [registerBankPicker, setRegisterBankPicker] = usePanelState(registrationScene && mapParams.panel === 'bank');
   const registration = useSupplierRegistrationController({
     scene, shot, mapParams, snapshot, supplier, selectedId, management, notify, go, select,
     ownSupplier: supplier.inviter === currentInviter,
