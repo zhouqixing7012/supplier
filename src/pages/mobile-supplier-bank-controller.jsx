@@ -4,7 +4,7 @@ import { exampleBank, supplierTypes } from './mobile-data.js';
 import { useBackLayer, useDirtyForm } from './mobile-interaction.jsx';
 import { effectiveBasicBankDeleteError, isEffectiveBasicBankAccount } from './mobile-edit-rules.js';
 import { usePanelState } from './mobile-motion.jsx';
-import { bankFieldError, blankBank } from './mobile-forms.jsx';
+import { bankFieldError, blankBank } from './mobile-form-rules.js';
 import { focusFormError } from '../components/mobile/validation.js';
 import { canChangeSupplier } from './mobile-rules.js';
 
