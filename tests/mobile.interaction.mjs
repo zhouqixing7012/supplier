@@ -801,14 +801,14 @@ try {
     assert.equal(await page.locator('#root [data-field-label="营业执照"] .m-field-error').innerText(), '请上传营业执照');
   });
   await check('评分半分输入、类型切换取消保护及提交修改', async () => {
-    await goto('mobile/my-ratings'); await button('未评分').click(); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '评分', exact: true }).click();
+    await goto('mobile/my-ratings'); await button('未评分').click(); await page.locator('#root .m-rating-card').first().getByRole('button', { name: '评分', exact: true }).click();
     for (const slider of await page.locator('#root').getByRole('slider').all()) await rate(await slider.getAttribute('aria-label'), 3.5); await page.locator('#root').getByRole('slider', { name: '人员/服务质量', exact: true }).press('ArrowRight'); assert.equal(await page.locator('#root').getByRole('slider', { name: '人员/服务质量', exact: true }).getAttribute('aria-valuenow'), '4'); await page.locator('#root').getByRole('slider', { name: '人员/服务质量', exact: true }).press('ArrowLeft');
     await choose('合作类型', '电子产品'); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click(); assert.equal(await page.locator('#root').getByRole('slider', { name: '人员/服务质量', exact: true }).getAttribute('aria-valuenow'), '3.5');
-    await shot('rating-edit'); await button('提交').click(); await page.locator('#root [data-scene="my-ratings"]').waitFor(); await button('全部').click(); await page.locator('#root .m-bank-card').filter({ hasText: '滴滴出行' }).first().getByRole('button', { name: '评分详情', exact: true }).click(); assert.equal(await page.locator('#root').getByRole('spinbutton').count(), 0); assert.ok((await page.locator('#root .mobile-page').innerText()).includes('3.5 / 5'));
+    await shot('rating-edit'); await button('提交').click(); await page.locator('#root [data-scene="my-ratings"]').waitFor(); await button('全部').click(); await page.locator('#root .m-rating-card').filter({ hasText: '滴滴出行' }).first().getByRole('button', { name: '评分详情', exact: true }).click(); assert.equal(await page.locator('#root').getByRole('spinbutton').count(), 0); assert.ok((await page.locator('#root .mobile-page').innerText()).includes('3.5 / 5'));
   });
   await check('评分详情显示已保存的半星和整星，分项缺值显示横线', async () => {
     await goto('mobile/my-ratings');
-    const cards = page.locator('#root .m-rating-list .m-bank-card');
+    const cards = page.locator('#root .m-rating-list .m-rating-card');
     const detail = page.locator('#root .m-rating-dimension');
     await cards.filter({ hasText: '评分明细演示' }).getByRole('button', { name: '评分详情', exact: true }).click();
     assert.equal(await detail.count(), 5);
@@ -824,7 +824,7 @@ try {
   });
   await check('我的评分筛选保留状态和关键词，旧联系人部门条件不生效', async () => {
     await goto('mobile/my-ratings?person=不存在&department=不存在');
-    assert.ok(await page.locator('#root .m-rating-list .m-bank-card').count() > 0);
+    assert.ok(await page.locator('#root .m-rating-list .m-rating-card').count() > 0);
     await button('未评分').click();
     const search = page.locator('#root').getByRole('searchbox', { name: '搜索供应商或合作事项' });
     await search.fill('滴滴');
@@ -858,7 +858,7 @@ try {
     assert.equal(await field('所属部门').count(), 1);
   });
   await check('权限编辑保存只是暂存，外层返回保护且正式详情不变', async () => {
-    await goto('mobile/permissions'); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '修改', exact: true }).click(); await choose('权限分类', '火车'); await button('保存此权限').click(); await page.locator('#root').getByLabel('变更状态：修改', { exact: true }).waitFor(); await headerBack(); await button('放弃修改').click(); await card('北京初然').getByRole('button', { name: '查看详情', exact: true }).click(); await button('分配权限').click(); assert.ok((await page.locator('#root .m-detail').innerText()).includes('飞机'));
+    await goto('mobile/permissions'); await page.locator('#root .m-permission-card').first().getByRole('button', { name: '修改', exact: true }).click(); await choose('权限分类', '火车'); await button('保存此权限').click(); await page.locator('#root').getByLabel('变更状态：修改', { exact: true }).waitFor(); await headerBack(); await button('放弃修改').click(); await card('北京初然').getByRole('button', { name: '查看详情', exact: true }).click(); await button('分配权限').click(); assert.ok((await page.locator('#root .m-detail').innerText()).includes('飞机'));
   });
   await check('银行编辑取消保护、保存暂存、省市保留、提交不改原详情', async () => {
     await goto('mobile/bank'); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '修改', exact: true }).click(); await field('备注').fill('待提交备注'); await page.locator('#root .m-fullscreen-panel > .m-header').getByRole('button', { name: '返回', exact: true }).click(); await button('继续编辑').click(); assert.equal(await field('备注').inputValue(), '待提交备注'); await button('保存此账户').click(); await page.locator('#root').getByLabel('变更状态：修改', { exact: true }).waitFor(); const changedBank = page.locator('#root .m-bank-change-card'); const changedBankField = changedBank.locator('.m-change-field-row').filter({ hasText: '备注' }); assert.equal(await changedBankField.count(), 1); assert.equal(await changedBankField.locator('.m-change-value-new').count(), 1); assert.equal(await changedBankField.locator('.m-change-value-old').count(), 1); const unchangedBankField = changedBank.locator('.m-change-field-row').filter({ hasText: '开户银行' }); assert.equal(await unchangedBankField.count(), 1); assert.equal(await unchangedBankField.locator('.m-change-value-normal').count(), 1); const actionRow = changedBank.locator('.m-card-actions'); const actionRowBox = await actionRow.boundingBox(), bankCardBox = await changedBank.boundingBox(); assert.equal(Math.round(actionRowBox.height), 51); assert.ok(bankCardBox.y + bankCardBox.height - actionRowBox.y - actionRowBox.height <= 1.1); assert.equal(await changedBank.evaluate(n => getComputedStyle(n).paddingBottom), '0px'); assert.equal(await actionRow.locator('button').evaluateAll(nodes => nodes.every(n => n.getBoundingClientRect().height >= 44)), true); assert.equal(await changedBank.locator('.m-change-badge').evaluate(n => getComputedStyle(n).color), 'rgb(242, 125, 12)'); await button('提交变更').click(); await page.locator('#root [data-scene="query"]').waitFor(); await card('北京初然').getByRole('button', { name: '查看详情', exact: true }).click(); await button('银行信息').click(); assert.ok(!(await page.locator('#root .m-detail').innerText()).includes('待提交备注'));
@@ -1471,7 +1471,7 @@ try {
     assert.ok(await page.getByText('供应商记录不存在或超出查询范围').isVisible());
   });
   await check('移动复核：点击星星左右半边直接选择半星整星', async () => {
-    await goto('mobile/my-ratings'); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '评分', exact: true }).click(); assert.equal(await page.locator('#root .m-rating-precision').count(), 0); assert.equal(await page.locator('#root').getByText('点击星星左半边选半星，右半边选整星。', { exact: true }).count(), 0); assert.equal(await page.locator('#root').getByRole('spinbutton').count(), 0);
+    await goto('mobile/my-ratings'); await page.locator('#root .m-rating-card').first().getByRole('button', { name: '评分', exact: true }).click(); assert.equal(await page.locator('#root .m-rating-precision').count(), 0); assert.equal(await page.locator('#root').getByText('点击星星左半边选半星，右半边选整星。', { exact: true }).count(), 0); assert.equal(await page.locator('#root').getByRole('spinbutton').count(), 0);
     for (let score = .5; score <= 5; score += .5) { await rate('人员/服务质量', score); assert.equal(await page.locator('#root').getByRole('slider', { name: '人员/服务质量', exact: true }).getAttribute('aria-valuenow'), String(score)); }
     await rate('人员/服务质量', 3.5); await page.screenshot({ path: path.join(output, 'ux-rating.png') });
   });
@@ -1480,7 +1480,7 @@ try {
     await goto('mobile/workspace-info?edit=1'); await button('查看营业执照').click(); assert.ok(await page.locator('#root').getByText('此附件仅有截图示例，未提供原件，暂不可预览原图。', { exact: true }).isVisible()); assert.equal(await page.locator('#root .m-attachment-full').count(), 0);
   });
   await check('移动复核：运维创建日期和排除姓名筛选及取消', async () => {
-    await goto('mobile/rating-ops'); await button('筛选评分运维').click(); await field('排除评分人').fill('陈才慧'); await button('应用筛选').click(); assert.equal(await page.locator('#root .m-rating-list .m-bank-card').count(), 1); assert.ok((await page.locator('#root .m-rating-list').innerText()).includes('李雨思')); assert.equal(await button('导出当前记录').count(), 0); await button('筛选评分运维').click(); await field('排除评分人').fill('李雨思'); await page.getByRole('dialog', { name: '筛选评分运维', exact: true }).getByRole('button', { name: '返回', exact: true }).click(); assert.equal(await page.locator('#root .m-rating-list .m-bank-card').count(), 1); await button('筛选评分运维').click(); assert.equal(await field('排除评分人').inputValue(), '陈才慧'); await button('创建时间（起）').click(); await dateValue('年', '2027'); await page.locator('#root').getByRole('dialog', { name: '创建时间（起）', exact: true }).getByRole('button', { name: '确认', exact: true }).click(); await button('应用筛选').click(); assert.equal(await page.locator('#root .m-rating-list .m-bank-card').count(), 0); assert.ok(await button('批量发起评分').isDisabled());
+    await goto('mobile/rating-ops'); await button('筛选评分运维').click(); await field('排除评分人').fill('陈才慧'); await button('应用筛选').click(); assert.equal(await page.locator('#root .m-rating-list .m-rating-card').count(), 1); assert.ok((await page.locator('#root .m-rating-list').innerText()).includes('李雨思')); assert.equal(await button('导出当前记录').count(), 0); await button('筛选评分运维').click(); await field('排除评分人').fill('李雨思'); await page.getByRole('dialog', { name: '筛选评分运维', exact: true }).getByRole('button', { name: '返回', exact: true }).click(); assert.equal(await page.locator('#root .m-rating-list .m-rating-card').count(), 1); await button('筛选评分运维').click(); assert.equal(await field('排除评分人').inputValue(), '陈才慧'); await button('创建时间（起）').click(); await dateValue('年', '2027'); await page.locator('#root').getByRole('dialog', { name: '创建时间（起）', exact: true }).getByRole('button', { name: '确认', exact: true }).click(); await button('应用筛选').click(); assert.equal(await page.locator('#root .m-rating-list .m-rating-card').count(), 0); assert.ok(await button('批量发起评分').isDisabled());
   });
   await check('反馈修正：银行新增入口常显、无变更汇总且编辑目标不串行', async () => {
     await goto('mobile/bank'); assert.ok(await button('添加银行账户').isVisible()); assert.ok((await button('添加银行账户').boundingBox()).y < (await page.locator('#root .m-bank-card').first().boundingBox()).y); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '删除', exact: true }).click(); await page.locator('#root').getByRole('dialog', { name: '银行删除校验', exact: true }).waitFor(); await button('知道了').click();
@@ -1491,7 +1491,7 @@ try {
     await target.getByRole('button', { name: '删除', exact: true }).click(); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click(); assert.equal(await target.count(), 1); await target.getByRole('button', { name: '删除', exact: true }).click(); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '确认', exact: true }).click(); assert.equal(await target.count(), 0); assert.equal(await page.locator('#root .m-bank-card').count(), 2);
   });
   await check('反馈修正：权限变更状态同样位于卡片右上角', async () => {
-    await goto('mobile/permissions'); await button('新增权限').click(); await choose('所属权限', '集团权限'); await choose('权限分类', '集团其他业务'); await button('保存此权限').click(); const badge = page.locator('#root .m-bank-card .m-record-heading').getByLabel('变更状态：新增'); assert.ok(await badge.isVisible()); assert.equal(await page.locator('#root .m-pending-changes').count(), 0); assert.equal(await button('只看变更').count(), 0); assert.equal(await page.locator('#root .m-bank-card').count(), 2);
+    await goto('mobile/permissions'); await button('新增权限').click(); await choose('所属权限', '集团权限'); await choose('权限分类', '集团其他业务'); await button('保存此权限').click(); const badge = page.locator('#root .m-permission-card .m-record-heading').getByLabel('变更状态：新增'); assert.ok(await badge.isVisible()); assert.equal(await page.locator('#root .m-pending-changes').count(), 0); assert.equal(await button('只看变更').count(), 0); assert.equal(await page.locator('#root .m-permission-card').count(), 2);
   });
   await check('反馈修正：三个列表筛选入口共用图标组件', async () => {
     const icons = []; for (const [route, name] of [['mobile', '筛选供应商'], ['mobile/my-ratings', '筛选评分'], ['mobile/rating-ops', '筛选评分运维']]) { await goto(route); const control = button(name); assert.equal(await control.innerText(), ''); icons.push(await control.locator('img').getAttribute('src')); const box = await control.boundingBox(); assert.ok(box.width >= 44 && box.height >= 44); await control.click(); assert.ok(await button('应用筛选').isVisible()); } assert.equal(new Set(icons).size, 1);
@@ -2047,13 +2047,13 @@ try {
     assert.deepEqual(await counts(), ['4', '2', '2']);
     await button('未评分').click();
     assert.deepEqual(await counts(), ['4', '2', '2']);
-    assert.equal(await page.locator('#root .m-rating-list .m-bank-card').count(), 2);
+    assert.equal(await page.locator('#root .m-rating-list .m-rating-card').count(), 2);
     await page.getByRole('searchbox', { name: '搜索供应商或合作事项', exact: true }).fill('快速创建');
     assert.deepEqual(await counts(), ['1', '0', '1']);
-    assert.equal(await page.locator('#root .m-rating-list .m-bank-card').count(), 0);
+    assert.equal(await page.locator('#root .m-rating-list .m-rating-card').count(), 0);
     await button('已评分').click();
     assert.deepEqual(await counts(), ['1', '0', '1']);
-    assert.equal(await page.locator('#root .m-rating-list .m-bank-card').count(), 1);
+    assert.equal(await page.locator('#root .m-rating-list .m-rating-card').count(), 1);
     await button('清空搜索').click();
     await button('筛选评分').click();
     await choose('合作类型', '电子产品');
