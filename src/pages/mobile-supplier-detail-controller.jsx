@@ -102,7 +102,7 @@ export function useSupplierDetailController({
   }
 
   return {
-    permissions, permissionForm, setPermissionForm, changePreviewTab, setChangePreviewTab,
+    permissions, permissionForm, changePreviewTab, setChangePreviewTab,
     addPermission, editPermission, requestDeletePermission, deletePermission,
     savePermission, cancelPermissionForm, closePermissionForm, submitPermissions,
     resolveInformation, openRating, addRating, openDetailRating, addDetailRating,
