@@ -39,7 +39,7 @@ export function BankChangeCard({ id, before, bank, onPreview, onEdit, onDelete, 
   const badge = modified ? '变更' : action;
   const showDelete = !!onDelete || (!!onEdit && !!deleteDisabledReason);
 
-  return <article id={id} className="m-bank-card m-bank-change-card" data-bank-change={action}>
+  return <article id={id} className="m-business-card m-bank-card m-bank-change-card" data-bank-change={action}>
     <div className="m-change-card-content">
       <header className="m-change-group-heading m-record-heading">
         <h3>{title}</h3>
