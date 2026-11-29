@@ -7,6 +7,7 @@ import {
   registrationBasicError, registrationBankError, registrationContactError,
 } from './mobile-forms.jsx';
 import { exampleBank, supplierTypes } from './mobile-data.js';
+import { canChangeSupplier } from './mobile-rules.js';
 import {
   defaultSupplierCountry, effectiveBasicBankDeleteError, informationSteps,
   isEffectiveBasicBankAccount,
@@ -91,7 +92,7 @@ export function useSupplierRegistrationController({
   );
 
   function registrationStepError(target) {
-    if (editingRegistration && (!ownSupplier || (editingAll ? !management.canChangeSupplier?.(supplier) : supplier.status !== '草稿'))) {
+    if (editingRegistration && (!ownSupplier || (editingAll ? !canChangeSupplier(supplier) : supplier.status !== '草稿'))) {
       return { message: '当前记录不支持修改，请返回我的邀请核对' };
     }
     if (target === 0) {
