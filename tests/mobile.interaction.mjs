@@ -977,7 +977,7 @@ try {
     await fillBank('一般账户');
     await button('保存此账户').click();
     await page.locator('#root [data-scene="bank"]').waitFor();
-    assert.ok((await page.locator('#root .m-bank-card').innerText()).includes('尾号7890'));
+    assert.equal(await page.locator('#root .m-bank-card').filter({ hasText: '尾号7890' }).count(), 1);
     await headerBack();
     const leaving = page.locator('#root').getByRole('dialog', { name: '银行变更待提交', exact: true });
     await leaving.waitFor();
