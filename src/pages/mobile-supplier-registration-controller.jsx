@@ -167,7 +167,7 @@ export function useSupplierRegistrationController({
   }
 
   function submitRegister() {
-    if (editingAll && (!ownSupplier || !management.canChangeSupplier?.(supplier))) {
+    if (editingAll && (!ownSupplier || !canChangeSupplier(supplier))) {
       return notify('当前状态不能修改全部信息，请返回列表核对');
     }
     for (const index of editSteps.slice(0, -1)) {
