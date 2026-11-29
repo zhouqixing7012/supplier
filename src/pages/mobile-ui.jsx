@@ -2,9 +2,9 @@ import { mobileAsset } from './mobile-prototype-runtime.js';
 import React from 'react';
 import { Field as MobileField, Overlay, SearchBox as MobileSearchBox, StatusBadge, Steps } from '../components/mobile/index.js';
 import { informationSteps } from './mobile-edit-rules.js';
+import { readMobileRoute } from './mobile-prototype-runtime.js';
 import { StatusTag, SupplierIdentityCard } from '../components/mobile/supplier-primitives.jsx';
 export { StatusTag, SupplierIdentityCard };
-import { readMobileRoute } from './mobile-prototype-runtime.js';
 
 export function ChangeTag({ value }) {
   if (!value) return null;
