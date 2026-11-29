@@ -94,7 +94,7 @@ export function useSupplierInvitationController({
   }
 
   return {
-    newInviter, peoplePicker, setPeoplePicker, reinvitePrompt,
+    newInviter, peoplePicker, setPeoplePicker, reinvitePrompt, setReinvitePrompt,
     historicalTarget, sendHistoricalInvite, registerHistoricalAccount,
     submitNewInvitation, confirmReinvite,
     selectInviter, submitSingleInviter, confirmBatchInviter,
