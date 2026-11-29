@@ -960,6 +960,19 @@ try {
     await workspace.getByRole('button', { name: '供应商信息管理', exact: true }).waitFor();
     await page.waitForFunction(() => !document.querySelector('#root .m-result-banner, #root .m-toast, #root .m-decision-confirm'));
   });
+  await check('门户登录验证码刷新会切换图形并清空旧输入', async () => {
+    await goto('mobile/portal');
+    const input = field('验证码');
+    const image = page.locator('#root .m-captcha');
+    const first = await image.innerText();
+    await input.fill('过期验证码');
+    await button('换一张').click();
+    const second = await image.innerText();
+    assert.notEqual(second, first);
+    assert.equal(await input.inputValue(), '');
+    await button('换一张').click();
+    assert.equal(await image.innerText(), first);
+  });
   await check('四类供应商表单及个人注册跳过联系人', async () => {
     for (const type of ['企业供应商', '个人供应商', '政府机构', '国外供应商']) {
       await goto('mobile/register'); await choose('供应商类型', type); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
