@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Actions, AddressForm, FullscreenPanel, Section, Tabs } from './index.js';
 import {
   AccountSecurityForm, Approval, BankCard, BankFields, BasicFields, ChangeComparison, ContactFields,
-  PermissionCard, PermissionForm, QualificationInfo, RegistrationPreview, SupplierIdentityCard,
+  PermissionCard, PermissionForm, QualificationInfo, RegistrationPreview, SupplierIdentityCard, SupplierSummary,
 } from './supplier.js';
 import { bankError } from '../../pages/mobile-forms.jsx';
 import { regionData } from '../../pages/registration-regions.js';
@@ -92,7 +92,40 @@ function PermissionsExample() {
   </>;
 }
 
+const exampleListSupplier = {
+  id: 'supplier-summary', name: '示例办公用品供应商', type: '企业供应商', mode: '邀请注册',
+  status: '已审批', inviter: '示例邀请人', date: '2026-11-15', updated: '2026-11-20',
+  score: '4.5', hasCooperation: true,
+};
+
+function SupplierSummaryExample() {
+  const [batch, setBatch] = useState(false);
+  const [checked, setChecked] = useState([]);
+  const [message, setMessage] = useState('');
+  const action = label => () => setMessage('示例操作：' + label);
+  const more = (supplier, target) => setMessage('示例操作：' + (target === 'permissions' ? '分配权限' : target ? '查看审批进度' : '更多操作'));
+  return <Section title="供应商列表卡片" collapsible={false}>
+    <p className="m-catalog-note">复用查询与我的邀请列表中的同一张供应商卡片。可切换批量选择，并查看状态对应的操作入口。</p>
+    <div className="m-catalog-badges">
+      <button type="button" aria-pressed={batch} onClick={() => { setBatch(value => !value); setChecked([]); }}>
+        {batch ? '退出批量选择' : '演示批量选择'}
+      </button>
+    </div>
+    <div className="m-supplier-list">
+      <SupplierSummary s={exampleListSupplier} mine={false} batch={batch} checked={checked} setChecked={setChecked}
+        onDetail={action('查看详情')} onBank={action('修改银行')} onMore={more}
+        onInviter={action('变更邀请人')} onReinvite={action('重新邀请')}
+        onEdit={action('修改草稿')} onEditAll={action('修改全部信息')}
+        onDelete={action('删除')} onScore={action('评分')}
+        currentInviter="示例邀请人" copyFeedback={message => setMessage(message)} />
+    </div>
+    {batch && <p role="status" className="m-catalog-note">已选择 {checked.length} 项</p>}
+    {message && <p role="status" className="m-catalog-note">{message}</p>}
+  </Section>;
+}
+
 const supplierExamples = [
+  ['供应商卡片', SupplierSummaryExample],
   ['基本信息', BasicExample], ['联系人与资质', RecordsExample], ['银行账户', BankExample], ['供应商权限', PermissionsExample],
 ];
 
