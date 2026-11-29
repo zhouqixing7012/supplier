@@ -3,9 +3,9 @@ import { focusFormError } from '../components/mobile/validation.js';
 import { createSessionId, useDirtyForm } from './mobile-interaction.jsx';
 import { runMotion } from './mobile-motion.jsx';
 import {
-  blankBank, bankFieldError, filledBasic,
-  registrationBasicError, registrationBankError, registrationContactError,
-} from './mobile-forms.jsx';
+  blankBank, bankFieldError, registrationBasicError, registrationBankError, registrationContactError,
+} from './mobile-form-rules.js';
+import { filledBasic } from '../api/mobile/mock-registration-fixture.js';
 import { exampleBank, supplierTypes } from './mobile-data.js';
 import { canChangeSupplier } from './mobile-rules.js';
 import {
