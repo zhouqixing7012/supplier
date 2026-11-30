@@ -85,3 +85,8 @@ import { Field, Section } from '../components/mobile/index.js';
 `BankCard`、`PermissionCard`、`RatingList`、`RatingWorkspace`、`RatingOperations` 和 `BankChangeCard` 共用 `BusinessCard`。其中银行和权限卡片使用 `.m-record-heading`；评分卡片根据页面场景保留 `.m-record-heading` 或直接标题；银行变更对比卡片保留自己的对比内容结构，不强行添加普通字段容器。标题和业务内容由各自组件负责，外壳复用不意味着字段布局或业务状态需要统一。
 
 卡片内操作统一使用 `CardActions`。其 `split` 只控制首项操作的位置，不改变字重或主次层级；普通操作统一使用 14px、500 字重和至少 44px 的触控高度，危险操作通过 `m-action-danger` 表达。供应商列表的 `SupplierSummary` 保留独立的 `.m-supplier-card`，因为它包含查询/邀请字段差异、历史模式、批量选择、长按复制和更多操作菜单；它仍然复用 `CardActions`，历史截图模式由调用方通过 `historical` 明确传入，不应为了外壳统一而改成普通业务卡片。
+
+
+### 评分业务组件实现位置
+
+`RatingList` 位于 `src/components/mobile/supplier-rating.jsx`；`RatingWorkspace` 与 `RatingEditor` 位于 `src/components/mobile/rating-workspace.jsx`。生产页面直接引用组件实现，`supplier.js` 保留统一兼容出口。评分运维记录仍属于页面工作流。
