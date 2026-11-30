@@ -1,11 +1,11 @@
 import { portalTaskTabFor } from './mobile-portal-filters.js';
 import { mobileAsset, readMobileSearch } from './mobile-prototype-runtime.js';
 import { usePanelState } from './mobile-motion.jsx';
-import { AddressForm, Actions, PickerHeading, RecordCard, RecordCollection, Confirm, Empty, Overlay, Row, Section, Tabs } from '../components/mobile/index.js';
+import { AddressForm, Actions, PickerHeading, RecordCollection, Confirm, Empty, Overlay, Row, Section, Tabs } from '../components/mobile/index.js';
 import { focusFormError } from '../components/mobile/validation.js';
 import { regionData } from './registration-regions.js';
 import React, { useEffect, useRef, useState } from 'react';
-import { Plane, Train, Hotel, Car, Upload, Download, LoaderCircle, Plus, Mail, KeyRound, ChevronRight, X, LogOut } from 'lucide-react';
+import { Plane, Train, Hotel, Car, Upload, Download, LoaderCircle, Mail, KeyRound, ChevronRight, X, LogOut } from 'lucide-react';
 import { RegistrationSteps, StatusTag } from './mobile-ui.jsx';
 import { BankCard, BankFields, BasicFields, ContactFields } from './mobile-forms.jsx';
 import { bankFieldError, blankBank, registrationBasicError, registrationBankError, registrationContactError } from './mobile-form-rules.js';
