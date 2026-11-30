@@ -1,5 +1,5 @@
 import { usePanelState } from './mobile-motion.jsx';
-import { Actions, AttachmentLink, PickerHeading, ReferencePicker, CardActions, RecordCard, RecordCollection, Confirm, DateSheet, FullscreenPanel, OptionSheet, Overlay, Row, Section, UploadField } from '../components/mobile/index.js';
+import { Actions, AttachmentLink, BusinessCard, BusinessCardBody, PickerHeading, ReferencePicker, CardActions, RecordCard, RecordCollection, Confirm, DateSheet, FullscreenPanel, OptionSheet, Overlay, Row, Section, UploadField } from '../components/mobile/index.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { QualificationInfo } from './mobile-qualifications.jsx';
 import { ChangeTag, Field } from './mobile-ui.jsx';
@@ -79,13 +79,13 @@ export function BankCard({ bank, onEdit, onDelete, onPreview, deleteDisabledReas
     ['number', '银行账号'], ['currency', '币种'],
     ...(showProof ? [['proof', '开户证明']] : []), ['note', '备注'],
   ];
-  return <><article data-motion-key={"bank-" + bank.id} className="m-business-card m-bank-card" data-change={bank.change || undefined}><div className="m-record-heading"><h3>{bank.accountType || '银行账户'} · {bank.bank || '未选择银行'}{bank.number ? ' · 尾号' + bank.number.slice(-4) : ''}</h3>{status ?? <ChangeTag value={changeLabel ?? bank.change} />}</div><div className="m-card-body">
+  return <><BusinessCard motionKey={"bank-" + bank.id} className="m-bank-card" change={bank.change}><div className="m-record-heading"><h3>{bank.accountType || '银行账户'} · {bank.bank || '未选择银行'}{bank.number ? ' · 尾号' + bank.number.slice(-4) : ''}</h3>{status ?? <ChangeTag value={changeLabel ?? bank.change} />}</div><BusinessCardBody>
     {fields.map(([key, label]) => {
       const value = key === 'proof' ? (bank.proof ? <AttachmentLink value={bank.proof} onPreview={onPreview} /> : '—') : bank[key];
       return renderField ? renderField(key, label, value, true) : <Row key={key} label={label} compact>{value}</Row>;
     })}
     {(onEdit || onDelete) && <CardActions>{onEdit && <button onClick={onEdit}>修改</button>}{(onDelete || (onEdit && deleteDisabledReason)) && <button className="m-action-danger" onClick={() => deleteDisabledReason ? setBlockedDelete(true) : onDelete?.()}>删除</button>}</CardActions>}
-  </div></article>{blockedDelete && <Overlay label="银行删除校验" onClose={() => setBlockedDelete(false)}><h2>无法删除</h2><p>{deleteDisabledReason}</p><div className="m-dialog-actions"><button type="button" onClick={() => setBlockedDelete(false)}>知道了</button></div></Overlay>}</>;
+  </BusinessCardBody></BusinessCard>{blockedDelete && <Overlay label="银行删除校验" onClose={() => setBlockedDelete(false)}><h2>无法删除</h2><p>{deleteDisabledReason}</p><div className="m-dialog-actions"><button type="button" onClick={() => setBlockedDelete(false)}>知道了</button></div></Overlay>}</>;
 }
 
 export function PermissionForm({ initial = {}, onSave, onCancel, notify }) {
