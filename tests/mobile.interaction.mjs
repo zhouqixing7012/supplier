@@ -239,7 +239,7 @@ try {
     await goto('mobile/components');
     const categories = page.getByRole('navigation', { name: '组件分类' });
     await categories.getByRole('button', { name: '评分', exact: true }).click();
-    const list = page.locator('#root .m-rating-list');
+    const list = page.locator('#root .m-rating-list').last();
     await list.getByRole('button', { name: '评分', exact: true }).click();
     const editor = page.getByRole('dialog', { name: '填写供应商评分', exact: true });
     const first = editor.getByRole('slider').first();
@@ -1071,7 +1071,7 @@ try {
     assert.ok((await card('移动交互测试企业').innerText()).includes('审批中'));
   });
   await check('草稿保存后重开，已审批修改全部信息取消不改变', async () => {
-    await goto('mobile/register'); await fillBasic('保存草稿测试'); assert.equal(await button('保存草稿').count(), 0); await page.locator('#root').getByRole('button', { name: /下一步/ }).click(); await headerBack(); await headerBack(); await button('我的邀请').click(); await card('保存草稿测试').getByRole('button', { name: '修改草稿', exact: true }).click(); assert.equal(await field('供应商名称').inputValue(), '保存草稿测试'); await headerBack(); await card('北京初然').getByRole('button', { name: '修改全部信息', exact: true }).click(); await field('供应商名称').fill('取消不保存'); await headerBack(); await button('放弃修改').click(); await page.locator('#root [data-scene="mine"]').waitFor(); assert.equal(await card('取消不保存').count(), 0);
+    await goto('mobile/register'); await fillBasic('保存草稿测试'); assert.equal(await button('保存草稿').count(), 0); await page.locator('#root').getByRole('button', { name: /下一步/ }).click(); await headerBack(); await headerBack(); await button('我的邀请').click(); await card('保存草稿测试').getByRole('button', { name: '修改草稿', exact: true }).click(); assert.equal(await field('供应商名称').inputValue(), '保存草稿测试'); await headerBack(); await page.locator('#root .m-toast').waitFor({ state: 'detached' }); await card('北京初然').getByRole('button', { name: '修改全部信息', exact: true }).click(); await field('供应商名称').fill('取消不保存'); await headerBack(); await button('放弃修改').click(); await page.locator('#root [data-scene="mine"]').waitFor(); assert.equal(await card('取消不保存').count(), 0);
   });
   await check('银行申请校验、结果回看、演示边界', async () => {
     await goto('mobile/bank-application'); await button('确认申请').click(); await button('提交').click(); assert.equal(await page.locator('[aria-invalid="true"]').count() > 0, true); await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '银行名称'); for (const [label,value] of [['银行名称','申请测试银行'],['银行编码','MOCK-BANK-001'],['开户行(分行)名称','测试分行'],['开户行省','北京市'],['开户行市','北京市'],['申请说明','目录缺少此分行']]) await field(label).fill(value); await choose('国家/地区', '中国'); await button('提交').click(); await page.locator('#root').getByText('申请信息已暂存', { exact: true }).waitFor(); await shot('application-result'); await headerBack(); await button('查看本次申请').click(); await page.locator('#root').getByText('目录缺少此分行', { exact: true }).waitFor(); assert.equal(await page.locator('#root').getByText('未提交至真实审批服务，银行目录未更新。', { exact: true }).count(), 0);
