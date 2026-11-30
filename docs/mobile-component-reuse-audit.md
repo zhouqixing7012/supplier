@@ -70,7 +70,7 @@
 | 事项 | 当前依据 | 建议 | 优先级 |
 | --- | --- | --- | --- |
 | `RatingList` 的修改入口存在人员字段判断 | `mobile-supplier-detail.jsx` | 核实这是演示条件还是业务权限；若为真实规则，迁入领域规则层，不要成为评分卡片变体 | 中 |
-| `SupplierSummary` 历史模式从路由读取 | `supplier-summary.jsx` | 当前保留兼容；若未来需要跨页面独立预览，再考虑显式传入历史模式 | 低 |
+| `SupplierSummary` 历史模式隐式依赖路由 | `supplier-summary.jsx` | 已在本次复核中改为显式 `historical` prop，由页面传入，并增加普通/历史模式回归 | 已处理 |
 | 门户旅行上传组件仅在门户流程内使用 | `mobile-portal.jsx` | 保持本地业务组件；跨页面复用出现后再提升 | 低 |
 | 询价 / 订单摘要结构相似 | `mobile-portal-pricing.jsx` | 先维持当前组合，不为单一页面提前抽象 | 低 |
 | `Field`、`UploadField` 没有通用 `disabled` 参数 | [组件状态契约](./mobile-component-contracts.md) | 有真实禁用场景时单独设计 API、视觉和测试，不要传入未知属性 | 中 |
