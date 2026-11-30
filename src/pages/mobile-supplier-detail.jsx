@@ -9,9 +9,9 @@ import { SwipeArea } from './mobile-interaction.jsx';
 import { canEditRating, canRateSupplier, displayCertificateNumber, supplierAccount } from './mobile-rules.js';
 import { PermissionCard } from '../components/mobile/supplier-permission-card.jsx';
 import { RatingList } from '../components/mobile/supplier-rating.jsx';
+import { Approval } from './mobile-approval-view.jsx';
 
 export { PermissionCard, RatingList };
-import { Approval } from './mobile-approval-view.jsx';
 
 function SupplierRegistrationTab({ supplier, registration, historicalAccount, onHistoricalInvite }) {
   return <Section title="注册信息" collapsible={false}>{registration.map(([label, value]) => <Row key={label} label={label}>{value || '—'}</Row>)}{historicalAccount && <><p className="m-input-note">历史手工导入供应商，如需生成供应商账号请先变更邀请人，由邀请人重新邀请注册。</p>{onHistoricalInvite && <div className="m-record-actions"><button type="button" onClick={onHistoricalInvite}>重新邀请注册账号</button></div>}{onHistoricalInvite && supplier.historicalInvite && <p className="m-input-note"><a href={'#/mobile/historical-account?map=1&historyDemo=1&invitation=' + encodeURIComponent(supplier.historicalInvite.token)}>打开本次演示注册链接</a></p>}</>}</Section>;
