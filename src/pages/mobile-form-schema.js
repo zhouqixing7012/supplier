@@ -1,4 +1,5 @@
 import { supplierTypes, supplierIndustries } from './mobile-data.js';
+import { showRegistrationEmail } from './mobile-edit-rules.js';
 
 const basicCompany = [
   ['supplierName', '供应商名称', true], ['creditCode', '统一社会信用代码', true],
@@ -37,3 +38,11 @@ const foreignFields = [
 export const fieldsFor = type => type === supplierTypes[1] ? personalFields
   : type === supplierTypes[2] ? governmentFields
     : type === supplierTypes[3] ? foreignFields : basicCompany;
+
+const registrationEmailField = ['registerEmail', '注册邮箱', true, 'email'];
+
+export function registrationBasicFields(type, { shot, identityReadOnly } = {}) {
+  const fields = fieldsFor(type);
+  return shot || !showRegistrationEmail(type, identityReadOnly) ? fields
+    : fields.flatMap(field => field[0] === 'supplierName' ? [field, registrationEmailField] : [field]);
+}

@@ -97,6 +97,11 @@ const exampleListSupplier = {
   status: '已审批', inviter: '示例邀请人', date: '2026-11-15', updated: '2026-11-20',
   score: '4.5', hasCooperation: true,
 };
+const exampleBatchSupplier = {
+  id: 'supplier-summary-batch', name: '示例待处理供应商', type: '企业供应商', mode: '代注册',
+  status: '草稿', inviter: '示例邀请人', date: '2026-11-16', updated: '2026-11-20',
+  score: '未评分', hasCooperation: false,
+};
 
 function SupplierSummaryExample() {
   const [batch, setBatch] = useState(false);
@@ -112,12 +117,12 @@ function SupplierSummaryExample() {
       </button>
     </div>
     <div className="m-supplier-list">
-      <SupplierSummary s={exampleListSupplier} mine={false} batch={batch} checked={checked} setChecked={setChecked}
+      {[exampleListSupplier, exampleBatchSupplier].map(s => <SupplierSummary key={s.id} s={s} mine={false} batch={batch} checked={checked} setChecked={setChecked}
         onDetail={action('查看详情')} onBank={action('修改银行')} onMore={more}
         onInviter={action('变更邀请人')} onReinvite={action('重新邀请')}
         onEdit={action('修改草稿')} onEditAll={action('修改全部信息')}
         onDelete={action('删除')} onScore={action('评分')}
-        currentInviter="示例邀请人" copyFeedback={message => setMessage(message)} />
+        currentInviter="示例邀请人" copyFeedback={message => setMessage(message)} />)}
     </div>
     {batch && <p role="status" className="m-catalog-note">已选择 {checked.length} 项</p>}
     {message && <p role="status" className="m-catalog-note">{message}</p>}

@@ -1,9 +1,9 @@
 import { fieldIssue } from '../components/mobile/validation.js';
 import { supplierTypes } from './mobile-data.js';
-import { fieldsFor } from './mobile-form-schema.js';
+import { registrationBasicFields } from './mobile-form-schema.js';
 import {
   bankAccountsError, personalCertificatePhotoFields, registrationEmailError,
-  showRegistrationEmail, validEmail,
+  validEmail,
 } from './mobile-edit-rules.js';
 
 export const blankBank = name => ({
@@ -37,15 +37,6 @@ export function registrationBankError(banks, company, baseline) {
     if (error) return { ...error, index };
   }
   if (message) return fieldIssue('添加银行账户', message);
-}
-
-const registrationEmailField = ['registerEmail', '注册邮箱', true, 'email'];
-
-// 渲染和校验共用基本信息字段顺序。
-function registrationBasicFields(type, { shot, identityReadOnly }) {
-  const fields = fieldsFor(type);
-  return shot || !showRegistrationEmail(type, identityReadOnly) ? fields
-    : fields.flatMap(field => field[0] === 'supplierName' ? [field, registrationEmailField] : [field]);
 }
 
 export function registrationBasicError(basic, { shot, identityReadOnly, duplicates, checkPersonalEmail = false } = {}) {
