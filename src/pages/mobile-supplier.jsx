@@ -6,18 +6,18 @@ import { regionData } from './registration-regions.js';
 import { createMobileMockApi } from '../api/mobile/index.js';
 import { createSessionId } from './mobile-interaction.jsx';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Check, Send, ClipboardPenLine, Landmark, Download, Filter, Plus, Search, Signal, Wifi, Battery, X } from 'lucide-react';
+import { Check, Send, ClipboardPenLine, Download, Plus, Signal, Wifi, Battery } from 'lucide-react';
 import { Field, RegistrationSteps, ScreenshotTip, SearchBox } from './mobile-ui.jsx';
 import { BankCard, BankFields, BasicFields, ContactFields, InviteForm, PermissionForm, ReferenceList } from './mobile-forms.jsx';
 import { blankBank } from './mobile-form-rules.js';
 import { filledBasic } from '../api/mobile/mock-registration-fixture.js';
 import { focusFormError } from '../components/mobile/validation.js';
 import { Approval } from './mobile-approval-view.jsx';
-import { SupplierDetail, PermissionCard, RatingList } from './mobile-supplier-detail.jsx';
+import { SupplierDetail, PermissionCard } from './mobile-supplier-detail.jsx';
 import { BankApplication, FilterView, SupplierList } from './mobile-views.jsx';
 import { exampleBank, screenshotScenes, supplierTypes } from './mobile-data.js';
 import { BankApplicationForm, RatingEditor, RatingOperations, RatingWorkspace, ratingDetailDemo } from './mobile-workflows.jsx';
-import { InteractionProvider, SwipeArea, useInteraction, useBackLayer, usePageIsolation, attachmentName } from './mobile-interaction.jsx';
+import { InteractionProvider, SwipeArea, useInteraction, useBackLayer, usePageIsolation } from './mobile-interaction.jsx';
 import { SupplierExport } from './mobile-export.jsx';
 import { supplierListActions, canChangeSupplier, canRateSupplier, canReinviteSupplier, canInviteHistoricalSupplier } from './mobile-rules.js';
 import { mockSupplierUser } from './mock-supplier-access.js';
@@ -449,7 +449,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
             {batch ? '取消批量操作' : '批量操作'}
           </button>
         } />
-        <SupplierList filtered={!!search || supplierFilterCount > 0} suppliers={visibleSuppliers} mine={mine} batch={batch && canBatchOperate} checked={checked} setChecked={setChecked} admin={adminScene} currentInviter={currentInviter} copyFeedback={shot ? undefined : notify} onDetail={s => pick(s, 'detail')} onBank={s => pick(s, 'bank')} onMore={(s, approval) => { listReturn.current = mine ? 'mine' : 'query'; select(s.id); approval === 'permissions' ? go('permissions') : approval ? go('detail-approval') : setSheet('more'); }} onInviter={s => pick(s, 'inviter')} onScore={startScore} onReinvite={s => { if (canReinviteSupplier(s)) pick(s, 'invite-again'); }} onEdit={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).editDraft) pick(s, 'register-edit'); }} onEditAll={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).editAll) pick(s, 'register-edit-all'); }} onDelete={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).delete) setConfirm({ type: 'delete', ids: [s.id], text: '确认删除供应商「' + s.name + '」？删除后原有信息全部作废。' }); }} />
+        <SupplierList filtered={!!search || supplierFilterCount > 0} suppliers={visibleSuppliers} mine={mine} batch={batch && canBatchOperate} checked={checked} setChecked={setChecked} currentInviter={currentInviter} historical={!!shot} copyFeedback={shot ? undefined : notify} onDetail={s => pick(s, 'detail')} onBank={s => pick(s, 'bank')} onMore={(s, approval) => { listReturn.current = mine ? 'mine' : 'query'; select(s.id); approval === 'permissions' ? go('permissions') : approval ? go('detail-approval') : setSheet('more'); }} onInviter={s => pick(s, 'inviter')} onScore={startScore} onReinvite={s => { if (canReinviteSupplier(s)) pick(s, 'invite-again'); }} onEdit={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).editDraft) pick(s, 'register-edit'); }} onEditAll={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).editAll) pick(s, 'register-edit-all'); }} onDelete={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).delete) setConfirm({ type: 'delete', ids: [s.id], text: '确认删除供应商「' + s.name + '」？删除后原有信息全部作废。' }); }} />
         {shot && showRegistrationActions && <div className="m-fab-group">
           <div id={addMenuId} className="m-fab-menu" data-open={expanded} inert={!expanded} aria-hidden={!expanded || undefined}>
             <button type="button" onClick={() => go('invite')}><span className="m-invite-entry-icon"><Send aria-hidden="true" /></span>邀请注册</button>
