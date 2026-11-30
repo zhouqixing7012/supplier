@@ -1662,6 +1662,7 @@ try {
   await check('历史截图仍可查看导出确认和评分运维入口', async () => {
     await goto('mobile/shot/200321');
     const exportDialog = page.locator('#root').getByRole('dialog', { name: '导出供应商', exact: true });
+    assert.equal(await page.locator('#root .m-supplier-heading > .m-status').count(), 0);
     await exportDialog.getByRole('button', { name: '邀请时间（起）', exact: true }).click();
     const datePicker = page.getByRole('dialog', { name: '邀请时间（起）', exact: true });
     assert.equal(await datePicker.getByRole('button', { name: '清空日期', exact: true }).count(), 0);
@@ -1669,7 +1670,6 @@ try {
     await datePicker.waitFor({ state: 'hidden' });
     await exportDialog.getByRole('button', { name: '取消', exact: true }).click();
     await page.locator('#root [data-scene="mine"]').waitFor();
-    assert.equal(await page.locator('#root .m-supplier-heading > .m-status').count(), 0);
     assert.equal(await button('导出供应商').count(), 0);
     await goto('mobile/mine');
     assert.ok(await page.locator('#root .m-supplier-heading > .m-status').count() > 0);
