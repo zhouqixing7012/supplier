@@ -1,5 +1,5 @@
 import { portalTaskTabFor } from './mobile-portal-filters.js';
-import { embeddedPrototype, mobileAsset, readMobileRoute, readMobileSearch, replaceFrameRoute } from './mobile-prototype-runtime.js';
+import { embeddedPrototype, mobileAsset, readMobileRoute, replaceFrameRoute } from './mobile-prototype-runtime.js';
 import { BankChangeCard } from './mobile-bank-change-view.jsx';
 import { ActionSheet, AppliedFilters, BatchActions, FullscreenPanel, AddressForm, Actions, RecordCollection, AttachmentViewer, Confirm, Empty, FilterButton, FilterSummary, Header, Overlay, QueryList, Row, Section, Tabs } from '../components/mobile/index.js';
 import { regionData } from './registration-regions.js';
@@ -15,12 +15,11 @@ import { SupplierDetail, PermissionCard, RatingList } from './mobile-supplier-de
 import { BankApplication, FilterView, SupplierList } from './mobile-views.jsx';
 import { exampleBank, screenshotScenes, supplierTypes } from './mobile-data.js';
 import { BankApplicationForm, RatingEditor, RatingOperations, RatingWorkspace, ratingDetailDemo } from './mobile-workflows.jsx';
-import { InteractionProvider, SwipeArea, useInteraction, useDirtyForm, useBackLayer, usePageIsolation, attachmentName } from './mobile-interaction.jsx';
+import { InteractionProvider, SwipeArea, useInteraction, useBackLayer, usePageIsolation, attachmentName } from './mobile-interaction.jsx';
 import { SupplierExport } from './mobile-export.jsx';
 import { supplierListActions, canChangeSupplier, canRateSupplier, canReinviteSupplier, canInviteHistoricalSupplier } from './mobile-rules.js';
 import { mockSupplierUser } from './mock-supplier-access.js';
 import { canViewSupplier } from './supplier-list-access.js';
-import { procurementNoticeRoute } from './mobile-portal-procurement.js';
 import { PortalWorkspace } from './mobile-portal.jsx';
 import { RegistrationPreview } from './mobile-registration-preview.jsx';
 import { RegistrationApprovalDemo } from './mobile-registration-approval.jsx';
@@ -36,6 +35,7 @@ import { useSupplierRegistrationController } from './mobile-supplier-registratio
 import { useSupplierInvitationController } from './mobile-supplier-invitation-controller.jsx';
 import { useSupplierDetailController } from './mobile-supplier-detail-controller.jsx';
 import { useSupplierBankController } from './mobile-supplier-bank-controller.jsx';
+import { usePortalAuthController } from './mobile-supplier-portal-auth-controller.jsx';
 
 const reviewEnabled = import.meta.env.VITE_MOBILE_REVIEW === 'true';
 
@@ -324,22 +324,14 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     saving, nextStep, submitRegister, saveRegisterBank, removeRegisterBank,
     registerBankForm, setRegisterBankForm,
   } = registration;
-  const [portalErrors, setPortalErrors] = useState({});
-  const changePortal = (key, value) => { setPortal(old => ({ ...old, [key]: value })); setPortalErrors(old => ({ ...old, [key]: undefined })); };
-  const portalError = (key, text) => { setPortalErrors({ [key]: text }); notify(''); focusFormError(); };
-  const [portalEmail, setPortalEmail] = useState(scene === 'portal-email');
-  const [portal, setPortal] = useState({ account: '', password: scene === 'portal-email' ? 'prototype123' : '', captcha: scene === 'portal-email' ? '39qq' : '', email: scene === 'portal-email' ? '675756300@qq.com' : '', code: '' });
-  const [countdown, setCountdown] = useState(scene === 'portal-email' ? 55 : 0);
-  const [captcha, setCaptcha] = useState(scene === 'portal-email' ? '39qq' : 'cbvs');
-  const [passwordScreen, setPasswordScreen] = useState(mapParams.panel === 'password');
-  const [newPassword, setNewPassword] = useState('');
-  const leavePassword = () => {
-    setPasswordScreen(false);
-    setNewPassword('');
-  };
+  const portalAuth = usePortalAuthController({ scene, mapParams, portalApi, notify, go });
+  const {
+    portalErrors, portalEmail, setPortalEmail, portal, changePortal, countdown,
+    captcha, passwordScreen, setPasswordScreen, newPassword, setNewPassword,
+    leavePassword, refreshCaptcha, sendPortalCode, submitPortalLogin,
+  } = portalAuth;
   const [ratingQuery, setRatingQuery] = useState(false);
   const [ratingRange, setRatingRange] = useState(['', '']);
-  const portalGuard = useDirtyForm({ portal, newPassword, passwordScreen }, scene.startsWith('portal'));
   useBackLayer(peoplePicker, () => setPeoplePicker(false));
   useBackLayer(registerBankPicker, () => window.dispatchEvent(new CustomEvent('mobile-close-register-bank')));
   useBackLayer(filtering, () => runMotion(() => setFiltering(false), 'back'));
@@ -351,7 +343,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   }, [scene, shot, views]);
 
 
-  useEffect(() => { if (!countdown) return; const timer = setTimeout(() => setCountdown(countdown - 1), 1000); return () => clearTimeout(timer); }, [countdown]);
   useLayoutEffect(() => {
     window.scrollTo(0, views[scene]?.scroll || 0);
     if (shot && ['detail-bank', 'detail-approval-empty', 'mine', 'expiry'].includes(scene)) {
@@ -426,29 +417,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     if (action.type === 'delete-bank') deleteBank(action.index);
     if (action.type === 'delete-permission') deletePermission(action.index);
   }
-  function sendPortalCode() {
-    const result = portalApi.sendAuthCode(portal.email, passwordScreen ? undefined : portal.account);
-    if (result.message) return portalError(result.field, result.message);
-    setPortalErrors({}); setCountdown(60); notify('演示验证码：' + result.code + '；未发送真实邮件');
-  }
-
-  function submitPortalLogin() {
-    if (passwordScreen) {
-      const result = portalApi.resetPassword({ email: portal.email, code: portal.code, password: newPassword });
-      if (result.message) return result.field ? portalError(result.field, result.message) : notify(result.message);
-      notify('原型演示：密码修改完成，未更新真实账号'); setPasswordScreen(false);
-    } else if (!portalEmail) {
-      const result = portalApi.validateLogin(portal, captcha);
-      if (result.message) return portalError(result.field, result.message);
-      setPortal(current => ({ ...current, account: result.account, email: result.email }));
-      setPortalErrors({}); setPortalEmail(true);
-    } else {
-      const result = portalApi.verifyLogin(portal);
-      if (result.message) return portalError(result.field, result.message);
-      portalGuard.accept(); notify(''); go(procurementNoticeRoute(readMobileSearch()) || 'workspace-home');
-    }
-  }
-
   const detailFromMine = (mapParams.from || listReturn.current) === 'mine';
   if (!shot && scene.startsWith('detail') && !canViewSupplier(management.getSupplier(selectedId), viewer, detailFromMine ? viewer.userCode : undefined)) {
     return <div className="mobile-page" data-scene={scene}><Header title="供应商详情" onBack={() => go(detailFromMine ? 'mine' : 'query')} />
@@ -566,7 +534,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     {['bank-application-form', 'application-empty'].includes(scene) && <BankApplicationForm savedApplication={applicationResult} onComplete={management.saveBankApplication} notify={notify} />}
     {scene === 'supplier-registration-result' && <section className="m-registration-result" aria-label="注册结果">{registrationResult ? <><div className="m-registration-success"><Check aria-hidden="true" /><h2>注册已提交</h2><p>供应商资料已提交，等待审批</p></div><Section title="注册信息"><Row label="供应商名称">{registrationResult.name}</Row><Row label="供应商账号">{registrationResult.account}</Row><Row label="注册邮箱">{registrationResult.email}</Row><Row label="状态">{registrationResult.status}</Row><Row label="提交时间">{registrationResult.submittedAt}</Row></Section></> : <Empty text="暂无注册提交记录" />}</section>}
     {scene.startsWith('portal') && <div className="m-portal-login"><div className="m-portal-brand"><img className="m-portal-brand-mark" src={mobileAsset('sohu-logo.png')} alt="搜狐" /><span>供应商协同门户</span></div><section className="m-portal-login-card" aria-labelledby="portal-login-heading"><h2 id="portal-login-heading">{passwordScreen ? '修改密码' : portalEmail ? '验证注册邮箱' : '用户登录'}</h2><p className="m-portal-intro">{passwordScreen ? '验证注册邮箱后，设置新的登录密码' : portalEmail ? '请使用注册邮箱完成身份验证' : '使用供应商账号登录协同门户'}</p><div className="m-portal-form">
-      {!passwordScreen && !portalEmail && <><Field label="账号" required value={portal.account} error={portalErrors.account} onChange={account => changePortal('account', account)} placeholder="请输入登录账号" /><Field label="密码" required type="password" value={portal.password} error={portalErrors.password} onChange={password => changePortal('password', password)} placeholder="请输入登录密码" /><div className="m-captcha-field"><Field label="验证码" required value={portal.captcha} error={portalErrors.captcha} onChange={v => changePortal('captcha', v)} placeholder="请输入验证码" /><span className="m-captcha">{captcha}</span><button onClick={() => { setCaptcha(captcha === 'cbvs' ? '39qq' : 'cbvs'); setPortal({ ...portal, captcha: '' }); }}>换一张</button></div></>}
+      {!passwordScreen && !portalEmail && <><Field label="账号" required value={portal.account} error={portalErrors.account} onChange={account => changePortal('account', account)} placeholder="请输入登录账号" /><Field label="密码" required type="password" value={portal.password} error={portalErrors.password} onChange={password => changePortal('password', password)} placeholder="请输入登录密码" /><div className="m-captcha-field"><Field label="验证码" required value={portal.captcha} error={portalErrors.captcha} onChange={v => changePortal('captcha', v)} placeholder="请输入验证码" /><span className="m-captcha">{captcha}</span><button onClick={refreshCaptcha}>换一张</button></div></>}
       {(portalEmail || passwordScreen) && <><Field label="注册邮箱" required type="email" error={portalErrors.email} value={portal.email} onChange={email => changePortal('email', email)} /><div className="m-login-email-code"><Field label="邮箱验证码" required error={portalErrors.code} value={portal.code} onChange={code => changePortal('code', code)} /><button className="m-send-code" disabled={countdown > 0} onClick={sendPortalCode}>{countdown ? countdown + ' s 后可重发' : '发送验证码'}</button></div></>}
       {passwordScreen && <Field label="新密码" required type="password" value={newPassword} onChange={setNewPassword} />}
       {!portalEmail && !passwordScreen && <button className="m-forgot-link" onClick={() => setPasswordScreen(true)}>修改密码</button>}<button className="m-login-button" onClick={submitPortalLogin}>{passwordScreen ? '提交' : portalEmail ? '登录' : '下一步'}</button>
