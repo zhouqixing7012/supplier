@@ -69,6 +69,18 @@ npm run test:mobile
 
 验证运行生产构建，请先执行 `npm run build`。当前脚本为 `tests/mobile.interaction.mjs`；历史 `mobile.smoke.mjs` 保留用于追溯。测试会自动启动本地服务，结果和截图输出至 `test-output/mobile-interaction`，该目录不提交。
 
+## AI 协作与开发验收
+
+项目 AI 协作规则见 [AGENTS.md](AGENTS.md)，完整的组件化、视觉约束、测试排查和 PR 验收流程见 [AI 辅助开发与组件化重构手册](docs/ai-assisted-development-playbook.md)。
+
+移动端组件开发应同时参考 [组件库](docs/mobile-component-library.md)、[变体与状态契约](docs/mobile-component-contracts.md) 和 [真实页面复用审计](docs/mobile-component-reuse-audit.md)。修改后执行：
+
+```bash
+npm run build
+npx playwright install chromium
+npm run test:mobile
+```
+
 ## Android PWA 安装与更新
 
 供应商系统移动端原型支持添加到 Android 主屏幕，安装后默认进入移动端管理平台的「供应商查询」。
