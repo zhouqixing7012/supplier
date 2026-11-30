@@ -26,6 +26,8 @@
 
 移动端页面入口 [mobile-supplier.jsx](../src/pages/mobile-supplier.jsx) 负责路由场景编排和跨页面流程协调。供应商查询与我的邀请共用的搜索、筛选、批量选择、权限派生、导出和列表跳转状态由 [mobile-supplier-list-controller.jsx](../src/pages/mobile-supplier-list-controller.jsx) 管理；控制器通过管理 API 读取数据，将结果和回调交给列表及通用交互组件渲染。供应商操作权限仍集中在 `mobile-rules.js`，不要在控制器中复制业务规则。
 
+供应商注册与资料变更流程由 [mobile-supplier-registration-controller.jsx](../src/pages/mobile-supplier-registration-controller.jsx) 管理，包含基本资料、联系人和银行草稿、注册步骤、字段校验、草稿保存、提交及变更预览前的校验。页面继续负责表单组件、地址和银行选择面板，以及门户账号注册界面的组合；字段校验和供应商可变更权限仍复用 `mobile-forms.jsx`、`mobile-edit-rules.js` 与 `mobile-rules.js` 中的既有规则。
+
 ## 供应商业务组件
 
 业务组件通过 [supplier.js](../src/components/mobile/supplier.js) 引用，预览复用原型页面中的实现。字段、审批和账户处理规则继续由各业务模块维护。
