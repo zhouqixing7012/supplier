@@ -28,6 +28,8 @@
 
 供应商注册与资料变更流程由 [mobile-supplier-registration-controller.jsx](../src/pages/mobile-supplier-registration-controller.jsx) 管理，包含基本资料、联系人和银行草稿、注册步骤、字段校验、草稿保存、提交及变更预览前的校验。页面继续负责表单组件、地址和银行选择面板，以及门户账号注册界面的组合；字段校验和供应商可变更权限仍复用 `mobile-forms.jsx`、`mobile-edit-rules.js` 与 `mobile-rules.js` 中的既有规则。
 
+供应商邀请与重新邀请、重复供应商确认、历史供应商邀请链接、历史账号注册，以及单条和批量邀请人变更由 [mobile-supplier-invitation-controller.jsx](../src/pages/mobile-supplier-invitation-controller.jsx) 管理。页面保留邀请表单和人员选择层的展示；控制器复用管理 API 与既有供应商状态权限规则，并协调成功后的列表返回、提示和批量选择清理。
+
 ## 供应商业务组件
 
 业务组件通过 [supplier.js](../src/components/mobile/supplier.js) 引用，预览复用原型页面中的实现。字段、审批和账户处理规则继续由各业务模块维护。
