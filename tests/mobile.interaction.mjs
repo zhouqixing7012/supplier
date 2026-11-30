@@ -1041,8 +1041,8 @@ try {
     await page.locator('#root').getByRole('button', { name: /下一步/ }).click();
     await page.locator('#root').getByRole('button', { name: /下一步/ }).click();
     await page.locator('#root').getByRole('button', { name: /下一步/ }).click();
-    await page.locator('#root .m-register-preview').waitFor();
-    assert.ok((await page.locator('#root .m-register-preview').innerText()).includes('修改后的法人'));
+    await page.locator('#root .m-registration-preview').waitFor();
+    assert.ok((await page.locator('#root .m-registration-preview').innerText()).includes('修改后的法人'));
 
     await button('上一步').click();
     await registerBanks.locator('.m-bank-card').getByRole('button', { name: '修改', exact: true }).click();
