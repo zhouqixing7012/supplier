@@ -1,0 +1,4 @@
+.m-rating-card > h3 { margin: 0; padding: 17px 14px; font-size: 20px; font-weight: 700; color: #151e31; border-bottom: 1px solid #f5f5f6; }
+.m-rating-list { padding: 8px 11px; }
+.m-rating-list .m-label { width: 90px; }
+.m-shot .m-rating-card > h3 { padding: 14px 14px; font-size: 18px; }
