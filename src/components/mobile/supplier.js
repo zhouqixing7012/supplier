@@ -10,5 +10,6 @@ export { SupplierDetail } from '../../pages/mobile-supplier-detail.jsx';
 export { PermissionCard } from './supplier-permission-card.jsx';
 export { RatingList } from './supplier-rating.jsx';
 export { RatingEditor, RatingWorkspace } from './rating-workspace.jsx';
-export { PricingLineEditor, QuoteRateField } from '../../pages/mobile-portal-pricing.jsx';
+export { PricingLineEditor } from './pricing-line-editor.jsx';
+export { QuoteRateField } from './quote-rate-field.jsx';
 export { SupplierSummary } from './supplier-summary.jsx';
