@@ -2,6 +2,8 @@
 
 运行 `npm run dev`，打开本地站点的 `/#/mobile/components`。也可以从「移动端原型导图 → 组件库」或 PC 工作区账户菜单的「其他功能 → 移动端组件库」进入。分类栏可横向滚动，按类别操作通用控件和供应商业务组件。示例使用独立会话数据，附件文件只在当前页面会话中保留。
 
+实际业务页面的组件调用和保留自定义结构的依据见[移动端页面复用审计](./mobile-component-reuse-audit.md)。
+
 业务页面与预览从 [组件入口](../src/components/mobile/index.js) 引用同一份 React 实现。移动端入口统一加载 [样式入口](../src/components/mobile/styles.js)。组件使用普通移动页面的 `.mobile-page` 容器，复用已有字号、颜色、触控区域和动效。现行视觉约定见 [DESIGN.md](../DESIGN.md#当前移动端视觉基线)。
 
 ## 组件与常用参数
