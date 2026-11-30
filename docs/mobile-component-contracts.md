@@ -56,7 +56,7 @@
 | `SupplierSummary` | `mine`、`batch`、`historical` | 查询/我的邀请字段差异、批量选择、更多菜单打开、长按复制反馈、历史截图展示 | 操作权限由 `supplierListActions()` 派生；历史截图模式由页面显式传入，不依赖全局路由 |
 | `BankCard` | `showProof`、`changeLabel`、`status`、`renderField` | 正常展示、变更标记、删除受限提示 | 账户字段由银行业务提供；编辑和删除回调由控制器提供；受限删除的确认提示由组件维护 |
 | `BankChangeCard` | 变更记录及银行字段对比 | 新增、修改、删除对比；受限删除提示 | 复用 `BusinessCard` 外壳，但保留专用对比内容结构 |
-| `PermissionCard` | `data.change` | 普通、变更中、可编辑入口、可删除入口 | 卡片只展示权限数据和操作入口；权限草稿及提交由详情控制器负责 |
+| `PermissionCard` | `data`、`onEdit`、`onDelete` | 普通、变更中、可编辑入口、可删除入口 | 实现在 `components/mobile/supplier-permission-card.jsx`；卡片只展示权限数据和操作入口，变更标签由 `ChangeTag` 映射；权限草稿及提交由详情控制器负责 |
 | `RatingList` | `entries`、`onOpen`、`onEdit`、`canEditRecord` | 已评分、未评分、空列表；本人可修改入口由调用方回调控制 | 只负责评分记录卡片展示，不读取当前用户或导入权限规则；业务页面通过 `canEditRecord(record)` 注入是否显示「修改评分」 |
 | `RatingWorkspace` | `mine`、`historical`、`filters`、`savedView`、`listView` | 搜索、状态筛选、已评分/未评分、历史只读列表 | 查询数据由调用方或查询函数提供；关键词和状态视图由工作台维护 |
 | `RatingEditor` | `readOnly` | 编辑、只读、校验错误、切换评分类型待确认 | 评分草稿和评分维度由编辑器维护；提交由调用方处理 |
