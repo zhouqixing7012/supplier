@@ -2,12 +2,19 @@
 
 - 新增 [AI 辅助开发与组件化重构手册](docs/ai-assisted-development-playbook.md)，沉淀需求核实、组件边界、CSS 风险、测试定位、异步等待、失败分类、PR 审查和交付检查清单。
 - 根目录 [AGENTS.md](AGENTS.md) 已补充项目级 AI 协作和交付约束；README 增加手册、组件契约和回归命令入口。
-- 移动端组件化连续 PR #2～#18 按依赖链排列，审查时均为 Open / Draft，GitHub 显示 mergeable；这只表示分支可合并，不等于已经审查通过或获准合并。
+- 初始审查快照：移动端组件化 PR #2～#18 按依赖链排列，最初均为 Open / Draft；GitHub 显示 mergeable 只表示分支可合并，不等于代码审查通过。
 - PR #18 的集成验收快照：提交 5823e16，GitHub Actions run 46353832098，196 项通过、0 项失败；生产构建、Chromium 安装和证据上传均通过。该结果不替代后续提交及 main 合并后的重新验收。
 - 本轮回归的关键教训：测试定位应跟随真实文案和语义结构；只读预览不得被测试假设改成可编辑；附件需等待真实加载/替换完成；新增 DOM 类名前先检查历史 CSS；混排表单按设计规范比较值列文字起点。
 - 首轮代码复核关注项：SupplierSummary 的历史模式仍从路由读取（已在组件契约标记）；mobile-form-rules.js 当前复用组件验证模块中的 fieldIssue 结构助手，后续如需更纯粹的领域分层可再抽离；RatingList 中按人员字段展示修改评分入口仍属于待核实的业务规则，不应抽成通用组件变体。
-- 本轮文档沉淀通过 [PR #19](https://github.com/zhouqixing7012/supplier/pull/19) 独立提交；该 PR 基于 PR #18，保持 Draft，尚未合并。PR #2～#18 仍未合并。PR #19 首轮 CI run 46357156170：生产构建通过，196 项通过、0 项失败，119 份截图/结果文件已上传；后续提交仍需重新验收。
-- 合并顺序建议为 PR #2 → #3 → … → #19。仓库当前允许 merge commit；由于后续分支以父 PR 分支为 base，优先使用 merge commit 保留提交祖先关系。每合并一个父 PR 后，将下一 PR 的 base 调整为 main，复核差异并重新跑 CI。该合并计划尚未执行，需在最终审查后授权。
+- 本轮文档沉淀通过 [PR #19](https://github.com/zhouqixing7012/supplier/pull/19) 合入 main；PR #19 的 CI run 46358641778：生产构建通过，196 项通过、0 项失败，测试证据已上传。
+- 实际合并结果：PR #2～#19 已按依赖顺序全部合入 main，统一使用 Merge Commit 保留父子提交祖先关系；每个子 PR 切换 base 到 main 后，均重新核对差异文件、mergeability、Vercel 状态和 Review 线程。合并记录见 [PR #2～#19](https://github.com/zhouqixing7012/supplier/pulls?q=is%3Apr+is%3Amerged)。
+
+## 组件化 PR 链最终验收（2026-11-30）
+
+- 最终 main 提交：`d15be746d731693d9abbf311465c084e83e4cda2`；PR #2～#19 共 18 个 PR 全部合入。
+- 最终 main GitHub Actions run [46361714473](https://github.com/zhouqixing7012/supplier/actions/runs/46361714473)：生产构建通过、Chromium 安装通过、移动端交互回归 196 项通过、0 项失败；119 份测试证据已上传，artifact ID：15351006462。
+- Vercel 对最终 main 提交的部署状态为 rate limited，提示免费额度超过每日 100 次、24 小时后重试。因此本轮已确认 GitHub CI 和生产构建成功，但尚不能确认 Vercel 生产部署完成；额度恢复后需重试部署。
+- 后续如继续开发，先以 main 当前代码和本手册为基线，不要再把已合入的 PR 分支当作未合并工作。
 
 # 当前：移动端 PWA 安装与启动
 
