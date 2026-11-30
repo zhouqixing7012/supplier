@@ -148,6 +148,33 @@ try {
     await sheet.getByRole('button', { name: '个人', exact: true }).click();
     assert.equal(await page.getByRole('combobox', { name: '供应商类型' }).textContent(), '个人');
   });
+  await check('组件库展示页签、步骤、确认和列表加载变体', async () => {
+    await goto('mobile/components');
+    const categories = page.getByRole('navigation', { name: '组件分类' });
+    await categories.getByRole('button', { name: '导航', exact: true }).click();
+    assert.ok(await page.locator('#root .m-tab-bar-pill').isVisible());
+    await button('全部步骤').click();
+    assert.equal(await page.locator('#root .m-registration-step-list').getAttribute('data-open'), 'true');
+
+    await categories.getByRole('button', { name: '弹层', exact: true }).click();
+    await button('危险确认').click();
+    const danger = page.getByRole('dialog', { name: '危险操作', exact: true });
+    await danger.waitFor();
+    assert.ok(await danger.getByRole('button', { name: '删除', exact: true }).evaluate(el => el.classList.contains('m-action-danger')));
+    await danger.getByRole('button', { name: '取消', exact: true }).click();
+
+    await button('未保存离开确认').click();
+    const unsaved = page.getByRole('dialog', { name: '离开编辑？', exact: true });
+    await unsaved.waitFor();
+    assert.equal(await unsaved.getByRole('button', { name: '离开', exact: true }).count(), 1);
+    await unsaved.getByRole('button', { name: '继续编辑', exact: true }).click();
+
+    await categories.getByRole('button', { name: '列表与加载', exact: true }).click();
+    assert.equal(await page.locator('#root .m-query-list .m-record-card').count(), 20);
+    assert.ok(await button('加载更多').isVisible());
+    await field('搜索示例查询记录').fill('不存在的记录');
+    await page.getByText('暂无匹配记录', { exact: true }).waitFor();
+  });
   await check('组件库供应商卡片复用列表组件并保留操作和批量选择', async () => {
     await goto('mobile/components');
     await page.getByRole('navigation', { name: '组件分类' }).getByRole('button', { name: '供应商资料', exact: true }).click();

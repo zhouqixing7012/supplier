@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import {
   ActionSheet, Actions, AddressForm, AppliedFilters, CardActions, Checkbox, Confirm, CountTabs, DateRange, DateSheet, Empty, Field, FileUploadField, FilterButton, FilterSummary,
-  FullscreenPanel, Header, MultiAttachmentField, OptionSheet, Overlay, PickerHeading,
+  FullscreenPanel, Header, MultiAttachmentField, OptionSheet, Overlay, PickerHeading, QueryList,
   RecordCard, RecordCollection, ReferencePicker, Row, SearchBox,
   Section, StatusBadge, Steps, Tabs, UploadField,
 } from './index.js';
@@ -26,6 +26,7 @@ const suppliers = [
 
 function NavigationExamples() {
   const [active, setActive] = useState(0);
+  const [pillActive, setPillActive] = useState(0);
   const [step, setStep] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -36,8 +37,12 @@ function NavigationExamples() {
       <Tabs items={information.map(item => item.title)} active={active} onChange={setActive} />
       <Row label={information[active].field}>{information[active].value}</Row>
     </Section>
+    <Section title="胶囊页签" collapsible={false}>
+      <Tabs variant="pill" stretch showDirectory={false} items={['全部', '未评分', '已评分']}
+        active={pillActive} onChange={setPillActive} label="胶囊页签示例" />
+    </Section>
     <Section title="步骤条与操作栏" collapsible={false}>
-      <Steps items={stages} active={step} expanded={expanded} onExpandedChange={setExpanded} />
+      <Steps items={stages} active={step} expanded={expanded} onExpandedChange={setExpanded} collapsible />
       {saved && <p role="status" className="m-catalog-note">已保存演示数据</p>}
     </Section>
     <Section title="数量页签" collapsible={false}>
@@ -56,6 +61,8 @@ function NavigationExamples() {
 function FieldExamples() {
   const [name, setName] = useState('');
   const [type, setType] = useState('');
+  const [confirmType, setConfirmType] = useState('');
+  const [password, setPassword] = useState('');
   const [date, setDate] = useState('');
   const [dateRange, setDateRange] = useState(['', '']);
   const [notes, setNotes] = useState('');
@@ -67,12 +74,45 @@ function FieldExamples() {
         error={checked && !name.trim() ? '请填写供应商名称' : undefined} />
       <Field label="供应商类型" options={['企业', '个人', '政府机构', '国外供应商']}
         value={type} onChange={setType} searchable />
+      <Field label="采购类别（确认选择）" options={['办公用品', '技术服务', '设备采购']}
+        value={confirmType} onChange={setConfirmType} selectionMode="confirm" searchable />
+      <Field label="登录密码" type="password" value={password} onChange={setPassword} />
       <Field label="申请日期" type="date" value={date} onChange={setDate} allowClearDate />
       <DateRange label="邀请时间" value={dateRange} onChange={setDateRange} />
       <Field label="登记方式" value="邀请注册" readOnly />
       <Field label="备注" value={notes} onChange={setNotes} multiline maxLength={100} />
     </Section>
     <Actions items={[{ label: '校验名称', onClick: () => setChecked(true) }]} />
+  </>;
+}
+
+const querySamples = Array.from({ length: 45 }, (_, index) => {
+  const tones = ['neutral', 'info', 'warning', 'success'];
+  const statuses = ['草稿', '邀请中', '审批中', '已审批'];
+  return {
+    id: index + 1,
+    name: '示例查询记录 ' + String(index + 1).padStart(2, '0'),
+    status: statuses[index % statuses.length],
+    tone: tones[index % tones.length],
+  };
+});
+
+function QueryListExamples() {
+  const [query, setQuery] = useState('');
+  const [view] = useState({});
+  const records = querySamples.filter(row => row.name.includes(query.trim()));
+  return <>
+    <p className="m-catalog-note">共 45 条演示记录。支持搜索、下拉刷新和触底加载；列表分页状态由 QueryList 管理。</p>
+    <QueryList records={records} queryKey={query} view={view} header={
+      <SearchBox value={query} onChange={setQuery} placeholder="搜索示例查询记录" />
+    }>
+      {visible => <RecordCollection title="查询结果" count={records.length} emptyText="暂无匹配记录">
+        {visible.map(row => <RecordCard key={row.id} title={row.name}
+          status={<StatusBadge tone={row.tone}>{row.status}</StatusBadge>}>
+          <Row label="记录编号">{String(row.id).padStart(3, '0')}</Row>
+        </RecordCard>)}
+      </RecordCollection>}
+    </QueryList>
   </>;
 }
 
@@ -160,9 +200,15 @@ function RecordExamples() {
       <RecordCard title="示例联系人" status={<StatusBadge tone="info">主要联系人</StatusBadge>}>
         <Row label="联系邮箱">contact@example.com</Row>
         <Row label="批量选择"><Checkbox label="勾选示例联系人" checked={selected} onChange={setSelected} /></Row>
+        <Row label="禁用选择"><Checkbox label="禁用的示例选项" checked={false} disabled /></Row>
         <CardActions><button type="button" className="m-action-danger" onClick={() => setRemoving(true)}>移除</button></CardActions>
       </RecordCard>
     </RecordCollection>
+    <Section title="空状态" collapsible={false}>
+      <Empty text="暂无记录" />
+      <Empty search text="没有匹配结果" />
+      <Empty illustration text="暂无申请记录" />
+    </Section>
     {removing && <Confirm danger text="确认移除示例联系人？" confirmLabel="移除"
       onCancel={() => setRemoving(false)}
       onConfirm={() => { setRemoving(false); setVisible(false); setSelected(false); }} />}
@@ -179,6 +225,8 @@ function DialogExamples() {
       <CardActions>
         <button type="button" onClick={() => setDialog('sheet')}>打开底部弹层</button>
         <button type="button" onClick={() => setDialog('confirm')}>打开确认框</button>
+        <button type="button" onClick={() => setDialog('danger')}>危险确认</button>
+        <button type="button" onClick={() => setDialog('unsaved')}>未保存离开确认</button>
       </CardActions>
     </Section>
     <Section title="日期选择" collapsible={false}>
@@ -189,6 +237,10 @@ function DialogExamples() {
       <button type="button" className="cancel" onClick={close}>取消</button>
     </ActionSheet>}
     {dialog === 'confirm' && <Confirm text="确认提交演示资料？" onCancel={close} onConfirm={close} />}
+    {dialog === 'danger' && <Confirm title="危险操作" danger text="确认删除这条演示记录？"
+      cancelLabel="取消" confirmLabel="删除" onCancel={close} onConfirm={close} />}
+    {dialog === 'unsaved' && <Confirm title="离开编辑？" unsaved text="当前内容尚未保存，确认离开吗？"
+      cancelLabel="继续编辑" confirmLabel="离开" onCancel={close} onConfirm={close} />}
     {dialog === 'date' && <DateSheet title="证件有效期" value={expiry} allowLong allowClear
       onChange={setExpiry} onClose={close} />}
   </>;
@@ -198,11 +250,15 @@ function AttachmentExamples() {
   const [certificate, setCertificate] = useState('');
   const [image, setImage] = useState('');
   const [file, setFile] = useState('');
+  const [photo, setPhoto] = useState('');
+  const [compactFile, setCompactFile] = useState('');
   const [attachments, setAttachments] = useState([]);
 
   return <Section title="上传与预览">
     <UploadField label="营业执照" variant="file-photo" value={certificate} onChange={setCertificate} />
     <UploadField variant="file-photo" label="开户证明" value={image} onChange={setImage} />
+    <UploadField label="证件照片" imageOnly value={photo} onChange={setPhoto} />
+    <UploadField label="补充附件" value={compactFile} onChange={setCompactFile} />
     <FileUploadField label="证明文件" value={file} onChange={setFile} />
     <MultiAttachmentField label="报价附件" value={attachments} onChange={setAttachments} />
     <p className="m-catalog-note">示例文件仅在本次页面会话中预览。</p>
@@ -213,6 +269,7 @@ const groups = [
   { label: '导航', Examples: NavigationExamples },
   { label: '表单', Examples: FieldExamples },
   { label: '搜索筛选', Examples: SearchExamples },
+  { label: '列表与加载', Examples: QueryListExamples },
   { label: '卡片与状态', Examples: RecordExamples },
   { label: '弹层', Examples: DialogExamples },
   { label: '附件', Examples: AttachmentExamples },
