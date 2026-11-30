@@ -50,7 +50,7 @@
 
 | 预览分组 | 已接入的组件 | 原型复用场景 |
 | --- | --- | --- |
-| 供应商列表 | `SupplierSummary` | 接收供应商 `s`、`mine`、`batch`、`checked`、`setChecked` 及操作回调；查询与我的邀请共用，保留状态驱动的操作权限、批量选择和长按复制。操作可见性由 `mobile-rules.js` 决定。 |
+| 供应商列表 | `SupplierSummary` | 接收供应商 `s`、`mine`、`batch`、`checked`、`setChecked`、显式 `historical` 及操作回调；查询与我的邀请共用，保留状态驱动的操作权限、批量选择和长按复制。历史截图模式由页面传入，不读取全局路由。操作可见性由 `mobile-rules.js` 决定。 |
 | 供应商详情 | `SupplierDetail`、`SupplierIdentityCard`、`StatusTag`、`BasicFields`、`ContactFields`、`QualificationInfo` | `SupplierDetail` 独立维护于 `mobile-supplier-detail.jsx`；`SupplierIdentityCard` 与 `StatusTag` 由 `supplier-primitives.jsx` 提供，按注册、基本资料、联系人、银行、权限、财务 OU、黑名单、审批和评分拆分页签内容；保留个人供应商页签规则及左右滑动切换 |
 | 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | 注册、银行账户维护、权限回看与编辑 |
 | 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | `Approval` 独立维护于 `src/pages/mobile-approval-view.jsx`；资料变更、审批、注册预览及门户修改密码或邮箱复用对应业务组件 |
@@ -84,4 +84,4 @@ import { Field, Section } from '../components/mobile/index.js';
 
 `BankCard`、`PermissionCard`、`RatingList`、`RatingWorkspace`、`RatingOperations` 和 `BankChangeCard` 共用 `BusinessCard`。其中银行和权限卡片使用 `.m-record-heading`；评分卡片根据页面场景保留 `.m-record-heading` 或直接标题；银行变更对比卡片保留自己的对比内容结构，不强行添加普通字段容器。标题和业务内容由各自组件负责，外壳复用不意味着字段布局或业务状态需要统一。
 
-卡片内操作统一使用 `CardActions`。其 `split` 只控制首项操作的位置，不改变字重或主次层级；普通操作统一使用 14px、500 字重和至少 44px 的触控高度，危险操作通过 `m-action-danger` 表达。供应商列表的 `SupplierSummary` 保留独立的 `.m-supplier-card`，因为它包含查询/邀请字段差异、历史模式、批量选择、长按复制和更多操作菜单；它仍然复用 `CardActions`，不应为了外壳统一而改成普通业务卡片。
+卡片内操作统一使用 `CardActions`。其 `split` 只控制首项操作的位置，不改变字重或主次层级；普通操作统一使用 14px、500 字重和至少 44px 的触控高度，危险操作通过 `m-action-danger` 表达。供应商列表的 `SupplierSummary` 保留独立的 `.m-supplier-card`，因为它包含查询/邀请字段差异、历史模式、批量选择、长按复制和更多操作菜单；它仍然复用 `CardActions`，历史截图模式由调用方通过 `historical` 明确传入，不应为了外壳统一而改成普通业务卡片。
