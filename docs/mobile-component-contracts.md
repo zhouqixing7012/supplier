@@ -54,6 +54,7 @@
 | 组件 | 变体 / 配置 | 当前状态 | 业务边界 |
 | --- | --- | --- | --- |
 | `SupplierSummary` | `mine`、`batch`、`historical` | 查询/我的邀请字段差异、批量选择、更多菜单打开、长按复制反馈、历史截图展示 | 操作权限由 `supplierListActions()` 派生；历史截图模式由页面显式传入，不依赖全局路由 |
+| `ChangeTag` | `value` | 删除危险态、修改/变更警示态、其他变更提示态 | 在 `supplier-primitives.jsx` 将业务变更文案映射为 `StatusBadge` 语义色，只负责展示，不处理变更流程 |
 | `BankCard` | `showProof`、`changeLabel`、`status`、`renderField` | 正常展示、变更标记、删除受限提示 | 账户字段由银行业务提供；编辑和删除回调由控制器提供；受限删除的确认提示由组件维护 |
 | `BankChangeCard` | 变更记录及银行字段对比 | 新增、修改、删除对比；受限删除提示 | 复用 `BusinessCard` 外壳，但保留专用对比内容结构 |
 | `PermissionCard` | `data`、`onEdit`、`onDelete` | 普通、变更中、可编辑入口、可删除入口 | 实现在 `components/mobile/supplier-permission-card.jsx`；卡片只展示权限数据和操作入口，变更标签由 `ChangeTag` 映射；权限草稿及提交由详情控制器负责 |
