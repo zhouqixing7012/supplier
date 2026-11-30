@@ -2,13 +2,14 @@ import { focusFormError } from '../components/mobile/validation.js';
 export { RatingWorkspace, RatingEditor } from '../components/mobile/rating-workspace.jsx';
 import { bankApplicationFields, bankApplicationRequired } from './bank-application.js';
 import { Actions, AppliedFilters, AttachmentLink, BusinessCard, BusinessCardBody, DateRange, Empty, FilterButton, FullscreenPanel, QueryList, Row, Section, UploadField } from '../components/mobile/index.js';
-import { createSessionId, useBackLayer } from './mobile-interaction.jsx';
+import { useBackLayer } from './mobile-interaction.jsx';
 import React, { useEffect, useState } from 'react';
 import { Field, FilterField } from './mobile-ui.jsx';
 import { queryRatingOperations } from '../api/mobile/mock-management.js';
 import { useDirtyForm, attachmentName } from './mobile-interaction.jsx';
 
 export { initialRatings, ratingDetailDemo } from '../api/mobile/mock-management.js';
+const time = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Shanghai' });
 const emptyRatingFilters = { start: '', end: '', names: '' };
 
 export function RatingOperations({ historical, queryRecords = queryRatingOperations }) {
