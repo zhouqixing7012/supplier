@@ -1,16 +1,10 @@
 import { mobileAsset } from './mobile-prototype-runtime.js';
 import React from 'react';
-import { Field as MobileField, Overlay, SearchBox as MobileSearchBox, StatusBadge, Steps } from '../components/mobile/index.js';
+import { Field as MobileField, Overlay, SearchBox as MobileSearchBox, Steps } from '../components/mobile/index.js';
 import { informationSteps } from './mobile-edit-rules.js';
 import { readMobileRoute } from './mobile-prototype-runtime.js';
-import { StatusTag, SupplierIdentityCard } from '../components/mobile/supplier-primitives.jsx';
-export { StatusTag, SupplierIdentityCard };
-
-export function ChangeTag({ value }) {
-  if (!value) return null;
-  const tone = value.includes('删除') ? 'danger' : /修改|变更/.test(value) ? 'warning' : 'info';
-  return <StatusBadge tone={tone} label={'变更状态：' + value}>{value}</StatusBadge>;
-}
+import { ChangeTag, StatusTag, SupplierIdentityCard } from '../components/mobile/supplier-primitives.jsx';
+export { ChangeTag, StatusTag, SupplierIdentityCard };
 
 // 保留供应商字段已有的键盘类型及自动填充规则。
 export function Field({ label, type = 'text', inputMode, autoComplete, value, onChange, error, help, ...props }) {
