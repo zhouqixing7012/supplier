@@ -3,7 +3,7 @@ export { ChangeComparison } from '../../pages/mobile-changes.jsx';
 export { BankCard, BankFields, BasicFields, ContactFields, PermissionForm } from '../../pages/mobile-forms.jsx';
 export { QualificationInfo } from '../../pages/mobile-qualifications.jsx';
 export { RegistrationPreview } from '../../pages/mobile-registration-preview.jsx';
-export { SupplierIdentityCard } from '../../pages/mobile-ui.jsx';
+export { StatusTag, SupplierIdentityCard } from './supplier-primitives.jsx';
 export { Approval } from '../../pages/mobile-approval-view.jsx';
 export { FilterView } from '../../pages/mobile-views.jsx';
 export { SupplierDetail, RatingList, PermissionCard } from '../../pages/mobile-supplier-detail.jsx';

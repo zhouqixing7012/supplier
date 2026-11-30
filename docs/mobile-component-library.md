@@ -20,7 +20,7 @@
 | 地址、目录 | `AddressForm`、`ReferencePicker` | 地址读取调用方的省、市、区县目录 `regions`，通过 `sheet` 以半屏形式打开，保留分级搜索、详细地址、旧草稿回显及离开确认。目录支持卡片字段、搜索前空态、即时选择和选中后确认。 |
 | 前后值对比 | `ComparisonField` | 调用方传入字段名、当前值、上一值和变更标记。当前值在上，原值在下。银行维护与供应商资料变更共用。 |
 
-业务适配集中在 [mobile-ui.jsx](../src/pages/mobile-ui.jsx)。供应商状态映射、注册步骤、筛选字段名称以及原型字段的键盘配置由适配层传给通用组件。
+页面适配集中在 [mobile-ui.jsx](../src/pages/mobile-ui.jsx)，负责注册步骤、筛选字段名称及原型字段的键盘配置。供应商状态映射与供应商身份卡片由 [supplier-primitives.jsx](../src/components/mobile/supplier-primitives.jsx) 管理，并通过 [supplier.js](../src/components/mobile/supplier.js) 作为业务组件出口；`mobile-ui.jsx` 保留兼容导出，避免改动现有页面调用。
 
 ## 页面控制器边界
 
@@ -43,7 +43,7 @@
 | 预览分组 | 已接入的组件 | 原型复用场景 |
 | --- | --- | --- |
 | 供应商列表 | `SupplierSummary` | 接收供应商 `s`、`mine`、`batch`、`checked`、`setChecked` 及操作回调；查询与我的邀请共用，保留状态驱动的操作权限、批量选择和长按复制。操作可见性由 `mobile-rules.js` 决定。 |
-| 供应商详情 | `SupplierDetail`、`SupplierIdentityCard`、`BasicFields`、`ContactFields`、`QualificationInfo` | `SupplierDetail` 独立维护于 `mobile-supplier-detail.jsx`，按注册、基本资料、联系人、银行、权限、财务 OU、黑名单、审批和评分拆分页签内容；保留个人供应商页签规则及左右滑动切换 |
+| 供应商详情 | `SupplierDetail`、`SupplierIdentityCard`、`StatusTag`、`BasicFields`、`ContactFields`、`QualificationInfo` | `SupplierDetail` 独立维护于 `mobile-supplier-detail.jsx`；`SupplierIdentityCard` 与 `StatusTag` 由 `supplier-primitives.jsx` 提供，按注册、基本资料、联系人、银行、权限、财务 OU、黑名单、审批和评分拆分页签内容；保留个人供应商页签规则及左右滑动切换 |
 | 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | 注册、银行账户维护、权限回看与编辑 |
 | 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | `Approval` 独立维护于 `src/pages/mobile-approval-view.jsx`；资料变更、审批、注册预览及门户修改密码或邮箱复用对应业务组件 |
 | 评分 | `RatingWorkspace`、`RatingEditor`、`FilterView` | 可切换状态、搜索和筛选，填写整星或半星、取消未保存修改，并查看只读评分。 |
