@@ -972,6 +972,21 @@ try {
   await check('折叠分组中的错误自动展开并定位', async () => {
     await goto('mobile/bank-form'); await button('开户银行信息').click(); await button('保存此账户').click(); await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '开户银行'); assert.ok(await button('开户银行').isVisible());
   });
+  await check('银行控制器独立填写页保存及待提交离开保护', async () => {
+    await goto('mobile/bank-form');
+    await fillBank('一般账户');
+    await button('保存此账户').click();
+    await page.locator('#root [data-scene="bank"]').waitFor();
+    assert.equal(await page.locator('#root .m-bank-card').filter({ hasText: '尾号7890' }).count(), 1);
+    await headerBack();
+    const leaving = page.locator('#root').getByRole('dialog', { name: '银行变更待提交', exact: true });
+    await leaving.waitFor();
+    await leaving.getByRole('button', { name: '继续处理', exact: true }).click();
+    assert.ok(await button('添加银行账户').isVisible());
+    await headerBack();
+    await page.locator('#root').getByRole('dialog', { name: '银行变更待提交', exact: true }).getByRole('button', { name: '确认离开', exact: true }).click();
+    await page.locator('#root [data-scene="query"]').waitFor();
+  });
   await check('维护填写页和嵌套选择层隔离背景及键盘焦点', async () => {
     await goto('mobile/bank'); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '修改', exact: true }).click(); assert.ok(await page.locator('#root .m-bank-card').first().evaluate(n => !!n.closest('[inert]'))); await button('开户银行').click(); assert.ok(await page.locator('#root .m-fullscreen-panel').evaluate(n => n.inert || !!n.closest('[inert]') || [...n.children].some(c => c.inert))); await page.keyboard.press('Tab'); assert.ok(await page.evaluate(() => !!document.activeElement.closest('[role="dialog"]'))); await page.keyboard.press('Escape'); assert.equal(await page.locator('#root').getByRole('dialog').count(), 0);
   });

@@ -3,13 +3,12 @@ import { embeddedPrototype, mobileAsset, readMobileRoute, readMobileSearch, repl
 import { BankChangeCard } from './mobile-bank-change-view.jsx';
 import { ActionSheet, AppliedFilters, BatchActions, FullscreenPanel, AddressForm, Actions, RecordCollection, AttachmentViewer, Confirm, Empty, FilterButton, FilterSummary, Header, Overlay, QueryList, Row, Section, Tabs } from '../components/mobile/index.js';
 import { regionData } from './registration-regions.js';
-import { bankChangeCounts } from './mobile-bank-changes.js';
 import { createMobileMockApi } from '../api/mobile/index.js';
 import { createSessionId } from './mobile-interaction.jsx';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Check, Send, ClipboardPenLine, Landmark, Download, Filter, Plus, Search, Signal, Wifi, Battery, X } from 'lucide-react';
 import { Field, RegistrationSteps, ScreenshotTip, SearchBox } from './mobile-ui.jsx';
-import { BankCard, BankFields, BasicFields, ContactFields, InviteForm, PermissionForm, ReferenceList, bankFieldError, blankBank, filledBasic } from './mobile-forms.jsx';
+import { BankCard, BankFields, BasicFields, ContactFields, InviteForm, PermissionForm, ReferenceList, blankBank, filledBasic } from './mobile-forms.jsx';
 import { focusFormError } from '../components/mobile/validation.js';
 import { Approval } from './mobile-approval-view.jsx';
 import { SupplierDetail, PermissionCard, RatingList } from './mobile-supplier-detail.jsx';
@@ -26,7 +25,6 @@ import { PortalWorkspace } from './mobile-portal.jsx';
 import { RegistrationPreview } from './mobile-registration-preview.jsx';
 import { RegistrationApprovalDemo } from './mobile-registration-approval.jsx';
 import { SupplierAccountRegistration } from './mobile-account-registration.jsx';
-import { isEffectiveBasicBankAccount, effectiveBasicBankDeleteError } from './mobile-edit-rules.js';
 import { PrototypeReview } from './mobile-review.jsx';
 import { MobilePageMap, readPageMapParams } from './mobile-page-map.jsx';
 import { ScreenshotCompare } from './mobile-screenshot-compare.jsx';
@@ -37,6 +35,7 @@ import { useSupplierListController } from './mobile-supplier-list-controller.jsx
 import { useSupplierRegistrationController } from './mobile-supplier-registration-controller.jsx';
 import { useSupplierInvitationController } from './mobile-supplier-invitation-controller.jsx';
 import { useSupplierDetailController } from './mobile-supplier-detail-controller.jsx';
+import { useSupplierBankController } from './mobile-supplier-bank-controller.jsx';
 
 const reviewEnabled = import.meta.env.VITE_MOBILE_REVIEW === 'true';
 
@@ -296,24 +295,18 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     resolveInformation, openRating, addRating, openDetailRating, addDetailRating,
     saveRating, returnFromRating,
   } = detailController;
+  const bankController = useSupplierBankController({
+    scene, mapParams, supplier, management, notify, go, returnToList,
+    setConfirm, createId: createSessionId, clone,
+  });
+  const {
+    banks, bankCounts, isOriginalBasicBank, effectiveBasicBankDeleteError, bankLeaving, editingBank, setEditingBank,
+    bankForm, setBankForm, showBankForm, openAddBank, openEditBank,
+    requestDeleteBank, deleteBank, leaveBank, cancelBankLeave, confirmBankLeave,
+    submitBankChanges, saveBank, saveStandaloneBank, leaveBankForm,
+  } = bankController;
   const [tip, setTip] = useState(['bank-tip', 'approval-tip'].includes(scene));
   const [debug, setDebug] = useState(false);
-  const [banks, setBanks] = useState(() => management.getBankDraft(supplier.id));
-  const bankCounts = bankChangeCounts(supplier.banks, banks);
-  const isOriginalBasicBank = bank => isEffectiveBasicBankAccount(bank, supplier.banks, supplier.type === supplierTypes[0]);
-  const savedBankCard = useRef(null);
-  const [bankLeaving, setBankLeaving] = useState(false);
-  const [editingBank, setEditingBank] = useState(-1);
-  const [bankForm, setBankForm] = useState(() => scene === 'bank-form-selected' ? { ...clone(exampleBank), name: '', number: '', currency: '', proof: '' } : { ...blankBank(''), accountType: '基本账户' });
-  const [showBankForm, setShowBankForm] = usePanelState(scene === 'bank' && mapParams.panel === 'bank');
-  useLayoutEffect(() => {
-    if (!showBankForm && savedBankCard.current) {
-      const card = document.getElementById(savedBankCard.current);
-      const change = card?.querySelector('[data-changed=true]') || card;
-      change?.scrollIntoView({ block: 'nearest' });
-      savedBankCard.current = null;
-    }
-  }, [showBankForm, banks]);
   const registrationScene = scene.startsWith('register') || ['expiry', 'address', 'region'].includes(scene);
   const [addressOpen, setAddressOpen] = usePanelState(registrationScene && mapParams.panel === 'address');
   const [registerBankPicker, setRegisterBankPicker] = usePanelState(registrationScene && mapParams.panel === 'bank');
@@ -347,10 +340,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const [ratingQuery, setRatingQuery] = useState(false);
   const [ratingRange, setRatingRange] = useState(['', '']);
   const portalGuard = useDirtyForm({ portal, newPassword, passwordScreen }, scene.startsWith('portal'));
-  const bankGuard = useDirtyForm(banks, false);
-  const bankFormGuard = useDirtyForm(bankForm, showBankForm || scene.startsWith('bank-form'));
-  useBackLayer(['bank', 'bank-tip'].includes(scene), leaveBank);
-  useBackLayer(showBankForm, () => bankFormGuard.leave(() => setShowBankForm(false)));
   useBackLayer(peoplePicker, () => setPeoplePicker(false));
   useBackLayer(registerBankPicker, () => window.dispatchEvent(new CustomEvent('mobile-close-register-bank')));
   useBackLayer(filtering, () => runMotion(() => setFiltering(false), 'back'));
@@ -434,45 +423,8 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
       setChecked([]); notify('已删除' + result.count + '家供应商');
     }
     if (action.type === 'delete-register-bank') removeRegisterBank(action.index);
-    if (action.type === 'delete-bank' && isOriginalBasicBank(banks[action.index])) return notify(effectiveBasicBankDeleteError);
-    if (action.type === 'delete-bank') persistBanks(banks.flatMap((b, i) => i !== action.index ? [b] : b.change === '新增' ? [] : [{ ...b, change: '删除' }]), '账户删除已保存，待提交审批');
+    if (action.type === 'delete-bank') deleteBank(action.index);
     if (action.type === 'delete-permission') deletePermission(action.index);
-  }
-  function persistBanks(entries, message = '账户已保存，待提交审批') {
-    const result = management.saveBankDraft(supplier.id, entries);
-    if (result.error) { notify(result.error); return false; }
-    const next = result.records;
-    setBanks(next); bankGuard.accept(); notify(next.some(bank => bank.change) ? message : '账户已保存，本次资料与原值一致'); return true;
-  }
-  function leaveBank() {
-    if (bankCounts.total) setBankLeaving(true); else go(returnToList());
-  }
-  function submitBankChanges() {
-    if (!bankCounts.total) return notify('请先修改银行信息');
-    if (!canChangeSupplier(supplier)) return notify('当前供应商状态不能发起银行变更');
-    for (const [index, bank] of banks.entries()) {
-      if (bank.change === '删除') continue;
-      const error = bankFieldError(bank, supplier.type === supplierTypes[0]);
-      if (!error) continue;
-      setEditingBank(index); setBankForm(clone(bank)); setShowBankForm(true);
-      return notifyField(error);
-    }
-    const result = management.submitBankChanges(supplier.id, banks);
-    if (result.error) return notify(result.error);
-    bankGuard.accept(); notify('原型演示：银行变更已提交，等待审批'); go(returnToList());
-  }
-  function notifyField(error) {
-    notify(error.message, false);
-    focusFormError(error);
-  }
-  function saveBank() {
-    const hasOtherBasicAccount = banks.some((b, i) => i !== editingBank && b.change !== '删除' && b.accountType === '基本账户');
-    const error = bankFieldError(bankForm, supplier.type === supplierTypes[0], hasOtherBasicAccount);
-    if (error) return notifyField(error);
-    const entry = { ...bankForm, id: editingBank < 0 ? createSessionId() : banks[editingBank].id, change: editingBank < 0 || banks[editingBank].change === '新增' ? '新增' : '修改' };
-    if (!persistBanks(editingBank < 0 ? [entry, ...banks] : banks.map((b, i) => i === editingBank ? entry : b))) return;
-    savedBankCard.current = 'mobile-bank-' + entry.id;
-    bankFormGuard.accept(); setShowBankForm(false); setEditingBank(-1);
   }
   function sendPortalCode() {
     const result = portalApi.sendAuthCode(portal.email, passwordScreen ? undefined : portal.account);
@@ -555,12 +507,12 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     {scene.startsWith('approval') && <Approval actions={approvalActions} type={supplier.pendingInformation ? '资料变更' : '注册'} supplier={shot ? { ...supplier, name: '北京初然文化传媒有限公司827583' } : supplier} history={scene === 'approval-history'} number={shot?.time === '194516' ? 'SUP202610140006' : 'SUP202610140004'} showSupplier={!shot || shot.time !== '194516'} onPreview={preview} />}
     {['bank', 'bank-tip'].includes(scene) && <>
       <Section title="供应商信息"><Row label="供应商名称">{supplier.name}</Row><Row label="供应商类型">{supplier.type}</Row></Section>
-      <RecordCollection title="银行信息" count={banks.length} emptyText="暂无银行信息" addLabel="添加银行账户" onAdd={() => { setEditingBank(-1); setBankForm(blankBank(supplier.name)); setShowBankForm(true); }}>{banks.map((b, i) => <BankChangeCard key={b.id} id={'mobile-bank-' + b.id} before={supplier.banks} bank={b} deleteDisabledReason={isOriginalBasicBank(b) && b.change !== '删除' ? effectiveBasicBankDeleteError : ''} onPreview={preview} onEdit={b.change === '删除' ? undefined : () => { setEditingBank(i); setBankForm(clone(b)); setShowBankForm(true); }} onDelete={isOriginalBasicBank(b) || b.change === '删除' ? undefined : () => setConfirm({ type: 'delete-bank', index: i, text: '是否将该银行账户标记为待提交删除？' })} />)}</RecordCollection>
+      <RecordCollection title="银行信息" count={banks.length} emptyText="暂无银行信息" addLabel="添加银行账户" onAdd={openAddBank}>{banks.map((b, i) => <BankChangeCard key={b.id} id={'mobile-bank-' + b.id} before={supplier.banks} bank={b} deleteDisabledReason={isOriginalBasicBank(b) && b.change !== '删除' ? effectiveBasicBankDeleteError : ''} onPreview={preview} onEdit={b.change === '删除' ? undefined : () => openEditBank(b, i)} onDelete={isOriginalBasicBank(b) || b.change === '删除' ? undefined : () => requestDeleteBank(i)} />)}</RecordCollection>
       {!showBankForm && <Actions className="m-bank-submit-actions" items={[{ label: '提交审批', disabled: !bankCounts.total, onClick: submitBankChanges }]} />}
-      {bankLeaving && <Confirm title="银行变更待提交" text="银行信息尚未提交审批，已保存内容将保留，可稍后继续处理。" cancelLabel="继续处理" confirmLabel="确认离开" onCancel={() => setBankLeaving(false)} onConfirm={() => { setBankLeaving(false); bankGuard.accept(); go(returnToList()); }} />}
+      {bankLeaving && <Confirm title="银行变更待提交" text="银行信息尚未提交审批，已保存内容将保留，可稍后继续处理。" cancelLabel="继续处理" confirmLabel="确认离开" onCancel={cancelBankLeave} onConfirm={confirmBankLeave} />}
 
     </>}
-    {(scene.startsWith('bank-form') || showBankForm) && <div className={showBankForm ? 'm-fullscreen-panel' : ''}>{showBankForm && <Header title={editingBank < 0 ? "新增银行账户" : "编辑银行账户"} onBack={() => bankFormGuard.leave(() => setShowBankForm(false))} />}<BankFields bank={bankForm} setBank={setBankForm} company={supplier.type === supplierTypes[0]} /><Actions items={[{ label: '保存此账户', onClick: () => { if (showBankForm) saveBank(); else { const error = bankFieldError(bankForm, supplier.type === supplierTypes[0]); if (error) return notifyField(error); if (!persistBanks([{ ...bankForm, id: createSessionId(), change: '新增' }, ...banks])) return; bankFormGuard.accept(); go('bank'); } } }]} /></div>}
+    {(scene.startsWith('bank-form') || showBankForm) && <div className={showBankForm ? 'm-fullscreen-panel' : ''}>{showBankForm && <Header title={editingBank < 0 ? "新增银行账户" : "编辑银行账户"} onBack={leaveBankForm} />}<BankFields bank={bankForm} setBank={setBankForm} company={supplier.type === supplierTypes[0]} /><Actions items={[{ label: '保存此账户', onClick: showBankForm ? saveBank : saveStandaloneBank }]} /></div>}
     {['bank-select', 'branch-select', 'people', 'people-empty'].includes(scene) && <ReferenceList mode={scene.startsWith('people') ? 'confirm' : 'immediate'} kind={scene.startsWith('people') ? 'people' : scene === 'bank-select' ? 'bank' : 'branch'} selected={scene === 'branch-select' ? exampleBank.branch : ''} initialSearch={scene === 'people' ? '周' : ''} onConfirm={v => { notify('已选择' + v); go(scene.startsWith('people') ? 'inviter-selected' : 'bank-form-selected'); }} />}
     {scene.startsWith('permissions') && <><Section title="供应商信息"><Row label="供应商名称">{supplier.name}</Row><Row label="供应商类型">{supplier.type}</Row></Section><RecordCollection title="分配权限" count={permissions.length} emptyText="暂无权限记录" addLabel="新增权限" onAdd={addPermission}>{permissions.map((p, i) => <PermissionCard key={p.id} data={p} onEdit={p.change === '删除' ? undefined : () => editPermission(p, i)} onDelete={p.change === '删除' ? undefined : () => requestDeletePermission(i)} />)}</RecordCollection>{!permissionForm && <Actions items={[{ label: '提交变更', onClick: submitPermissions }]} />}</>}
     {(scene === 'permission-form' || permissionForm) && <div className={permissionForm ? 'm-fullscreen-panel' : ''}>{permissionForm && <Header title="编辑供应商权限" onBack={closePermissionForm} />}<PermissionForm initial={permissionForm?.data} notify={notify} onCancel={cancelPermissionForm} onSave={savePermission} /></div>}
