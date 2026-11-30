@@ -53,10 +53,11 @@
 
 | 组件 | 变体 / 配置 | 当前状态 | 业务边界 |
 | --- | --- | --- | --- |
-| `SupplierSummary` | `mine`、`batch` | 查询/我的邀请字段差异、批量选择、更多菜单打开、长按复制反馈、历史截图展示 | 操作权限由 `supplierListActions()` 派生；历史模式目前从路由读取，不是显式 prop |
+| `SupplierSummary` | `mine`、`batch`、`historical` | 查询/我的邀请字段差异、批量选择、更多菜单打开、长按复制反馈、历史截图展示 | 操作权限由 `supplierListActions()` 派生；历史截图模式由页面显式传入，不依赖全局路由 |
 | `BankCard` | `showProof`、`changeLabel`、`status`、`renderField` | 正常展示、变更标记、删除受限提示 | 账户字段由银行业务提供；编辑和删除回调由控制器提供；受限删除的确认提示由组件维护 |
 | `BankChangeCard` | 变更记录及银行字段对比 | 新增、修改、删除对比；受限删除提示 | 复用 `BusinessCard` 外壳，但保留专用对比内容结构 |
 | `PermissionCard` | `data.change` | 普通、变更中、可编辑入口、可删除入口 | 卡片只展示权限数据和操作入口；权限草稿及提交由详情控制器负责 |
+| `RatingList` | `entries`、`onOpen`、`onEdit`、`canEditRecord` | 已评分、未评分、空列表；本人可修改入口由调用方回调控制 | 只负责评分记录卡片展示，不读取当前用户或导入权限规则；业务页面通过 `canEditRecord(record)` 注入是否显示「修改评分」 |
 | `RatingWorkspace` | `mine`、`historical`、`filters`、`savedView`、`listView` | 搜索、状态筛选、已评分/未评分、历史只读列表 | 查询数据由调用方或查询函数提供；关键词和状态视图由工作台维护 |
 | `RatingEditor` | `readOnly` | 编辑、只读、校验错误、切换评分类型待确认 | 评分草稿和评分维度由编辑器维护；提交由调用方处理 |
 | `Approval` | `populated`、`history`、`showSupplier`、`compare`、`actions` | 有/无当前审批节点、有/无审批历史、显示/隐藏供应商信息 | 审批节点与历史记录来自业务数据；操作入口由调用方传入 |
@@ -77,9 +78,7 @@
 - `Field` 当前支持 `readOnly`，但没有 `disabled` prop；`UploadField` 也没有通用禁用参数。不要把 `disabled` 传给这两个组件并假定它会生效。若业务需要禁用态，应先明确语义、视觉和交互，再单独扩展并补测试。
 - `Tabs` 当前没有单项禁用配置；如果未来需要不可访问的页签，应先定义键盘、点击和视觉规则，不要只加 CSS。
 - `QueryList` 的刷新反馈是本地原型交互，不是完整网络请求状态机；远程加载失败、接口重试和服务端分页应由数据层/调用页面定义。
-- `SupplierSummary` 的历史模式目前通过路由判断，不能误认为它已经有公开的 `historical` 变体参数。
 - `CardActions.split` 只影响布局，不表示第一个按钮更重要；当前卡片操作统一使用 14px、500 字重和至少 44px 触控高度，危险操作通过 `m-action-danger` 表达。
-- `RatingList` 中存在基于人员字段判断是否展示修改评分入口的演示条件。它属于待核实的业务规则，不应沉淀成通用评分卡片的视觉变体。
 - `StatusBadge`、`BusinessCard`、`RecordCard` 等基础组件不应直接依赖供应商状态、审批状态或具体权限规则。
 
 ## 6. 示例与源码入口
