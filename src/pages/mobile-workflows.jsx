@@ -84,8 +84,8 @@ function RatingDimension({ label, index, value, readOnly, error, onChange }) {
   </div>;
 }
 
-export function RatingEditor({ record, supplier, readOnly, onSave, notify }) {
-  const [data, setData] = useState(record || { name: supplier.name, supplierId: supplier.id, type: '', content: '', person: '陈才慧', department: '', date: '', dimensions: [], comment: '', status: '未评分' });
+export function RatingEditor({ record, supplier, readOnly, onSave, notify, currentUser }) {
+  const [data, setData] = useState(record || { name: supplier.name, supplierId: supplier.id, type: '', content: '', person: currentUser?.name || '', personCode: currentUser?.userCode, department: '', date: '', dimensions: [], comment: '', status: '未评分' });
   const [errors, setErrors] = useState({});
   const guard = useDirtyForm(data, !readOnly);
   const [nextType, setNextType] = useState('');
