@@ -22,6 +22,10 @@
 
 业务适配集中在 [mobile-ui.jsx](../src/pages/mobile-ui.jsx)。供应商状态映射、注册步骤、筛选字段名称以及原型字段的键盘配置由适配层传给通用组件。
 
+## 页面控制器边界
+
+移动端页面入口 [mobile-supplier.jsx](../src/pages/mobile-supplier.jsx) 负责路由场景编排和跨页面流程协调。供应商查询与我的邀请共用的搜索、筛选、批量选择、权限派生、导出和列表跳转状态由 [mobile-supplier-list-controller.jsx](../src/pages/mobile-supplier-list-controller.jsx) 管理；控制器通过管理 API 读取数据，将结果和回调交给列表及通用交互组件渲染。供应商操作权限仍集中在 `mobile-rules.js`，不要在控制器中复制业务规则。
+
 ## 供应商业务组件
 
 业务组件通过 [supplier.js](../src/components/mobile/supplier.js) 引用，预览复用原型页面中的实现。字段、审批和账户处理规则继续由各业务模块维护。

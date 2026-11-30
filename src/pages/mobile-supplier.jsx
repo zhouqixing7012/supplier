@@ -16,10 +16,10 @@ import { SupplierDetail, PermissionCard, RatingList } from './mobile-supplier-de
 import { BankApplication, FilterView, SupplierList } from './mobile-views.jsx';
 import { exampleBank, screenshotScenes, supplierTypes } from './mobile-data.js';
 import { BankApplicationForm, RatingEditor, RatingOperations, RatingWorkspace, ratingDetailDemo } from './mobile-workflows.jsx';
-import { InteractionProvider, SwipeArea, useInteraction, useDirtyForm, useBackLayer, usePageIsolation, useScrollAway, attachmentName } from './mobile-interaction.jsx';
-import { SupplierExport, exportSupplierRows } from './mobile-export.jsx';
-import { supplierListActions, canChangeSupplier, canRateSupplier, canReinviteSupplier, canDeleteSupplier, canSelectSupplierForBatch, deleteStatuses, canInviteHistoricalSupplier } from './mobile-rules.js';
-import { mockSupplierUser, mockSupplierViewer } from './mock-supplier-access.js';
+import { InteractionProvider, SwipeArea, useInteraction, useDirtyForm, useBackLayer, usePageIsolation, attachmentName } from './mobile-interaction.jsx';
+import { SupplierExport } from './mobile-export.jsx';
+import { supplierListActions, canChangeSupplier, canRateSupplier, canReinviteSupplier, canInviteHistoricalSupplier } from './mobile-rules.js';
+import { mockSupplierUser } from './mock-supplier-access.js';
 import { canViewSupplier } from './supplier-list-access.js';
 import { procurementNoticeRoute } from './mobile-portal-procurement.js';
 import { PortalWorkspace } from './mobile-portal.jsx';
@@ -33,6 +33,7 @@ import { ScreenshotCompare } from './mobile-screenshot-compare.jsx';
 import '../components/mobile/styles.js';
 import { runMotion, useMotionStructure, usePanelState, MotionPresence } from './mobile-motion.jsx';
 import { routeMotion } from './mobile-motion.js';
+import { useSupplierListController } from './mobile-supplier-list-controller.jsx';
 
 const reviewEnabled = import.meta.env.VITE_MOBILE_REVIEW === 'true';
 
@@ -256,21 +257,23 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const batchInviterIds = views.batchInviterIds?.length ? views.batchInviterIds : mapParams.map && scene === 'inviter-batch'
     ? suppliers.filter(s => s.inviter === currentInviter && canChangeSupplier(s)).slice(0, 2).map(item => item.id) : [];
   const [portalAccountMenu, setPortalAccountMenu] = usePanelState(scene === 'workspace-account');
-  const [search, setSearch] = useState(views[scene]?.search || '');
-  const [filters, setFilters] = useState(() => mapParams.map ? { return: mapParams.from } : readMobileRoute().includes('?') ? Object.fromEntries(new URLSearchParams(readMobileSearch())) : views[scene]?.filters || {});
-  const [filtering, setFiltering] = useState(false);
   const addMenuId = useId();
-  const [expanded, setExpanded] = useState(['query-add', 'query-export'].includes(scene));
-  const [batch, setBatch] = useState(views[scene]?.batch ?? ['query-batch', 'mine-batch'].includes(scene));
-  const [checked, setChecked] = useState(views[scene]?.checked || []);
-  const [batchError, setBatchError] = useState(null);
-  const firstBatchQuery = useRef(true);
-  useEffect(() => { if (firstBatchQuery.current) { firstBatchQuery.current = false; return; } setChecked([]); }, [search, filters]);
   const [sheet, setSheet] = useState(scene === 'query-more' ? 'more' : null);
   const [confirm, setConfirm] = useState(null);
+  const {
+    mine, listScene, filterMine, viewer, adminScene, canBatchOperate,
+    showRegistrationActions, registrationBarHidden,
+    search, setSearch, filters, setFilters, filtering, setFiltering,
+    expanded, setExpanded, batch, setBatch, checked, setChecked, batchError, setBatchError,
+    exportOpen, exportBusy,
+    matching, list, supplierFilterCount, supplierQueryKey, selectableList,
+    requestBatchDelete, requestBatchInviter, closeExport, performExport, startExport,
+    startScore, pick, openRegistration, returnToList, returnFromRatingFilter,
+  } = useSupplierListController({
+    scene, shot, views, mapParams, suppliers, management, notify, go, select, listReturn,
+    setActiveRating, setRatingReturn, setConfirm, currentInviter,
+  });
   const [reinvitePrompt, setReinvitePrompt] = useState(null);
-  const [exportOpen, setExportOpen] = useState(scene === 'export');
-  const [exportBusy, setExportBusy] = useState(false);
   const [tip, setTip] = useState(['bank-tip', 'approval-tip'].includes(scene));
   const [debug, setDebug] = useState(false);
   const [banks, setBanks] = useState(() => management.getBankDraft(supplier.id));
@@ -358,7 +361,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   useBackLayer(peoplePicker, () => setPeoplePicker(false));
   useBackLayer(registerBankPicker, () => window.dispatchEvent(new CustomEvent('mobile-close-register-bank')));
   useBackLayer(filtering, () => runMotion(() => setFiltering(false), 'back'));
-  views[scene] = { ...views[scene], search, filters, batch, checked };
   useEffect(() => {
     if (!shot && isManagementList(scene)) return;
     const remember = () => { views[scene] = { ...views[scene], scroll: window.scrollY }; };
@@ -391,16 +393,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     showBankForm, permissionForm, peoplePicker, newInviter, addressOpen, registerBankPicker,
     isRegistration, step, contacts.length, registerBanks.length, registerBankForm.bank, bankForm.bank, portalEmail, passwordScreen]);
 
-  const mine = scene.startsWith('mine') || scene === 'export';
-  const listScene = scene.startsWith('query') || mine;
-  const filterMine = mine || mapParams.from === 'mine';
-  // 此角色选择只用于原型演示；正式系统按登录身份授权。
-  if (mapParams.map && mapParams.role) views.managementRole = mapParams.role;
-  const viewer = mockSupplierViewer(views.managementRole);
-  const adminScene = shot ? shot.index >= 25 : viewer.isAcpAdmin;
-  const canBatchOperate = mine || adminScene;
-  const showRegistrationActions = listScene && !(batch && canBatchOperate);
-  const registrationBarHidden = useScrollAway(!shot && showRegistrationActions);
   const historicalDemo = mapParams.historyDemo === '1';
   const ownSupplier = supplier.inviter === currentInviter;
   const approvalActions = !shot && ownSupplier && supplier.profileChange && <Section title="原型演示 · 审批处理" collapsible={false}>
@@ -415,63 +407,6 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const menuRoute = listScene ? (mine ? 'mine' : 'query') : scene;
   const tab = menus.findIndex(menu => menu.route === menuRoute);
   const selectMenu = index => go(menus[index].route);
-  const supplierQuery = { mine, scene, screenshot: !!shot, search, filters, viewer, inviterCode: mapParams.inviterCode };
-  const { matching, records: list, activeFilters: appliedSupplierFilters } = management.querySuppliers(supplierQuery);
-  const supplierFilterCount = Object.keys(appliedSupplierFilters).length;
-  const supplierQueryKey = JSON.stringify([search, appliedSupplierFilters, views.managementRole, supplierQuery.inviterCode]);
-  const canChangeInviter = canChangeSupplier;
-  const selectableList = list.filter(x => canBatchOperate && canSelectSupplierForBatch(x, mine, currentInviter));
-  const selectedRecords = list.filter(x => checked.includes(x.id));
-  const canBatchDelete = canBatchOperate && selectedRecords.length === checked.length && selectedRecords.length > 0 && selectedRecords.every(x => canDeleteSupplier(x, mine) && (!mine || x.inviter === currentInviter));
-  const canBatchInviter = selectedRecords.length === checked.length && selectedRecords.length > 0 && selectedRecords.every(x => x.inviter === currentInviter && canChangeInviter(x));
-  const requestBatchDelete = () => {
-    if (selectedRecords.some(record => record.hasCooperation)) {
-      return setBatchError({ title: '无法删除', text: '发生过合作的供应商不能删除，请重新选择。' });
-    }
-    if (!canBatchDelete) {
-      return setBatchError({ title: '无法删除', text: '所选记录包含不可删除的状态，仅' + deleteStatuses(mine).join('、') + '可删除，请重新选择。' });
-    }
-    setConfirm({ type: 'delete', ids: [...checked], text: '确认删除所选供应商？' });
-  };
-  const requestBatchInviter = () => {
-    if (!canBatchInviter) {
-      return setBatchError({ title: '无法变更邀请人', text: '所选记录包含未审批或已拉黑的供应商，请重新选择已审批且未拉黑的供应商。' });
-    }
-    views.batchInviterIds = [...checked];
-    listReturn.current = 'mine';
-    go('inviter-batch');
-  };
-  const closeExport = () => { setExportOpen(false); if (scene === 'export') go('mine'); };
-  const performExport = async dates => {
-    if (exportBusy) return;
-    setExportBusy(true);
-    try {
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const rows = management.exportSuppliers(supplierQuery, dates);
-      exportSupplierRows(rows, mine);
-      closeExport(); notify('已生成导出文件，共' + rows.length + '家供应商');
-    } catch (error) {
-      const message = error.message || '导出失败，请重试';
-      if (!exportOpen) notify(message);
-      return message;
-    } finally { setExportBusy(false); }
-  };
-  const startExport = () => {
-    if (exportBusy) return;
-    if (!mine && (!filters.start || !filters.end || filters.start > filters.end)) setExportOpen(true);
-    else performExport(filters);
-  };
-  const startScore = s => {
-    if (!canRateSupplier(s)) return notify('当前状态不能评分');
-    setActiveRating(null); setRatingReturn(mine ? 'mine' : 'query'); pick(s, 'rating-edit');
-  };
-  const pick = (s, next) => { listReturn.current = mine ? 'mine' : 'query'; select(s.id); go(next); };
-  const openRegistration = destination => { listReturn.current = mine ? 'mine' : 'query'; go(destination); };
-  const returnToList = () => mapParams.from || listReturn.current;
-  const returnFromRatingFilter = (conditions = filters) => {
-    const { return: source = filters.return || 'ratings', ...query } = conditions;
-    go(source + '?' + new URLSearchParams(query).toString());
-  };
   const back = () => {
     if (['bank', 'bank-tip'].includes(scene)) return leaveBank();
     if (scene.startsWith('bank-form') || ['bank-select', 'branch-select'].includes(scene)) return go('bank');
