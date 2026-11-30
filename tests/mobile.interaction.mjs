@@ -1669,7 +1669,10 @@ try {
     await datePicker.waitFor({ state: 'hidden' });
     await exportDialog.getByRole('button', { name: '取消', exact: true }).click();
     await page.locator('#root [data-scene="mine"]').waitFor();
+    assert.equal(await page.locator('#root .m-supplier-heading > .m-status').count(), 0);
     assert.equal(await button('导出供应商').count(), 0);
+    await goto('mobile/mine');
+    assert.ok(await page.locator('#root .m-supplier-heading > .m-status').count() > 0);
     await goto('mobile/shot/201526');
     assert.ok(await button('导出当前记录').isVisible());
   });
