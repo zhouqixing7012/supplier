@@ -113,13 +113,14 @@
 - 新增回归断言：历史截图模式下供应商卡片标题行不显示状态标签，普通「我的邀请」页面仍显示状态标签。
 - 评分修改权限改为统一的 `canEditRating` 规则：优先比较评分人和当前用户工号，兼容尚未保存工号的旧评分记录；详情卡片仅向本人显示「修改评分」，管理 API 拒绝修改他人已提交的评分并保护评分人身份。
 - `RatingList` 已从 `mobile-supplier-detail.jsx` 拆至 `components/mobile/supplier-rating.jsx`，展示层不再导入 `mobile-data.js` 或 `mobile-rules.js`；当前用户权限由详情页通过 `canEditRecord` 回调注入。评分列表 CSS 一并迁入 `supplier-rating.css`，并在评分示例中覆盖本人可修改、他人只读两种情况。
+- `PermissionCard` 已迁至 `components/mobile/supplier-permission-card.jsx`；纯展示的 `ChangeTag` 归入 `supplier-primitives.jsx`，银行卡片与旧页面继续通过兼容出口使用同一实现。
 
 ### 6.3 仍需业务确认的事项
 
 | 事项 | 当前源码证据 | 需要确认的边界 | 本次处理 |
 | --- | --- | --- | --- |
 | 评分记录修改入口 | `RatingList` 通过注入的 `currentUser` 调用 `canEditRating`；管理 API 对已评分记录执行同一权限校验，并保护评分人身份字段 | 用户已确认供应商详情中本人已评分记录允许修改；其他评分人的记录只读。PRD 4.8.1 已补充详情页入口规则 | 已处理 |
-| 供应商业务组件出口 | `supplier.js` 统一导出业务组件；`RatingList` 现由 `components/mobile/supplier-rating.jsx` 实现，`SupplierDetail`、`PermissionCard` 仍由页面模块实现 | 首个评分展示组件已归位，页面与组件库预览复用同一实现；旧的页面导出继续兼容。其余业务组件尚未全部物理迁入目录 | 逐个迁移、保持单一实现；先选依赖简单且职责稳定的组件，不做目录级搬迁 |
+| 供应商业务组件出口 | `supplier.js` 统一导出业务组件；`RatingList` 与 `PermissionCard` 现由 `components/mobile` 实现，`SupplierDetail` 仍由页面模块实现 | 两个独立卡片组件已归位，页面与组件库预览复用同一实现；旧页面导出继续兼容。其余业务组件尚未全部物理迁入目录 | 逐个迁移、保持单一实现；先选依赖简单且职责稳定的组件，不做目录级搬迁 |
 
 ### 6.4 暂不继续抽象的结构
 
@@ -130,4 +131,4 @@
 
 ### 6.5 本轮结论
 
-本轮优先治理了可确认的隐藏路由依赖、死导入、评分编辑权限和首个业务组件的物理归位；`RatingList` 保持纯展示，权限由调用方注入，未将评分业务规则塞入通用组件。后续继续按职责稳定、依赖清晰的组件逐个迁移，不以减少文件行数或目录整齐作为目标。
+本轮优先治理了可确认的隐藏路由依赖、死导入、评分编辑权限和两个业务卡片组件的物理归位；`RatingList` 保持纯展示，权限由调用方注入，`PermissionCard` 只负责展示与回调，不持有流程草稿。后续继续按职责稳定、依赖清晰的组件逐个迁移，不以减少文件行数或目录整齐作为目标。
