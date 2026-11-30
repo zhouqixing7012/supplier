@@ -204,13 +204,13 @@ export function useMotionStructure(ref) {
     preference.addEventListener('change', stopMotion);
     const observer = new MutationObserver(() => {
       const animate = !preference.matches && Element.prototype.animate && !running.size;
-      root.querySelectorAll('.m-bank-card,.m-contact-summary').forEach(node => {
+      root.querySelectorAll('.m-business-card,.m-contact-summary').forEach(node => {
         if (node.hasAttribute('data-motion-seen')) return;
         node.dataset.motionSeen = '';
         if (animate) revealCard(node);
       });
     });
-    root.querySelectorAll('.m-bank-card,.m-contact-summary').forEach(node => { node.dataset.motionSeen = ''; });
+    root.querySelectorAll('.m-business-card,.m-contact-summary').forEach(node => { node.dataset.motionSeen = ''; });
     observer.observe(root, { childList: true, subtree: true });
     return () => { observer.disconnect(); preference.removeEventListener('change', stopMotion); for (const stop of [...running]) stop(); };
   }, [ref]);

@@ -23,7 +23,7 @@ function activeLayer(root) {
   return [...root.querySelectorAll('.m-fullscreen-panel, .m-overlay [role="dialog"]')].filter(element => visible(element) && !element.querySelector('[data-review-ui]')).at(-1) || root;
 }
 function contextOf(element) {
-  const card = element.closest('article, .m-bank-card, .m-supplier-card, .m-record-card');
+  const card = element.closest('article, .m-business-card, .m-supplier-card, .m-record-card');
   return card?.querySelector('h3')?.textContent.trim() || '';
 }
 function elementTarget(element) {

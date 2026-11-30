@@ -101,7 +101,7 @@ export function BankCard({ bank, onEdit, onDelete, onPreview, deleteDisabledReas
     ['number', '银行账号'], ['currency', '币种'],
     ...(showProof ? [['proof', '开户证明']] : []), ['note', '备注'],
   ];
-  return <><article data-motion-key={"bank-" + bank.id} className="m-bank-card" data-change={bank.change || undefined}><div className="m-record-heading"><h3>{bank.accountType || '银行账户'} · {bank.bank || '未选择银行'}{bank.number ? ' · 尾号' + bank.number.slice(-4) : ''}</h3>{status ?? <ChangeTag value={changeLabel ?? bank.change} />}</div><div className="m-card-body">
+  return <><article data-motion-key={"bank-" + bank.id} className="m-business-card m-bank-card" data-change={bank.change || undefined}><div className="m-record-heading"><h3>{bank.accountType || '银行账户'} · {bank.bank || '未选择银行'}{bank.number ? ' · 尾号' + bank.number.slice(-4) : ''}</h3>{status ?? <ChangeTag value={changeLabel ?? bank.change} />}</div><div className="m-card-body">
     {fields.map(([key, label]) => {
       const value = key === 'proof' ? (bank.proof ? <AttachmentLink value={bank.proof} onPreview={onPreview} /> : '—') : bank[key];
       return renderField ? renderField(key, label, value, true) : <Row key={key} label={label} compact>{value}</Row>;

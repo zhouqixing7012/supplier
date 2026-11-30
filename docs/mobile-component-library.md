@@ -51,3 +51,10 @@ import { Field, Section } from '../components/mobile/index.js';
 复用弹层或附件时，接入现有移动入口的 `InteractionProvider` 和 `usePageIsolation`，获得返回层登记、弹层背景隔离及附件会话清理。需要改颜色或交互时，在组件目录修改通用实现，并使用当前移动端样式变量。现有公共样式按基础、普通移动端样式、动效的顺序加载，历史截图场景仍使用自身样式覆盖。
 
 新增或调整组件时，同步更新 [通用控件示例](../src/components/mobile/catalog.jsx) 或对应的[资料与审批示例](../src/components/mobile/supplier-examples.jsx)、[评分与办理示例](../src/components/mobile/transaction-examples.jsx)，并同步本页。扩展前确认已有组件的参数能否表达需求。修改公共组件后，验证示例和实际使用页面，涉及弹层时覆盖打开、取消、确认以及退出后的状态。
+
+
+## 业务卡片样式边界
+
+业务卡片共用 `.m-business-card` 外壳，集中维护基础边框、圆角、背景、裁切和卡片间距。每张卡片再使用一个准确的业务修饰类：银行账户使用 `.m-bank-card`，供应商权限使用 `.m-permission-card`，评分记录使用 `.m-rating-card`。不要把 `.m-bank-card` 当作通用卡片选择器。
+
+通用交互、动效和复核定位使用 `.m-business-card`；需要区分业务对象时使用对应修饰类。评分记录的直接标题样式限定在 `.m-rating-card > h3`，银行账户和权限卡片继续使用 `.m-record-heading`。卡片的字段、操作和权限仍由各自业务组件及规则模块负责。
