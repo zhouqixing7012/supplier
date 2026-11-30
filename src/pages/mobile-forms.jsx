@@ -1,45 +1,23 @@
-import { showRegistrationEmail, defaultSupplierCountry } from './mobile-edit-rules.js';
 import { usePanelState } from './mobile-motion.jsx';
 import { Actions, AttachmentLink, PickerHeading, ReferencePicker, CardActions, RecordCard, RecordCollection, Confirm, DateSheet, FullscreenPanel, OptionSheet, Overlay, Row, Section, UploadField } from '../components/mobile/index.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { QualificationInfo } from './mobile-qualifications.jsx';
 import { ChangeTag, Field } from './mobile-ui.jsx';
-import { bankNames, bankDirectory, branches, people, permissionGroups, supplierTypes, supplierIndustries } from './mobile-data.js';
+import { bankNames, bankDirectory, branches, people, permissionGroups, supplierTypes } from './mobile-data.js';
 import { createSessionId, useDirtyForm, useBackLayer, attachmentFiles, attachmentName } from './mobile-interaction.jsx';
 import { fieldIssue, focusFormError } from '../components/mobile/validation.js';
-
+import {
+  defaultSupplierCountry, withAccountBank, restoreBankDirectoryFields,
+  personalCertificateTypes, personalCertificatePhotoFields,
+} from './mobile-edit-rules.js';
+import { contactFieldError, inviteFormError } from './mobile-form-rules.js';
 import { recognizeCompanyLicense } from './mobile-document-recognition.js';
-import { withAccountBank, restoreBankDirectoryFields, personalCertificateTypes, personalCertificatePhotoFields, validEmail, registrationEmailError, bankAccountsError } from './mobile-edit-rules.js';
 
-export const blankBank = name => ({ accountType: '', bank: '', branch: '', country: '', province: '', city: '', name: name || '', number: '', currency: '', proof: '', note: '' });
-export function bankFieldError(bank, company = true, hasOtherBasicAccount = false) {
-  if (company && !bank.accountType) return fieldIssue('账户类型', '请选择账户类型');
-  if (bank.accountType === '基本账户' && hasOtherBasicAccount) return fieldIssue('账户类型', '基本账户只能有一个');
-  if (!bank.bank?.trim()) return fieldIssue('开户银行', '请填写开户银行');
-  if (!bank.branch?.trim()) return fieldIssue('银行分行', '请填写银行分行');
-  if (!bank.country?.trim()) return fieldIssue('开户银行', '请选择开户银行以带出开户行所在国家/地区');
-  if (!bank.province?.trim() || !bank.city?.trim()) return fieldIssue('银行分行', '请选择银行分行以带出开户所在省和市，缺少目录资料时请联系业务对接人');
-  for (const [key, label] of [['name', '账户名称'], ['number', '银行账号'], ['currency', '币种']]) {
-    if (!bank[key]?.trim()) return fieldIssue(label, '请填写' + label);
-  }
-  if (company && !bank.proof) return fieldIssue('开户证明', '请上传开户证明');
-}
-
-export const bankError = (bank, company) => bankFieldError(bank, company)?.message || '';
-
-export function registrationBankError(banks, company, baseline) {
-  if (!banks.length) return fieldIssue('添加银行账户', '请添加银行信息');
-  const message = bankAccountsError(banks, company, baseline);
-  const basic = banks.map((bank, index) => bank.accountType === '基本账户' ? index : -1).filter(index => index >= 0);
-  const invalidType = message === '企业供应商必须有且只有一个基本账户' ? basic[1] ?? 0 : -1;
-  for (const [index, bank] of banks.entries()) {
-    const error = bankFieldError(bank, company);
-    if (index === invalidType && error?.field !== '账户类型') return { ...fieldIssue('账户类型', message), index };
-    if (error) return { ...error, index };
-  }
-  if (message) return fieldIssue('添加银行账户', message);
-}
-
+export {
+  bankError, bankFieldError, blankBank, registrationBankError,
+  registrationBasicError, registrationContactError,
+} from './mobile-form-rules.js';
+export { fieldsFor } from './mobile-form-schema.js';
 export function BankFields({ bank, setBank, company = true, proofRequired = company, onCancel, layout }) {
   const [picker, setPicker] = useState(null);
   const guard = useDirtyForm(bank);
@@ -115,70 +93,6 @@ export function PermissionForm({ initial = {}, onSave, onCancel, notify }) {
   const guard = useDirtyForm(data);
   useEffect(() => { const close = () => guard.leave(onCancel); window.addEventListener('mobile-close-permission', close); return () => window.removeEventListener('mobile-close-permission', close); });
   return <><div className="m-supplier-form-fields m-supplier-form-body"><Field label="所属权限" searchable required options={Object.keys(permissionGroups)} value={data.group} onChange={group => setData({ ...data, group, category: '' })} /><Field label="权限分类" searchable={data.group === '媒体权限'} required options={permissionGroups[data.group] || []} value={data.category} onChange={category => setData({ ...data, category })} /><Field label="备注" multiline value={data.note} maxLength={100} onChange={note => setData({ ...data, note })} /></div><Actions items={[{ label: '保存此权限', onClick: () => data.group && data.category ? onSave(data) : notify(data.group ? '请选择权限分类' : '请选择所属权限') }]} /></>;
-}
-
-const basicCompany = [
-  ['supplierName', '供应商名称', true], ['creditCode', '统一社会信用代码', true],
-  ['establishedAt', '成立日期', true, 'date'], ['licenseUntil', '证件有效期至', true, 'date'],
-  ['legalRepresentative', '法人代表', true], ['companyPhone', '公司电话'],
-  ['companyType', '企业类型', true, ['有限责任公司', '股份有限公司', '其他']],
-  ['industry', '所属行业', true, supplierIndustries],
-  ['capital', '注册资金', true], ['currency', '注册币种', true, ['人民币', '美元', '港币']],
-  ['country', '国家', true, ['国内', '国外']], ['address', '注册地址', true, 'address'],
-  ['invoiceAddress', '接收发票地址'], ['website', '公司网址'], ['taxpayer', '纳税人资格', false, ['一般纳税人', '小规模纳税人']],
-  ['businessScope', '经营范围', true, 'textarea'], ['cooperation', '与搜狐合作事项', true, 'textarea'], ['businessAdvantage', '经营优势及业务优势', true, 'textarea'], ['remark', '备注', false, 'textarea'],
-];
-const personalFields = [
-  ['certificateType', '证件类型', true, ['身份证', '港澳通行证', '护照']], ['supplierName', '姓名', true],
-  ['gender', '性别', true, ['男', '女']], ['creditCode', '证件号码', true], ['establishedAt', '证件有效起始日期', true, 'date'], ['licenseUntil', '证件有效截止日期', true, 'date'],
-  ['country', '国家', true, ['国内', '国外']], ['address', '注册地址', true, 'address'], ['email', '个人联系邮箱', true, 'email'], ['mobile', '手机', true], ['qq', 'QQ'], ['wechat', '微信'], ['cooperation', '与搜狐合作事项', true, 'textarea'], ['businessAdvantage', '经营优势及业务优势', true, 'textarea'], ['remark', '备注', false, 'textarea'],
-];
-const governmentFields = [['supplierName', '供应商名称', true], ['country', '国家', true, ['国内', '国外']], ['address', '注册地址', true, 'address'], ['cooperation', '与搜狐合作事项', true, 'textarea'], ['remark', '备注', false, 'textarea']];
-const foreignFields = [['supplierName', '供应商名称', true], ['creditCode', '证件号码', true], ['establishedAt', '成立日期', true, 'date'], ['licenseUntil', '证件有效期至', true, 'date'], ['legalRepresentative', '法人代表', true], ['companyPhone', '公司电话'], ['capital', '注册资金', true], ['currency', '注册币种', true, ['人民币', '美元', '港币']], ['country', '国家', true, ['国内', '国外']], ['address', '注册地址', true], ['cooperation', '与搜狐合作事项', true, 'textarea'], ['businessAdvantage', '经营优势及业务优势', true, 'textarea'], ['remark', '备注', false, 'textarea']];
-export const fieldsFor = type => type === supplierTypes[1] ? personalFields : type === supplierTypes[2] ? governmentFields : type === supplierTypes[3] ? foreignFields : basicCompany;
-
-const registrationEmailField = ['registerEmail', '注册邮箱', true, 'email'];
-
-// 渲染和校验共用基本信息字段顺序。
-function registrationBasicFields(type, { shot, identityReadOnly }) {
-  const fields = fieldsFor(type);
-  return shot || !showRegistrationEmail(type, identityReadOnly) ? fields
-    : fields.flatMap(field => field[0] === 'supplierName' ? [field, registrationEmailField] : [field]);
-}
-
-export function registrationBasicError(basic, { shot, identityReadOnly, duplicates, checkPersonalEmail = false } = {}) {
-  const proofLabel = { [supplierTypes[0]]: '营业执照', [supplierTypes[3]]: '证书' }[basic.type];
-  if (proofLabel && !basic.proof) return fieldIssue(proofLabel, '请上传' + proofLabel);
-
-  for (const [key, label, required] of registrationBasicFields(basic.type, { shot, identityReadOnly })) {
-    const error = key === 'registerEmail' ? registrationEmailError(basic[key])
-      : required && !basic[key]?.trim() ? '请填写' + label : '';
-    if (error) return fieldIssue(label, error);
-    if (duplicates?.[key]) return fieldIssue(label, label + '已存在');
-    if (key === 'certificateType' && basic.type === supplierTypes[1]) {
-      const missing = personalCertificatePhotoFields(basic.certificateType).find(([photo]) => !basic[photo]);
-      if (missing) return fieldIssue(missing[1], '请上传' + missing[1]);
-    }
-    if (key === 'email' && checkPersonalEmail && basic.email && !validEmail(basic.email)) return fieldIssue(label, '请输入正确的邮箱格式');
-    if (key === 'capital' && basic.capital && !/^\d+$/.test(basic.capital)) return fieldIssue(label, '注册资金只支持整数');
-    if (key === 'companyPhone' && basic.companyPhone && !/^(1\d{10}|\d{3,4}-?\d{8})$/.test(basic.companyPhone)) {
-      return fieldIssue(label, '公司电话须为11位手机号或区号加8位号码');
-    }
-  }
-}
-
-function contactFieldError(contact) {
-  if (!contact.name?.trim()) return fieldIssue('姓名', '请填写姓名');
-  if (!contact.phone?.trim()) return fieldIssue('电话', '请填写电话');
-  if (!validEmail(contact.email)) return fieldIssue('邮箱', '请输入正确的邮箱格式');
-}
-
-export function registrationContactError(contacts, required = true) {
-  if (required && !contacts.length) return fieldIssue('添加联系人', '请至少添加一名联系人');
-  for (const [index, contact] of contacts.entries()) {
-    const error = contactFieldError(contact);
-    if (error) return { ...error, index };
-  }
 }
 
 export { filledBasic } from '../api/mobile/mock-registration-fixture.js';
@@ -278,13 +192,9 @@ export function InviteForm({ initial, onSave, notify, lockIdentity = false, hist
   const guard = useDirtyForm(data);
   const change = (key, value) => setData({ ...data, [key]: value });
   const submit = () => {
+    const error = inviteFormError(data);
+    if (error) { notify(error.message, false); focusFormError(error); return; }
     const email = data.email.trim();
-    for (const [key, label] of [['type', '供应商类型'], ['name', '供应商名称'], ['contact', '联系人姓名'], ['email', '邮箱'], ['phone', '手机号']]) {
-      const message = !data[key].trim() ? '请填写' + label
-        : key === 'email' && !validEmail(email) ? '请输入正确的邮箱格式'
-        : key === 'phone' && !/^1\d{10}$/.test(data.phone) ? '请输入11位手机号' : '';
-      if (message) { notify(message, false); focusFormError(fieldIssue(label, message)); return; }
-    }
     onSave({ ...data, email }, guard.accept);
   };
   return <><Section title={historical ? "企业名称" : undefined} collapsible={historical} className="m-supplier-form-fields m-invite-edit"><Field label="供应商类型" required readOnly={lockIdentity} options={lockIdentity ? undefined : supplierTypes} value={data.type} onChange={v => change('type', v)} /><p className="m-orange-copy">请选择正确的供应商类型，以免影响供应商准入、合同及付款业务</p><Field label="供应商名称" required readOnly={lockIdentity} value={data.name} onChange={v => change('name', v)} /><Field label="联系人姓名" required value={data.contact} onChange={v => change('contact', v)} /><Field label="邮箱" required type="email" value={data.email} onChange={v => change('email', v)} /><Field label="手机号" required value={data.phone} onChange={v => change('phone', v)} /><div className="m-orange-copy"><p>邀请须知：</p><p>1、邀请提交后，邀请注册地址将通过邮件发送至填写的联系人邮箱内</p><p>2、请通知供应商通过邮件内的邀请注册地址，登陆供应商协同门户注册账号</p><p>3、系统将引导供应商填写基本信息、证照、联系人、银行信息</p></div></Section><Actions items={[{ label: '提交', onClick: submit }]} /></>;

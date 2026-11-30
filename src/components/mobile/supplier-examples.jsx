@@ -4,7 +4,7 @@ import {
   AccountSecurityForm, Approval, BankCard, BankFields, BasicFields, ChangeComparison, ContactFields,
   PermissionCard, PermissionForm, QualificationInfo, RegistrationPreview, SupplierIdentityCard, SupplierSummary,
 } from './supplier.js';
-import { bankError } from '../../pages/mobile-forms.jsx';
+import { bankError } from '../../pages/mobile-form-rules.js';
 import { regionData } from '../../pages/registration-regions.js';
 import { createPortalMockApi } from '../../api/mobile/mock-portal.js';
 
