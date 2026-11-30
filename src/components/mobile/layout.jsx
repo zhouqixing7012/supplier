@@ -39,6 +39,15 @@ export function RecordCard({ title, children, motionKey, status }) {
   return <article className="m-record-card" data-motion-key={motionKey}><div className="m-record-card-heading"><h3>{title}</h3>{status}</div><div className="m-record-card-body">{children}</div></article>;
 }
 
+export function BusinessCard({ id, className = '', motionKey, change, children, ...attributes }) {
+  return <article {...attributes} id={id} className={`m-business-card ${className}`.trim()}
+    data-motion-key={motionKey} data-change={change || undefined}>{children}</article>;
+}
+
+export function BusinessCardBody({ children, className = '' }) {
+  return <div className={`m-card-body ${className}`.trim()}>{children}</div>;
+}
+
 export function CardActions({ children, split = false }) {
   return <div className={'m-card-actions' + (split ? ' m-card-actions-split' : '')}>{children}</div>;
 }
