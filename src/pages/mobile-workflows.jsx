@@ -4,7 +4,7 @@ import { bankApplicationFields, bankApplicationRequired } from './bank-applicati
 import { Actions, AttachmentLink, BusinessCard, BusinessCardBody, DateRange, Empty, FilterField, FilterButton, FullscreenPanel, QueryList, Row, Section, UploadField } from '../components/mobile/index.js';
 import { createSessionId, useBackLayer } from './mobile-interaction.jsx';
 import React, { useEffect, useState } from 'react';
-import { Field } from './mobile-ui.jsx';
+import { Field, FilterField } from './mobile-ui.jsx';
 import { queryRatingOperations } from '../api/mobile/mock-management.js';
 import { useDirtyForm, attachmentName } from './mobile-interaction.jsx';
 
