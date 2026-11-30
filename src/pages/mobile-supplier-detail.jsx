@@ -6,7 +6,7 @@ import { BankCard } from './mobile-forms.jsx';
 import { fieldsFor } from './mobile-form-schema.js';
 import { cooperation, supplierTypes } from './mobile-data.js';
 import { SwipeArea } from './mobile-interaction.jsx';
-import { canRateSupplier, displayCertificateNumber, supplierAccount } from './mobile-rules.js';
+import { canEditRating, canRateSupplier, displayCertificateNumber, supplierAccount } from './mobile-rules.js';
 import { Approval } from './mobile-approval-view.jsx';
 
 function SupplierRegistrationTab({ supplier, registration, historicalAccount, onHistoricalInvite }) {
@@ -41,11 +41,11 @@ function SupplierApprovalTab({ supplier, approvalEmpty, approvalActions, onPrevi
   return <Approval supplier={supplier} actions={approvalActions} populated={!approvalEmpty} showSupplier={false} onPreview={onPreview} />;
 }
 
-function SupplierRatingsTab({ supplier, ratings, onScore, onRatingOpen }) {
-  return <>{canRateSupplier(supplier) && <div className="m-record-actions"><button onClick={onScore}>新增评分</button></div>}<RatingList entries={ratings.filter(x => x.name === supplier.name)} onOpen={record => onRatingOpen(record, true)} onEdit={record => onRatingOpen(record, false)} /></>;
+function SupplierRatingsTab({ supplier, ratings, onScore, onRatingOpen, currentUser }) {
+  return <>{canRateSupplier(supplier) && <div className="m-record-actions"><button onClick={onScore}>新增评分</button></div>}<RatingList entries={ratings.filter(x => x.name === supplier.name)} currentUser={currentUser} onOpen={record => onRatingOpen(record, true)} onEdit={record => onRatingOpen(record, false)} /></>;
 }
 
-export function SupplierDetail({ supplier, initialTab = 0, approvalEmpty = false, approvalActions, onPreview, ratings = [], onScore, onRatingOpen, onHistoricalInvite, historicalDemo = false }) {
+export function SupplierDetail({ supplier, initialTab = 0, approvalEmpty = false, approvalActions, onPreview, ratings = [], onScore, onRatingOpen, onHistoricalInvite, historicalDemo = false, currentUser = null }) {
   const personal = supplier.type === supplierTypes[1];
   const [requestedTab, setTab] = useState(initialTab);
   const tab = personal && requestedTab === 2 ? 1 : requestedTab;
@@ -68,12 +68,12 @@ export function SupplierDetail({ supplier, initialTab = 0, approvalEmpty = false
     {tab === 5 && <SupplierFinanceOuTab supplier={supplier} />}
     {tab === 6 && <SupplierBlacklistTab supplier={supplier} />}
     {tab === 7 && <SupplierApprovalTab supplier={supplier} approvalEmpty={approvalEmpty} approvalActions={approvalActions} onPreview={onPreview} />}
-    {tab === 8 && <SupplierRatingsTab supplier={supplier} ratings={ratings} onScore={onScore} onRatingOpen={onRatingOpen} />}
+    {tab === 8 && <SupplierRatingsTab supplier={supplier} ratings={ratings} onScore={onScore} onRatingOpen={onRatingOpen} currentUser={currentUser} />}
   </SwipeArea></div>;
 }
 
-export function RatingList({ entries = cooperation, onOpen, onEdit }) {
-  return <div className="m-rating-list">{entries.length ? entries.map(x => <BusinessCard className="m-rating-card" key={x.id}><h3>{x.name}</h3><BusinessCardBody>{[['记录编号', x.id], ['供应商名称', x.name], ['合作类型', x.type], ['合作内容', x.content], ['业务线联系人', x.person], ['所属部门', x.department], ['合作时间', x.date], ['评分时间', x.rated], ['评分', x.score]].map(([label, value]) => <Row compact key={label} label={label}>{value}</Row>)}{onOpen && <CardActions>{x.status === '未评分' ? <button onClick={() => onEdit(x)}>评分</button> : <><button onClick={() => onOpen(x)}>评分详情</button>{x.person === '陈才慧' && <button onClick={() => onEdit(x)}>修改评分</button>}</>}</CardActions>}</BusinessCardBody></BusinessCard>) : <Empty />}</div>;
+export function RatingList({ entries = cooperation, onOpen, onEdit, currentUser }) {
+  return <div className="m-rating-list">{entries.length ? entries.map(x => <BusinessCard className="m-rating-card" key={x.id}><h3>{x.name}</h3><BusinessCardBody>{[['记录编号', x.id], ['供应商名称', x.name], ['合作类型', x.type], ['合作内容', x.content], ['业务线联系人', x.person], ['所属部门', x.department], ['合作时间', x.date], ['评分时间', x.rated], ['评分', x.score]].map(([label, value]) => <Row compact key={label} label={label}>{value}</Row>)}{onOpen && <CardActions>{x.status === '未评分' ? <button onClick={() => onEdit(x)}>评分</button> : <><button onClick={() => onOpen(x)}>评分详情</button>{canEditRating(x, currentUser) && <button onClick={() => onEdit(x)}>修改评分</button>}</>}</CardActions>}</BusinessCardBody></BusinessCard>) : <Empty />}</div>;
 }
 
 export function PermissionCard({ data, onEdit, onDelete }) {
