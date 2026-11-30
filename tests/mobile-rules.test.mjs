@@ -1,11 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canChangeSupplier, canRateSupplier, canReinviteSupplier, canDeleteSupplier, supplierListActions } from '../src/pages/mobile-rules.js';
+import { canChangeSupplier, canEditRating, canRateSupplier, canReinviteSupplier, canDeleteSupplier, supplierListActions } from '../src/pages/mobile-rules.js';
+import { mockSupplierUser } from '../src/pages/mock-supplier-access.js';
 const states = ['草稿', '邀请中', '注册中', '审批中', '注册驳回', '变更中', '已审批'];
 
 test('评分在七种状态中仅支持变更中、已审批，拉黑不额外扩大限制', () => {
   for (const blacklisted of [false, true]) assert.deepEqual(states.filter(status => canRateSupplier({status, blacklisted})), ['变更中', '已审批']);
 });
+test('已评分记录仅允许当前评分人修改，优先按工号校验并兼容旧记录', () => {
+  const own = { status: '已评分', person: mockSupplierUser.name, personCode: mockSupplierUser.userCode };
+  assert.equal(canEditRating(own, mockSupplierUser), true);
+  assert.equal(canEditRating({ ...own, personCode: 'OTHER-CODE' }, mockSupplierUser), false);
+  assert.equal(canEditRating({ ...own, person: '李雨思', personCode: 'OTHER-CODE' }, mockSupplierUser), false);
+  assert.equal(canEditRating({ ...own, status: '未评分' }, mockSupplierUser), false);
+  assert.equal(canEditRating(own, null), false);
+  assert.equal(canEditRating({ status: '已评分', person: mockSupplierUser.name }, mockSupplierUser), true);
+  assert.equal(canEditRating({ status: '已评分', person: '李雨思' }, mockSupplierUser), false);
+});
+
 test('变更操作同时要求已审批、未拉黑，兼容两种拉黑字段', () => {
   assert.deepEqual(states.filter(status => canChangeSupplier({status})), ['已审批']);
   for (const flags of [{blacklisted:true},{blackFlag:1},{blackFlag:'1'}]) for (const status of states) assert.equal(canChangeSupplier({status,...flags}),false);
