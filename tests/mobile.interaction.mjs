@@ -1934,7 +1934,8 @@ try {
         assert.ok(previous.y + previous.height <= next.y);
         assert.ok(Math.abs(previousLabel.x + 12 - nextLabel.x) <= 1);
         assert.ok(nextLabel.y + nextLabel.height + 6 <= control.y);
-        assert.ok(Math.abs(control.x - (next.x + 18)) <= 1);
+        // 控件与 Field 容器左边界对齐；必填标记会让 label 文本本身向右缩进。
+        assert.ok(Math.abs(control.x - next.x) <= 1);
         assert.ok(control.height >= 44 && control.x + control.width <= next.x + next.width + 1);
         if (route === 'mobile/inviter') singleFieldHeight = next.height;
         else assert.ok(Math.abs(singleFieldHeight - next.height) <= 1);
