@@ -9,6 +9,6 @@ export { FilterView } from '../../pages/mobile-views.jsx';
 export { SupplierDetail } from '../../pages/mobile-supplier-detail.jsx';
 export { PermissionCard } from './supplier-permission-card.jsx';
 export { RatingList } from './supplier-rating.jsx';
-export { RatingEditor, RatingWorkspace } from '../../pages/mobile-workflows.jsx';
+export { RatingEditor, RatingWorkspace } from './rating-workspace.jsx';
 export { PricingLineEditor, QuoteRateField } from '../../pages/mobile-portal-pricing.jsx';
 export { SupplierSummary } from './supplier-summary.jsx';
