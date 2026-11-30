@@ -1,14 +1,14 @@
 # 当前：采购明细组件归位（2026-11-30）
 
-- PR #22 基于 PR #21 最新提交 `95d8e51b`，分支为 `refactor/mobile-pricing-components`，继续沿 PR #20 → #21 → #22 的依赖链推进；不修改 `main`，PR #20 和 #21 均保持 Open / Draft。
+- PR #22 基于 PR #21 最新提交 `95d8e51b`，分支 `refactor/mobile-pricing-components`；依赖链为 PR #20 → #21 → #22。PR #20、#21、#22 均保持 Open / Draft，未合并，`main` 未修改。
 - `PricingLineEditor` 的展示面板迁入 `src/components/mobile/pricing-line-editor.jsx`，`QuoteRateField` 迁入 `src/components/mobile/quote-rate-field.jsx`。
-- `src/pages/mobile-portal-pricing.jsx` 保留 `usePricingLineEditorController`，管理明细草稿、价税计算、校验、保存、未保存退出和系统返回；生产页面和组件库预览复用同一份表单 UI。
+- `src/pages/mobile-portal-pricing.jsx` 保留 `usePricingLineEditorController`，管理明细草稿、价税计算、校验、保存、未保存退出和系统返回；生产页面与组件库预览复用同一份表单 UI。
 - 组件库预览通过 `mobile-components-entry.jsx` 注入页面 Controller；业务示例不直接导入页面流程。
-- 现有 Playwright 用例覆盖税率回填、报价附件上传/预览、单条保存和价税拆分计算；本轮不修改 PRD、计算规则、API 或 CSS。
-- 本轮完整 CI 待验收；通过后再进入 `supplier.js` 统一出口和全局依赖审计。
+- GitHub Actions 第 62 轮通过：生产构建、Chromium 安装、规则/API 单测均通过；移动端 Playwright **198/198 通过、0 失败**，测试证据已上传。
+- 验收记录：[GitHub Actions #62](https://github.com/zhouqixing7012/supplier/actions/runs/46457171876)；[测试证据包](https://github.com/zhouqixing7012/supplier/actions/runs/46457171876/artifacts/15397537145)；[Vercel Preview](https://vercel.com/zhouqixing7012s-projects/supplier/7akSQjWwE4MrNy7iHEWaHvGZKUch)。
+- 现有 Playwright 用例覆盖税率回填、报价附件上传/预览、单条保存和价税拆分计算；本轮未修改 PRD、计算规则、API 或 CSS。
 
 ## 以下为此前记录
-
 
 # 当前：AI 协作规则与移动端组件化验收经验沉淀（2026-11-30）
 

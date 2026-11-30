@@ -63,6 +63,7 @@
 | `RatingEditor` | `readOnly` | 编辑、只读、校验错误、切换评分类型待确认 | 评分草稿和评分维度由编辑器维护；提交由调用方处理 |
 | `AccountSecurityForm` | `kind`、`email`、`step`、`data`、`errors`、`countdown`、`onChange(key, value)`、`onSendCode`、`onSubmit`、`onCancel` | 原邮箱验证、新邮箱设置、密码修改、错误提示、验证码倒计时 | 受控展示表单；页面 Controller 管理验证码、邮箱版本、密码校验、API 和未保存保护 |
 | `Approval` | `populated`、`history`、`showSupplier`、`compare`、`actions` | 有/无当前审批节点、有/无审批历史、显示/隐藏供应商信息 | 审批节点与历史记录来自业务数据；操作入口由调用方传入 |
+| `QuoteRateField` | `value`、`onChange` | 税率输入、内联布局 | 受控字段；值与业务校验由调用方管理 |
 | `PricingLineEditor` | `draft`、`quote`、`summaryFields`、`editFields`、`calculationError`、`saving`、`onChange`、`onSave`、`onBack`、`onPreview`、`children` | 编辑报价、编辑价税、计算错误、保存中、附件预览 | 受控展示面板；草稿、税额计算、校验、保存、未保存保护和系统返回由页面 `usePricingLineEditorController` 管理 |
 | `PortalPricingDetail` | `quote`、记录数据和映射参数 | 待读取、读取失败、只读、可编辑、报价过期、提交中 | 是否可编辑由记录状态决定；页面/控制器协调 API、草稿和提交 |
 
