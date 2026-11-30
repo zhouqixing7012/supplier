@@ -53,12 +53,14 @@
 | 供应商列表 | `SupplierSummary` | 接收供应商 `s`、`mine`、`batch`、`checked`、`setChecked`、显式 `historical` 及操作回调；查询与我的邀请共用，保留状态驱动的操作权限、批量选择和长按复制。历史截图模式由页面传入，不读取全局路由。操作可见性由 `mobile-rules.js` 决定。 |
 | 供应商详情 | `SupplierDetail`、`SupplierIdentityCard`、`StatusTag`、`ChangeTag`、`BasicFields`、`ContactFields`、`QualificationInfo` | `SupplierDetail` 独立维护于 `mobile-supplier-detail.jsx`；`SupplierIdentityCard` 与 `StatusTag` 由 `supplier-primitives.jsx` 提供，按注册、基本资料、联系人、银行、权限、财务 OU、黑名单、审批和评分拆分页签内容；保留个人供应商页签规则及左右滑动切换 |
 | 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | `PermissionCard` 位于 `components/mobile/supplier-permission-card.jsx`；注册、银行账户维护、权限回看与编辑 |
-| 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | `Approval` 独立维护于 `src/pages/mobile-approval-view.jsx`；资料变更、审批、注册预览及门户修改密码或邮箱复用对应业务组件 |
+| 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | `Approval` 独立维护于 `src/pages/mobile-approval-view.jsx`；资料变更、审批、注册预览及门户修改密码或邮箱复用对应业务组件；`AccountSecurityForm` 的界面实现位于 `src/components/mobile/account-security-form.jsx` |
 | 评分 | `RatingList`、`RatingWorkspace`、`RatingEditor`、`FilterView` | `RatingList` 位于 `components/mobile/supplier-rating.jsx`，通过 `entries`、`onOpen`、`onEdit` 和 `canEditRecord` 接收数据与回调；页面负责按当前评分人注入编辑权限。工作台可切换状态、搜索和筛选，编辑器支持整星或半星、取消未保存修改及只读查看。 |
 | 采购明细 | `QuoteRateField`、`PricingLineEditor` | 可操作询价资料的税率回填、报价附件与单条保存，以及价税拆分计算。 |
 | 批量操作 | `BatchActions`、`Checkbox`、`Confirm` | 可比较未选、单选、混选和全选，验证批量删除与变更邀请人的条件。 |
 
 附件分组可操作营业执照、开户证明、普通文件及报价附件。采购和评分的整页业务流程可在原型导图查看。
+
+账户安全表单只接收 `kind`、`step`、`data`、`errors`、`countdown` 和回调；验证码发放/校验、密码规则、邮箱版本及未保存保护由 `src/pages/mobile-account.jsx` 的 `useAccountSecurityController` 管理。生产门户路由与组件库示例共用同一份表单实现。
 
 ## 在移动页面中复用
 

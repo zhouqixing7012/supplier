@@ -102,7 +102,7 @@
 | `mobile-approval-view.jsx` | `Section`、`Row`、`Empty`、`StatusTag`、`MotionDetails` | 审批时间线和按单号聚合的历史折叠保留专属结构，未发现用普通记录卡替换的必要 |
 | `mobile-portal-tasks.jsx` | `QueryList`、`SearchBox`、`FilterButton`、`AppliedFilters`、`FilterSummary`、`Section`、`Row`、`CardActions` | 任务卡片虽使用页面修饰类，但字段、状态和操作容器已复用；目前只有该任务列表场景，不新增专用卡片组件 |
 | `mobile-portal-pricing.jsx` | `Section`、`Row`、`Field`、`AttachmentLink`、`MultiAttachmentField`、`Actions` | 询价/订单摘要继续使用基础组合；单页摘要不值得提前抽象 |
-| `mobile-portal.jsx` | `Section`、`Row`、`Tabs`、`RecordCollection`、`BankCard`、`RegistrationPreview`、`Overlay`、`Confirm` | 门户身份、入口网格和账户区保持页面语义；旅行上传保留独立异步状态机 |
+| `mobile-portal.jsx` | `Section`、`Row`、`Tabs`、`RecordCollection`、`BankCard`、`RegistrationPreview`、`AccountSecurityForm`、`Overlay`、`Confirm` | 门户身份、入口网格和账户区保持页面语义；旅行上传保留独立异步状态机 |
 
 复核结论：在上述范围内，没有发现第二套完整复制的通用组件实现。页面中重复出现 `Row`、`Section`、`CardActions` 等属于有意组合，不应仅为了减少 JSX 标签数量再包一层组件。
 
@@ -140,3 +140,11 @@
 - 生产页面改为直接从组件实现模块导入评分工作台与编辑器；`mobile-workflows.jsx` 保留兼容性再导出，`supplier.js` 统一出口同步指向组件目录。
 - 评分运维记录和银行信息申请继续留在 `mobile-workflows.jsx`，因为它们是页面流程，不与评分卡片/评分编辑器共享职责。
 - 组件模块仍复用现有表单字段、供应商身份卡、页面交互钩子和管理 API；本次只移动实现，不改变评分业务规则、权限、数据结构和视觉样式。
+
+
+## 8. 账户安全表单归位（2026-11-30）
+
+- `AccountSecurityForm` 的展示实现迁入 `src/components/mobile/account-security-form.jsx`，组件只接收表单状态、错误、验证码倒计时及交互回调，不再依赖页面模块。
+- `src/pages/mobile-account.jsx` 改为提供 `useAccountSecurityController`，集中维护原邮箱/新邮箱验证步骤、验证码发放与校验、60 秒重发倒计时、密码规则、邮箱版本、API 提交和未保存离开保护。
+- `mobile-portal.jsx` 作为页面路由宿主调用 Controller 并渲染组件；组件库入口通过 `mobile-components-entry.jsx` 将 Controller 包装器注入 `WorkflowExamples`，预览示例和生产页面使用同一份表单实现。
+- 新邮箱字段继续保留首尾空白自动清理、邮箱键盘、自动填充、填写说明和原有字段布局；本轮不修改 CSS、业务规则或 API 契约。

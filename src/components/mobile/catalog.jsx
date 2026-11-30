@@ -281,7 +281,7 @@ const groups = [
   { label: '批量操作', Examples: BatchExamples },
 ];
 
-export default function MobileComponentCatalog() {
+export default function MobileComponentCatalog({ AccountSecurityExample }) {
   const [group, setGroup] = useState(0);
   const { Examples } = groups[group];
   usePageIsolation();
@@ -292,6 +292,6 @@ export default function MobileComponentCatalog() {
       {groups.map(({ label }, index) => <button key={label} type="button" aria-pressed={index === group}
         onClick={() => { if (index !== group) { setGroup(index); window.scrollTo(0, 0); } }}>{label}</button>)}
     </nav>
-    <Examples />
+    <Examples AccountSecurityExample={AccountSecurityExample} />
   </main>;
 }

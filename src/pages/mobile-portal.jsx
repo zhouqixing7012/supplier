@@ -14,7 +14,8 @@ import { createSessionId, SwipeArea, useBackLayer, useDirtyForm } from './mobile
 import { informationSteps, isEffectiveBasicBankAccount, effectiveBasicBankDeleteError } from './mobile-edit-rules.js';
 import { RegistrationDetails, RegistrationPreview } from './mobile-registration-preview.jsx';
 import { emailApprovalLocked } from '../api/mobile/profile-change.js';
-import { AccountSecurityForm } from './mobile-account.jsx';
+import { AccountSecurityForm } from '../components/mobile/account-security-form.jsx';
+import { useAccountSecurityController } from './mobile-account.jsx';
 import { PortalTaskList } from './mobile-portal-tasks.jsx';
 import { PortalPricingDetail } from './mobile-portal-pricing.jsx';
 import { readProcurementNotice } from './mobile-portal-procurement.js';
@@ -114,6 +115,11 @@ function PortalProcurementNotice({ go, notify, store, onPreview, api }) {
 
   store.portalTaskTab = (quote ? 0 : 2) + Number(record.status === '已处理');
   return <PortalPricingDetail quote={quote} api={api} record={record} store={store} go={go} notify={notify} onPreview={onPreview} />;
+}
+
+function AccountSecurityRoute(props) {
+  const form = useAccountSecurityController(props);
+  return <AccountSecurityForm {...form} />;
 }
 
 export function PortalWorkspace(props) {
@@ -260,7 +266,7 @@ function PortalWorkspaceContent({ scene, go, notify, store, onPreview, accountMe
     {['workspace-account-email', 'workspace-account-password'].includes(scene) &&
       (scene.endsWith('email') && api.isEmailChangeLocked()
         ? <Section title="注册邮箱正在变更中" collapsible={false}><p>{emailApprovalLocked}</p></Section>
-        : <AccountSecurityForm api={api} initialStep={mapParams.step === '1' ? 1 : 0} kind={scene.endsWith('email') ? 'email' : 'password'}
+        : <AccountSecurityRoute api={api} initialStep={mapParams.step === '1' ? 1 : 0} kind={scene.endsWith('email') ? 'email' : 'password'}
           email={profile.email} onComplete={(value, version) => {
             if (scene.endsWith('email')) {
               const result = api.updateEmail(value, version);

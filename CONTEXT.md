@@ -1,3 +1,12 @@
+# 当前：账户安全表单组件归位（2026-11-30）
+
+- 本轮基于 PR #20 的最新提交 `f33d8ef4`，新建独立分支 `refactor/mobile-account-security-component`，以 PR #20 分支为父级；不修改 `main`，PR #20 仍保持 Draft。
+- `AccountSecurityForm` 拆为组件库中的受控展示组件 `src/components/mobile/account-security-form.jsx`，账户安全流程移至 `src/pages/mobile-account.jsx` 的 `useAccountSecurityController`。
+- 页面 Controller 继续负责原邮箱/新邮箱两段验证、验证码及倒计时、密码规则、邮箱版本、API 提交和未保存保护；实际门户路由与组件库入口注入的预览示例共用同一份表单实现。
+- 新增组件库账户安全交互回归；构建、规则/API 单测和完整 Playwright 结果以本分支 CI 为准，当前待验收。
+
+## 以下为此前记录
+
 # 当前：AI 协作规则与移动端组件化验收经验沉淀（2026-11-30）
 
 - 新增 [AI 辅助开发与组件化重构手册](docs/ai-assisted-development-playbook.md)，沉淀需求核实、组件边界、CSS 风险、测试定位、异步等待、失败分类、PR 审查和交付检查清单。
