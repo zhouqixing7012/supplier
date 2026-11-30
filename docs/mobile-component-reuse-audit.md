@@ -1,6 +1,6 @@
 # 移动端页面组件复用审计
 
-> 本报告基于 PR #14～#16 所在的连续工作分支，对代表性移动端业务页面的实际 JSX 调用进行只读核对。检查重点是页面是否真正复用公共组件，而不是组件是否仅出现在组件库展示页。本文不代表对仓库所有页面、所有历史截图状态和所有 CSS 选择器完成了穷举。
+> 原始审计基于 PR #14～#16 的连续工作分支。本次复核以 `main@d854b842e2f476b80a6dd9187becbe3380b4a8be` 为基线，重新检查真实 JSX 调用，并补看门户任务列表、组件入口和示例。检查重点是页面是否真正复用公共组件，而不是组件是否仅出现在组件库展示页。本文仍不是对仓库所有页面、所有历史截图状态和所有 CSS 选择器的穷举。
 
 ## 1. 审计范围与判断标准
 
@@ -13,6 +13,9 @@
 - `src/pages/mobile-bank-change-view.jsx`：银行变更对比。
 - `src/pages/mobile-approval-view.jsx`：审批进度和审批历史。
 - `src/pages/mobile-portal.jsx`：门户工作台、资料维护、旅行单据上传和账户设置。
+- `src/pages/mobile-portal-tasks.jsx`：门户询价与价税任务列表、筛选和卡片操作。
+- `src/components/mobile/supplier-summary.jsx`、`supplier-primitives.jsx`、`supplier.js`：供应商业务组件的实际实现与统一出口。
+- `src/components/mobile/catalog.jsx`、`supplier-examples.jsx`：组件库示例与业务组件示例。
 - `src/pages/mobile-portal-pricing.jsx`：询价与采购订单详情。
 - `src/pages/mobile-views.jsx`：筛选视图适配。
 
@@ -80,4 +83,49 @@
 4. 当前最值得治理的是业务规则边界和少数历史模式，而不是再增加大量基础组件。
 5. 下一轮应优先验证公共组件的实际页面行为和自动化测试，而不是为了减少 JSX 行数继续拆分。
 
-**本轮审计没有修改业务代码。** 组件复用的判断以实际页面调用为准，组件展示页仅用于辅助验证；后续新增页面应先查找本审计中已确认的组件，再决定是否创建新实现。
+组件复用的判断以实际页面调用为准，组件展示页仅用于辅助验证；后续新增页面应先查找本审计中已确认的组件，再决定是否创建新实现。
+
+
+## 6. main 复核补充（2026-11-30）
+
+### 6.1 真实页面调用复核
+
+本次沿实际调用链再次确认：
+
+| 调用位置 | 实际复用 | 复核判断 |
+| --- | --- | --- |
+| `mobile-supplier.jsx` → `mobile-views.jsx` → `SupplierSummary` | `QueryList`、`SearchBox`、`FilterButton`、`AppliedFilters`、`FilterSummary`、`BatchActions`、`SupplierSummary` | 查询和我的邀请复用同一业务卡片；批量选择和权限仍由页面/规则层控制 |
+| `mobile-supplier-detail.jsx` | `Tabs`、`SwipeArea`、`Section`、`Row`、`RecordCollection`、`RecordCard`、`BusinessCard`、`BankCard`、`Approval` | 九个页签按信息类型组合；没有把所有详情记录强行收敛为同一种卡片 |
+| `mobile-forms.jsx` | `Field`、`Section`、`Row`、`UploadField`、`BusinessCard`、`CardActions`、`ReferencePicker` | 表单字段、只读行、上传、目录选择及卡片外壳均调用公共实现 |
+| `mobile-workflows.jsx` | `QueryList`、`BusinessCard`、`BusinessCardBody`、`Row`、`Field`、`Actions`、`CountTabs` | 评分和银行申请复用基础组件，星级评分保留领域交互 |
+| `mobile-bank-change-view.jsx`、`mobile-changes.jsx` | `ComparisonField`、`BusinessCard`、`AttachmentLink` | 前后值对比共享字段组件，分组和变更语义仍由各业务模块组织 |
+| `mobile-approval-view.jsx` | `Section`、`Row`、`Empty`、`StatusTag`、`MotionDetails` | 审批时间线和按单号聚合的历史折叠保留专属结构，未发现用普通记录卡替换的必要 |
+| `mobile-portal-tasks.jsx` | `QueryList`、`SearchBox`、`FilterButton`、`AppliedFilters`、`FilterSummary`、`Section`、`Row`、`CardActions` | 任务卡片虽使用页面修饰类，但字段、状态和操作容器已复用；目前只有该任务列表场景，不新增专用卡片组件 |
+| `mobile-portal-pricing.jsx` | `Section`、`Row`、`Field`、`AttachmentLink`、`MultiAttachmentField`、`Actions` | 询价/订单摘要继续使用基础组合；单页摘要不值得提前抽象 |
+| `mobile-portal.jsx` | `Section`、`Row`、`Tabs`、`RecordCollection`、`BankCard`、`RegistrationPreview`、`Overlay`、`Confirm` | 门户身份、入口网格和账户区保持页面语义；旅行上传保留独立异步状态机 |
+
+复核结论：在上述范围内，没有发现第二套完整复制的通用组件实现。页面中重复出现 `Row`、`Section`、`CardActions` 等属于有意组合，不应仅为了减少 JSX 标签数量再包一层组件。
+
+### 6.2 本次已处理的结构问题
+
+- `SupplierSummary` 原先直接调用 `readMobileRoute()` 判断历史截图模式，导致可复用业务组件隐式依赖全局路由。现改为显式接收 `historical` prop，由 `SupplierList` 从页面的 `shot` 状态传入；普通页面和组件库示例默认关闭。这样组件展示行为由调用方明确决定，历史截图表现保持不变。
+- 清理了本轮复核文件中确认未使用的导入：供应商入口、表单模块和门户模块。没有删除仍被页面调用的导出或业务逻辑。
+- 新增回归断言：历史截图模式下供应商卡片标题行不显示状态标签，普通「我的邀请」页面仍显示状态标签。
+
+### 6.3 仍需业务确认的事项
+
+| 事项 | 当前源码证据 | 需要确认的边界 | 本次处理 |
+| --- | --- | --- | --- |
+| 评分记录修改入口 | `RatingList` 以 `x.person === '陈才慧'` 决定是否显示「修改评分」；`mobile-rules.js` 没有对应的评分编辑权限函数；详情页把 `onEdit` 传入该列表 | PRD 4.8.1 明确写了「我的评分」已评分记录可修改，但没有明确写供应商详情的评分记录是否也可修改。当前按姓名判断是演示身份条件，不宜当成通用业务规则 | 暂不改变入口；待确认当前登录员工身份与详情页是否允许修改，再决定迁入领域规则 |
+| 供应商业务组件出口 | `supplier.js` 统一导出不少位于 `src/pages` 的实现；组件库示例通过该出口引用，而生产页面仍直接从页面模块导入 | 当前没有发现重复实现，但“组件入口”是导出门面，不代表业务实现已物理归位到 `components/mobile` | 暂不大规模搬迁，避免只为目录整齐改变依赖和热更新边界；后续按组件逐个迁移并保持单一实现 |
+
+### 6.4 暂不继续抽象的结构
+
+- `TravelBillUploadEntry` 负责多文件选择、API 上传中状态、成功/失败反馈和文件名列表，与本地附件字段不是同一职责。
+- `ApprovalTimeline` / `ApprovalHistory` 具有审批节点、审批单号分组和独立折叠语义。
+- `mobile-portal-tasks.jsx` 的任务卡片和 `mobile-portal-pricing.jsx` 的摘要目前都由已有基础组件组合，尚无第二个同职责场景支撑新的业务组件。
+- `SupplierSummary` 保留独立的 `.m-supplier-card`，其查询/邀请字段差异、批量选择、长按复制和更多操作并不等于普通 `BusinessCard`。
+
+### 6.5 本轮结论
+
+本轮优先治理了可确认的隐藏路由依赖和死导入，没有为单一页面创建新组件，也没有把审批、评分、旅行上传等领域交互塞进基础组件。下一步应先确认评分编辑权限，再根据实际新增业务场景评估是否迁移 `supplier.js` 的实现位置；不建议以减少文件行数作为继续组件化的目标。
