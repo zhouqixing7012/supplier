@@ -6,7 +6,8 @@ export { RegistrationPreview } from '../../pages/mobile-registration-preview.jsx
 export { StatusTag, SupplierIdentityCard } from './supplier-primitives.jsx';
 export { Approval } from '../../pages/mobile-approval-view.jsx';
 export { FilterView } from '../../pages/mobile-views.jsx';
-export { SupplierDetail, RatingList, PermissionCard } from '../../pages/mobile-supplier-detail.jsx';
+export { SupplierDetail, PermissionCard } from '../../pages/mobile-supplier-detail.jsx';
+export { RatingList } from './supplier-rating.jsx';
 export { RatingEditor, RatingWorkspace } from '../../pages/mobile-workflows.jsx';
 export { PricingLineEditor, QuoteRateField } from '../../pages/mobile-portal-pricing.jsx';
 export { SupplierSummary } from './supplier-summary.jsx';
