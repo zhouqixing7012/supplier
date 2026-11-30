@@ -102,7 +102,7 @@
 | `mobile-approval-view.jsx` | `Section`、`Row`、`Empty`、`StatusTag`、`MotionDetails` | 审批时间线和按单号聚合的历史折叠保留专属结构，未发现用普通记录卡替换的必要 |
 | `mobile-portal-tasks.jsx` | `QueryList`、`SearchBox`、`FilterButton`、`AppliedFilters`、`FilterSummary`、`Section`、`Row`、`CardActions` | 任务卡片虽使用页面修饰类，但字段、状态和操作容器已复用；目前只有该任务列表场景，不新增专用卡片组件 |
 | `mobile-portal-pricing.jsx` | `Section`、`Row`、`Field`、`AttachmentLink`、`MultiAttachmentField`、`Actions` | 询价/订单摘要继续使用基础组合；单页摘要不值得提前抽象 |
-| `mobile-portal.jsx` | `Section`、`Row`、`Tabs`、`RecordCollection`、`BankCard`、`RegistrationPreview`、`AccountSecurityForm`、`Overlay`、`Confirm` | 门户身份、入口网格和账户区保持页面语义；旅行上传保留独立异步状态机 |
+| `mobile-portal.jsx` | `Section`、`Row`、`Tabs`、`RecordCollection`、`BankCard`、`RegistrationPreview`、`AccountSecurityForm`、`Overlay`、`Confirm` | 门户身份与入口网格保持页面语义；账户安全表单复用受控业务组件，验证流程由页面 Controller 负责；旅行上传保留独立异步状态机 |
 
 复核结论：在上述范围内，没有发现第二套完整复制的通用组件实现。页面中重复出现 `Row`、`Section`、`CardActions` 等属于有意组合，不应仅为了减少 JSX 标签数量再包一层组件。
 

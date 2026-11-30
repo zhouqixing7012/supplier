@@ -1,9 +1,11 @@
 # 当前：账户安全表单组件归位（2026-11-30）
 
-- 本轮基于 PR #20 的最新提交 `f33d8ef4`，新建独立分支 `refactor/mobile-account-security-component`，以 PR #20 分支为父级；不修改 `main`，PR #20 仍保持 Draft。
-- `AccountSecurityForm` 拆为组件库中的受控展示组件 `src/components/mobile/account-security-form.jsx`，账户安全流程移至 `src/pages/mobile-account.jsx` 的 `useAccountSecurityController`。
-- 页面 Controller 继续负责原邮箱/新邮箱两段验证、验证码及倒计时、密码规则、邮箱版本、API 提交和未保存保护；实际门户路由与组件库入口注入的预览示例共用同一份表单实现。
-- 新增组件库账户安全交互回归；构建、规则/API 单测和完整 Playwright 结果以本分支 CI 为准，当前待验收。
+- PR #21 基于 PR #20 分支 `refactor/mobile-component-usage-audit-20261130`，独立分支为 `refactor/mobile-account-security-component`；最新提交 `6730d106`。PR 保持 Open / Draft，未合并，`main` 未修改。
+- `AccountSecurityForm` 已拆为组件库受控展示组件 `src/components/mobile/account-security-form.jsx`；页面流程由 `src/pages/mobile-account.jsx` 的 `useAccountSecurityController` 管理。
+- Controller 负责原邮箱/新邮箱两段验证、验证码和倒计时、密码规则、邮箱版本、API 提交及未保存保护；生产门户和组件库预览共用同一份表单 UI，预览 Controller 通过入口 prop 注入。
+- GitHub Actions 第 61 轮通过：生产构建通过、Chromium 安装通过、规则/API 单测通过、移动端 Playwright **198/198 通过、0 失败**；测试证据已上传。
+- 验收记录：[GitHub Actions #61](https://github.com/zhouqixing7012/supplier/actions/runs/46453855998)；[测试证据包](https://github.com/zhouqixing7012/supplier/actions/runs/46453855998/artifacts/15395721375)；[Vercel Preview](https://vercel.com/zhouqixing7012s-projects/supplier/FNS7x5H3fPtVmLZCTSGGfkADP2Bm)。
+- 本轮经验已加入 `AGENTS.md` 与 `docs/ai-assisted-development-playbook.md`：生产业务组件不依赖页面 Controller；复杂表单拆为受控 UI 与页面 Controller，组件库预览由入口显式注入流程。
 
 ## 以下为此前记录
 
