@@ -31,7 +31,7 @@
 | 供应商列表 | `SupplierSummary` | 接收供应商 `s`、`mine`、`batch`、`checked`、`setChecked` 及操作回调；查询与我的邀请共用，保留状态驱动的操作权限、批量选择和长按复制。操作可见性由 `mobile-rules.js` 决定。 |
 | 供应商资料 | `SupplierIdentityCard`、`BasicFields`、`ContactFields`、`QualificationInfo` | 代注册、邀请注册、详情与门户资料维护 |
 | 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | 注册、银行账户维护、权限回看与编辑 |
-| 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | 资料变更、审批、注册预览及门户修改密码或邮箱 |
+| 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | `Approval` 独立维护于 `src/pages/mobile-approval-view.jsx`；资料变更、审批、注册预览及门户修改密码或邮箱复用对应业务组件 |
 | 评分 | `RatingWorkspace`、`RatingEditor`、`FilterView` | 可切换状态、搜索和筛选，填写整星或半星、取消未保存修改，并查看只读评分。 |
 | 采购明细 | `QuoteRateField`、`PricingLineEditor` | 可操作询价资料的税率回填、报价附件与单条保存，以及价税拆分计算。 |
 | 批量操作 | `BatchActions`、`Checkbox`、`Confirm` | 可比较未选、单选、混选和全选，验证批量删除与变更邀请人的条件。 |

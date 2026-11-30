@@ -162,6 +162,15 @@ try {
     await card.getByRole('checkbox', { name: '选择示例办公用品供应商' }).check();
     assert.ok(await page.getByRole('status').filter({ hasText: '已选择 1 项' }).isVisible());
   });
+  await check('组件库审批进度预览复用独立审批视图', async () => {
+    await goto('mobile/components');
+    await page.getByRole('navigation', { name: '组件分类' }).getByRole('button', { name: '审批与预览', exact: true }).click();
+    const approval = page.locator('#root .m-approval');
+    await approval.waitFor();
+    assert.ok(await approval.getByText('当前审批进度', { exact: true }).isVisible());
+    assert.equal(await approval.locator('.m-approval-timeline > li').count(), 2);
+    assert.ok(await approval.getByText('审批历史', { exact: true }).isVisible());
+  });
   await check('组件库地址逐级搜索并回填，取消编辑保留原值', async () => {
     await goto('mobile/components');
     await button('地址与目录').click();
