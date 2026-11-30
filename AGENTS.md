@@ -10,7 +10,7 @@
 ## 改动与验证
 
 - 保持通用组件、业务组件、Schema、Rules、Controller 和页面编排的职责边界。
-- `src/components/mobile/` 的生产组件不得反向依赖 `src/pages/` 的页面组件、Controller 或交互上下文；组件库预览宿主可通过明确的 prop/slot 注入页面 Controller，但不得把 Controller 依赖写进业务组件实现。
+- 不得新增组件实现对 `src/pages/` 的页面组件、Controller、交互上下文或页面 UI adapter 的反向依赖；需要共享能力时优先通过 props/slot 注入，或迁移到不依赖 pages 的中立 runtime/domain 模块。基础组件中已存在的 `mobileAsset`、`mobileStorage`、`useDirtyForm`、`useBackLayer`、`runMotion`、`MotionPresence` 等页面层依赖属于待治理项，必须在复用审计中记录并渐进迁移，不得作为新组件照搬的先例。
 - 公共组件改动时，按影响同步组件示例、组件库文档、状态契约、真实业务页面和自动化测试。
 - 涉及原型的改动，至少执行生产构建和相关移动端交互回归；检查失败截图、浏览器错误及结构化结果。
 - 组件/样式改动必须核对 DESIGN.md，并检查历史 CSS 选择器是否会因新增类名而被意外激活。

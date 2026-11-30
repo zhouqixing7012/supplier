@@ -23,7 +23,7 @@
 - `src/pages/mobile-page-map-data.js` 维护原型导图页面树，`mobile-page-map.jsx` 为各节点嵌入移动端原型。`mobile-prototype-runtime.js` 为每个嵌入实例提供独立路由和存储。`scripts/export-mobile-map.mjs` 打包原型及所需资源，生成可离线打开的 HTML。
 - `src/pages/mobile-review.jsx`及`mobile-review.css`：独立原型评审开关、顶层锚点定位、红字引线、详情编辑与本机导入导出；`mobile-review-data.js`维护预置说明与文件校验，不参与供应商业务状态或正式PRD写入。
 - `src/pages/mobile-forms.jsx`：银行、联系人、地址、权限、邀请及注册字段。
-- `src/pages/mobile-views.jsx`：列表、筛选、详情、审批记录、评分与银行信息申请。
+- `src/pages/mobile-views.jsx`：`SupplierList`、`BankApplication` 等页面组合；筛选表单由 `src/components/mobile/supplier-filter-view.jsx` 提供。
 - `src/pages/mobile-supplier.css`：隔离的移动端复刻视觉，手机布局与截图状态。
 - `tests/mobile.interaction.mjs`：当前移动工作流的生产构建服务、手势/返回/填写流程及布局验证，不调用业务接口。
 - `tests/mobile.smoke.mjs`：2026-10-15版本的历史验证脚本，保留用于追溯；其旧界面定位不作为新版验收依据。

@@ -43,6 +43,7 @@
 | `UploadField` | `variant="compact" / "file-photo"`、`imageOnly`、`required` | 空附件、已上传、校验错误、说明打开、预览打开、移除确认 | 附件值由调用方保存；错误、预览和移除确认由组件维护 |
 | `FileUploadField` / `MultiAttachmentField` | 单附件或多附件数据结构 | 空、已添加、预览、移除确认 | 多附件支持旧单值或数组输入，变更后回传数组 |
 | `AttachmentViewer` | `title` | 不可用、读取中、读取失败、已打开预览 | 附件读取状态由组件维护；文件下载能力来自附件 API |
+| `FilterView` | `rating`、`mine`、`listMine`、`initial`、`supplierStates`、`supplierTypes`、`supplierIndustries`、`onApply` | 供应商筛选、评分筛选、日期范围校验、重置与应用 | 表单本地维护筛选草稿；枚举数据由页面传入，应用结果通过 `onApply(data)` 返回 |
 | `QueryList` | `enabled`、`queryKey`、`view` | 下拉刷新、刷新中、加载更多、已加载全部 | 组件只管理本地列表分页与刷新反馈；筛选后的数据和请求错误由调用方处理 |
 | `SearchBox` / `FilterButton` | 搜索文案、`active` | 搜索输入、筛选已应用 | 搜索值由调用方控制；筛选是否激活由调用方传入 |
 | `AppliedFilters` / `FilterSummary` | 已应用条件数、结果数和文案 | 有筛选、无筛选、有结果 | 仅展示调用方传入的计数，不保存筛选条件 |

@@ -42,7 +42,7 @@
 
 抽取控制器时，先确认状态是否属于同一业务流程。注册、邀请、详情、银行和门户认证分别维护，不要为了减少入口文件行数而把不相关流程塞入同一个 Hook。
 
-生产业务组件不得反向导入 `src/pages/` 中的页面组件、Controller 或交互上下文。既有表单若同时承担展示与 API、验证码、业务校验或未保存保护，应优先拆成受控 UI 组件与页面 Controller；组件通过状态和回调接入流程。组件库预览宿主可显式注入 Controller，示例组件本身不直接依赖页面流程。
+不得新增组件实现对 `src/pages/` 的页面组件、Controller、交互上下文或页面 UI adapter 的反向依赖；需要共享能力时通过 props/slot 注入，或先迁到 page-neutral runtime/domain module。现有 `mobileAsset`、`mobileStorage`、`useDirtyForm`、`useBackLayer`、`runMotion`、`MotionPresence` 等页面层依赖属于历史债务，必须在复用审计中记录并渐进迁移，不能作为新组件先例。既有表单若同时承担展示与 API、验证码、业务校验或未保存保护，应优先拆成受控 UI 组件与页面 Controller；组件库预览宿主可显式注入 Controller，示例组件本身不直接依赖页面流程。
 
 ### 3.2 组件复用判断
 
