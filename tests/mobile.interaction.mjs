@@ -893,6 +893,44 @@ try {
     assert.equal(await field('业务线联系人').count(), 1);
     assert.equal(await field('所属部门').count(), 1);
   });
+  await check('业务卡片共用结构与操作规范，供应商列表卡片保持独立', async () => {
+    const cases = [
+      ['mobile/bank', '.m-bank-card', '.m-record-heading'],
+      ['mobile/permissions', '.m-permission-card', '.m-record-heading'],
+      ['mobile/my-ratings', '.m-rating-card', '.m-record-heading'],
+      ['mobile/detail-ratings', '.m-rating-card', 'h3'],
+      ['mobile/rating-ops', '.m-rating-card', 'h3'],
+    ];
+    for (const [route, selector, heading] of cases) {
+      await goto(route);
+      const card = page.locator('#root ' + selector).first();
+      await card.waitFor();
+      assert.ok(await card.evaluate(el => el.classList.contains('m-business-card')), route + ' · 业务卡片外壳');
+      assert.equal(await card.locator(':scope > .m-card-body').count(), 1, route + ' · 内容容器');
+      assert.equal(await card.locator(':scope > ' + heading).count(), 1, route + ' · 标题区域');
+      const buttons = card.locator(':scope > .m-card-body > .m-card-actions > button');
+      if (await buttons.count()) {
+        const metrics = await buttons.evaluateAll(nodes => nodes.map(node => {
+          const style = getComputedStyle(node);
+          return { fontSize: style.fontSize, fontWeight: style.fontWeight, height: node.getBoundingClientRect().height };
+        }));
+        assert.ok(metrics.every(item => item.fontSize === '14px' && item.fontWeight === '500' && item.height >= 44), route + ' · 操作按钮规范');
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route + ' · 横向溢出');
+    }
+    for (const width of [320, 430]) {
+      await page.setViewportSize({ width, height: 845 });
+      await goto('mobile/bank');
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '银行卡片 ' + width + 'px 不应横向溢出');
+    }
+    await page.setViewportSize({ width: 390, height: 845 });
+    await goto('mobile/query');
+    const supplierCard = page.locator('#root .m-supplier-list .m-supplier-card').first();
+    await supplierCard.waitFor();
+    assert.ok(await supplierCard.evaluate(el => !el.classList.contains('m-business-card')), '供应商列表卡片保留独立业务结构');
+    const firstAction = supplierCard.locator(':scope > .m-card-actions > button').first();
+    assert.equal(await firstAction.evaluate(el => getComputedStyle(el).fontWeight), '500', '供应商卡片首项操作不加粗');
+  });
   await check('权限编辑保存只是暂存，外层返回保护且正式详情不变', async () => {
     await goto('mobile/permissions'); await page.locator('#root .m-permission-card').first().getByRole('button', { name: '修改', exact: true }).click(); await choose('权限分类', '火车'); await button('保存此权限').click(); await page.locator('#root').getByLabel('变更状态：修改', { exact: true }).waitFor(); await headerBack(); await button('放弃修改').click(); await card('北京初然').getByRole('button', { name: '查看详情', exact: true }).click(); await button('分配权限').click(); assert.ok((await page.locator('#root .m-detail').innerText()).includes('飞机'));
   });
