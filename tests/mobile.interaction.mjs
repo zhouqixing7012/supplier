@@ -1098,7 +1098,8 @@ try {
     assert.notEqual(first, second);
     await page.locator('#root').getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click();
     const basic = records.filter({ hasText: '基本账户' });
-    assert.ok(await basic.getByRole('button', { name: '删除', exact: true }).isDisabled());
+    assert.equal(await basic.count(), 1);
+    assert.ok(await basic.getByRole('button', { name: '删除', exact: true }).isEnabled());
     await firstRecord.getByRole('button', { name: '删除', exact: true }).click();
     await page.locator('#root').getByRole('dialog').getByRole('button', { name: '确认', exact: true }).click();
     await firstRecord.waitFor({ state: 'detached' });
@@ -1312,11 +1313,17 @@ try {
           const row = node.getBoundingClientRect();
           const l = label.getBoundingClientRect();
           const c = control.getBoundingClientRect();
-          return { label: label.innerText, skip: !!control.querySelector('[readonly]'), above: c.top >= l.bottom + 6, aligned: Math.abs(c.left - l.left) < 1, full: Math.abs(row.width - c.width) < 1 };
+          const readOnly = !!control.querySelector('input[readonly]');
+          return {
+            label: label.innerText, readOnly,
+            above: readOnly ? Math.abs(c.top - l.top) < 2 : c.top >= l.bottom + 6,
+            aligned: readOnly ? c.left >= l.right + 6 : Math.abs(c.left - l.left) < 1,
+            full: readOnly ? c.right <= row.right + 1 : Math.abs(row.width - c.width) < 1,
+          };
         }));
         assert.equal(fields.length, expected, route);
-        for (const { label, skip, above, aligned, full } of fields) {
-          if (!skip) assert.ok(above && aligned && full, route + ' · ' + label);
+        for (const { label, above, aligned, full } of fields) {
+          assert.ok(above && aligned && full, route + ' · ' + label);
         }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route);
       }
@@ -1526,47 +1533,70 @@ try {
   await check('列表直接展示原字段，无更多信息折叠', async () => {
     await goto('mobile'); assert.equal(await page.locator('#root .m-card-extra').count(), 0); assert.ok(await card('北京初然').locator('.m-supplier-kind').filter({ hasText: '代注册' }).isVisible()); await goto('mobile/mine'); assert.ok(await card('北京初然').getByText('联系人邮箱', { exact: true }).isVisible());
   });
-  await check('门户已保存修改可继续编辑并保留其他分组', async () => {
-    const nextToPreview = async () => {
-      await button('下一步（1/4）').click();
-      await button('下一步（2/4）').click();
-      await button('下一步（3/4）').click();
-      await button('提交').click();
-    };
+  await check('门户跨分组编辑一次提交保留基本信息、联系人和银行修改', async () => {
     await goto('mobile/workspace-info');
     await button('修改').click();
     await field('法人代表').fill('保留的基本资料修改');
-    await nextToPreview();
-    await button('继续提交资料修改').click();
-    await button('继续修改').click();
-    await button('联系人信息').click();
+    await button('下一步（1/4）').click();
+
     const contact = page.locator('#root .m-record-card').first();
     await contact.getByRole('button', { name: '编辑', exact: true }).click();
     await field('姓名').fill('保留的联系人修改');
     await button('保存').click();
     await button('下一步（2/4）').click();
-    await button('下一步（3/4）').click();
-    await button('提交').click();
-    await button('继续提交资料修改').click();
-    const contactChanges = await page.locator('#root .m-change-comparison').innerText();
-    assert.ok(contactChanges.includes('保留的基本资料修改'));
-    assert.ok(contactChanges.includes('保留的联系人修改'));
-    await button('继续修改').click();
-    await button('银行信息').click();
-    await page.locator('#root .m-bank-card').first().getByRole('button', { name: '修改', exact: true }).click();
+
+    const bank = page.locator('#root .m-bank-card').first();
+    await bank.getByRole('button', { name: '修改', exact: true }).click();
     await field('备注').fill('保留的银行修改');
     await button('保存此账户').click();
     await button('下一步（3/4）').click();
     await button('提交').click();
-    await button('继续提交资料修改').click();
-    const all = await page.locator('#root .m-change-comparison').innerText();
-    for (const value of ['保留的基本资料修改', '保留的联系人修改', '保留的银行修改']) assert.ok(all.includes(value));
+
+    const basic = page.locator('#root .m-preview-basic');
+    const legalChange = basic.locator('.m-change-field-row').filter({ hasText: '法人代表' });
+    assert.equal(await legalChange.locator('.m-change-value-new').innerText(), '保留的基本资料修改');
+    assert.equal(await legalChange.locator('.m-change-value-old').count(), 1);
+
+    const changedContact = page.locator('#root .m-record-card').filter({ hasText: '保留的联系人修改' });
+    assert.equal(await changedContact.count(), 1);
+    assert.equal(await changedContact.locator('.m-change-badge').getAttribute('data-action'), '变更');
+    assert.equal(await changedContact.locator('.m-change-field-row').filter({ hasText: '姓名' }).locator('.m-change-value-new').innerText(), '保留的联系人修改');
+
+    const changedBank = page.locator('#root .m-bank-card').filter({ hasText: '保留的银行修改' });
+    assert.equal(await changedBank.count(), 1);
+    assert.equal(await changedBank.locator('.m-change-badge').getAttribute('data-action'), '变更');
+    assert.equal(await changedBank.locator('.m-change-field-row').filter({ hasText: '备注' }).locator('.m-change-value-new').innerText(), '保留的银行修改');
   });
   await check('门户价税标题返回恢复待处理来源', async () => {
     await goto('mobile/workspace-tasks'); await button('价税拆分').click(); await headerBack(); await page.locator('#root [data-scene="workspace-tasks"]').waitFor(); assert.equal(await page.locator('#root .mobile-page > .m-header h1').innerText(), '价税拆分'); assert.equal(await page.locator('#root .m-tabs [aria-current]').innerText(), '待处理');
   });
   await check('联系人删除按记录身份对比，不把后续记录误报为修改', async () => {
-    await goto('mobile/workspace-info'); await button('联系人信息').click(); await button('修改').click(); await button('添加联系人').click(); await field('姓名').fill('新联系人'); await field('电话').fill('13800000001'); await field('邮箱').fill('new@example.com'); await button('保存联系人').click(); await button('保存修改').click(); await button('继续修改').click(); await button('删除联系人1').click(); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '确认', exact: true }).click(); await button('保存修改').click(); const headings = await page.locator('#root .m-change-comparison h3').allTextContents(); assert.ok(headings.some(t => t.includes('删除') && t.includes('姓名'))); assert.ok(headings.some(t => t.includes('新增') && t.includes('姓名'))); assert.ok(!headings.some(t => t.includes('修改 · 联系人'))); const deletedGroup = page.locator('#root .m-change-comparison .m-change-group[data-change-action="删除"]').first(); assert.equal(await deletedGroup.locator('.m-change-badge').evaluate(n => getComputedStyle(n).color), 'rgb(180, 35, 24)');
+    await goto('mobile/workspace-info');
+    await button('修改').click();
+    await button('下一步（1/4）').click();
+
+    const original = page.locator('#root .m-record-card').filter({ hasText: '演示联系人' });
+    assert.equal(await original.count(), 1);
+    await original.getByRole('button', { name: '删除', exact: true }).click();
+    await page.locator('#root').getByRole('dialog').getByRole('button', { name: '确认', exact: true }).click();
+
+    await button('添加联系人').click();
+    await field('姓名').fill('新联系人');
+    await field('电话').fill('13800000001');
+    await field('邮箱').fill('new@example.com');
+    await button('保存').click();
+
+    await button('下一步（2/4）').click();
+    await button('下一步（3/4）').click();
+    await button('提交').click();
+
+    const deleted = page.locator('#root .m-record-card').filter({ hasText: '演示联系人' });
+    const added = page.locator('#root .m-record-card').filter({ hasText: '新联系人' });
+    assert.equal(await deleted.count(), 1);
+    assert.equal(await deleted.locator('.m-change-badge').getAttribute('data-action'), '删除');
+    assert.equal(await added.count(), 1);
+    assert.equal(await added.locator('.m-change-badge').getAttribute('data-action'), '新增');
+    assert.equal(await page.locator('#root .m-record-card .m-change-badge[data-action="变更"]').count(), 0);
   });
   await check('历史截图仍可查看导出确认和评分运维入口', async () => {
     await goto('mobile/shot/200321');
@@ -1581,24 +1611,6 @@ try {
     assert.equal(await button('导出供应商').count(), 0);
     await goto('mobile/shot/201526');
     assert.ok(await button('导出当前记录').isVisible());
-  });
-  await check('退出门户明确提示未提交修改，取消退出仍可继续提交', async () => {
-    await goto('mobile/workspace-info');
-    await button('修改').click();
-    await field('法人代表').fill('退出后需提示的资料');
-    await button('下一步（1/4）').click();
-    await button('下一步（2/4）').click();
-    await button('下一步（3/4）').click();
-    await button('提交').click();
-    await headerBack();
-    await headerBack();
-    await button('我的').click();
-    await button('退出登录').click();
-    assert.ok((await page.locator('#root').getByRole('dialog').innerText()).includes('退出将放弃'));
-    await page.locator('#root').getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click();
-    await button('工作台').click();
-    await button('继续提交资料修改').click();
-    assert.ok((await page.locator('#root .m-change-comparison').innerText()).includes('退出后需提示的资料'));
   });
   await check('规范吸收：状态语义在列表、详情和门户一致', async () => {
     await goto('mobile'); const listTag = card('北京初然').locator('.m-status'); assert.equal(await listTag.innerText(), '已审批'); assert.equal(await listTag.getAttribute('data-tone'), 'success'); const appearance = await listTag.evaluate(n => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]); await card('北京初然').getByRole('button', { name: '查看详情', exact: true }).click(); const detailTag = page.locator('#root .m-detail-summary .m-status'); assert.deepEqual(await detailTag.evaluate(n => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]), appearance); await goto('mobile/workspace-home'); assert.equal(await page.locator('#root .m-workspace .m-status').getAttribute('data-tone'), 'success'); await page.screenshot({ path: path.join(output, 'adopt-home.png') });
@@ -1637,7 +1649,28 @@ try {
     await goto('mobile/shot/200005'); await page.locator('#root').getByText('暂无供应商记录', { exact: true }).waitFor(); await goto('mobile'); await field('搜索供应商名称').fill('没有这家供应商'); await page.locator('#root').getByText('暂无匹配结果，请调整搜索或筛选条件', { exact: true }).waitFor(); await button('清空搜索').click(); assert.ok(await page.locator('#root .m-supplier-card').count() > 0);
   });
   await check('规范吸收：长文件名可读，长选项层标题和动作可达', async () => {
-    await page.setViewportSize({ width: 320, height: 640 }); await goto('mobile/register'); const name = '供应商注册营业执照与补充证明长文件名称'.repeat(5) + '.png'; await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles({ ...upload, name }); const line = page.locator('#root .m-attachment-reference span'); assert.ok((await line.innerText()).includes(name)); assert.ok(await line.evaluate(n => n.scrollWidth <= n.clientWidth)); await page.locator('#root').getByRole('combobox', { name: '所属行业', exact: true }).click(); const sheet = page.locator('#root').getByRole('dialog'); await sheet.evaluate(n => { n.scrollTop = n.scrollHeight; }); for (const label of ['取消', '清空选择']) { const box = await sheet.getByRole('button', { name: label, exact: true }).boundingBox(); assert.ok(box.y >= 0 && box.y + box.height <= 640); } await page.screenshot({ path: path.join(output, 'adopt-long-picker.png') }); await page.setViewportSize({ width: 390, height: 845 });
+    await page.setViewportSize({ width: 320, height: 640 });
+    await goto('mobile/register');
+    const name = '供应商注册营业执照与补充证明长文件名称'.repeat(5) + '.png';
+    await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles({ ...upload, name });
+    const link = page.locator('#root .m-uploaded-document .m-attachment-reference').first();
+    assert.equal(await link.getAttribute('title'), name);
+    assert.equal(await link.getAttribute('aria-label'), '查看附件：' + name);
+    await page.waitForFunction(name => {
+      const span = document.querySelector('#root .m-uploaded-document .m-attachment-reference span');
+      return span && span.textContent.length < name.length && span.textContent.includes('…');
+    }, name);
+    const linkBox = await link.boundingBox(), textBox = await link.locator('span').boundingBox();
+    assert.ok(textBox.x >= linkBox.x && textBox.x + textBox.width <= linkBox.x + linkBox.width + 1);
+
+    await page.locator('#root').getByRole('combobox', { name: '所属行业', exact: true }).click();
+    const sheet = page.locator('#root').getByRole('dialog');
+    await sheet.evaluate(node => { node.scrollTop = node.scrollHeight; });
+    const cancel = await sheet.getByRole('button', { name: '取消', exact: true }).boundingBox();
+    assert.ok(cancel.y >= 0 && cancel.y + cancel.height <= 640);
+    assert.equal(await sheet.getByRole('button', { name: '清空选择', exact: true }).count(), 0);
+    await page.screenshot({ path: path.join(output, 'adopt-long-picker.png') });
+    await page.setViewportSize({ width: 390, height: 845 });
   });
   await check('规范吸收：主操作与占位文字保持足够对比', async () => {
     await goto('mobile/register'); const colors = await page.locator('#root .m-actions button').last().evaluate(n => [getComputedStyle(n).color, getComputedStyle(n).backgroundColor]); const luminance = rgb => rgb.match(/[\d.]+/g).slice(0,3).map(Number).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }).reduce((sum,v,i) => sum + v * [.2126,.7152,.0722][i],0); const contrast = (a,b) => (Math.max(luminance(a),luminance(b))+.05)/(Math.min(luminance(a),luminance(b))+.05); assert.ok(contrast(...colors) >= 4.5); const placeholder = await field('供应商名称').evaluate(n => getComputedStyle(n, '::placeholder').color); assert.ok(contrast(placeholder, 'rgb(255,255,255)') >= 4.5);
@@ -1701,14 +1734,14 @@ try {
     await rate('人员/服务质量', 3.5); await page.screenshot({ path: path.join(output, 'ux-rating.png') });
   });
   await check('移动复核：注册不分组定位，附件查看替换分离', async () => {
-    await goto('mobile/register'); assert.equal(await page.locator('#root').getByRole('navigation', { name: '基本信息分组' }).count(), 0); assert.equal(await page.locator('#root .m-basic-group').count(), 0); await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload); await page.locator('#root .m-attachment-reference').first().click(); await button('打开附件').click(); assert.ok(await page.locator('#root .m-attachment-full').isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click(); const chooser = page.waitForEvent('filechooser'); await page.locator('#root').getByText('替换照片或文件', { exact: true }).click(); await (await chooser).setFiles({ ...upload, name: '替换证明.png' }); assert.ok((await page.locator('#root .m-attachment-reference span').innerText()).includes('替换证明.png')); await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles({ name: '证明.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }); await page.locator('#root .m-attachment-reference').first().click(); await button('打开附件').click(); assert.ok(await page.locator('#root').getByRole('link', { name: '打开文件', exact: true }).isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click(); await page.screenshot({ path: path.join(output, 'ux-form.png') });
+    await goto('mobile/register'); assert.equal(await page.locator('#root').getByRole('navigation', { name: '基本信息分组' }).count(), 0); assert.equal(await page.locator('#root .m-basic-group').count(), 0); await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload); await page.locator('#root .m-attachment-reference').first().click(); await button('打开附件').click(); assert.ok(await page.locator('#root .m-attachment-full').isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click(); const chooser = page.waitForEvent('filechooser'); await button('替换文件').click(); await (await chooser).setFiles({ ...upload, name: '替换证明.png' }); assert.ok((await page.locator('#root .m-attachment-reference span').innerText()).includes('替换证明.png')); await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles({ name: '证明.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }); await page.locator('#root .m-attachment-reference').first().click(); await button('打开附件').click(); assert.ok(await page.locator('#root').getByRole('link', { name: '打开文件', exact: true }).isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click(); await page.screenshot({ path: path.join(output, 'ux-form.png') });
     await goto('mobile/workspace-info?edit=1'); await page.locator('#root .m-attachment-reference').first().click(); assert.ok(await page.locator('#root').getByText('此附件仅有截图示例，未提供原件，暂不可预览原图。', { exact: true }).isVisible()); assert.equal(await page.locator('#root .m-attachment-full').count(), 0);
   });
   await check('移动复核：运维创建日期和排除姓名筛选及取消', async () => {
     await goto('mobile/rating-ops'); await button('筛选评分运维').click(); await field('排除评分人').fill('陈才慧'); await button('应用筛选').click(); assert.equal(await page.locator('#root .m-rating-list .m-rating-card').count(), 1); assert.ok((await page.locator('#root .m-rating-list').innerText()).includes('李雨思')); assert.equal(await button('导出当前记录').count(), 0); await button('筛选评分运维').click(); await field('排除评分人').fill('李雨思'); await page.getByRole('dialog', { name: '筛选评分运维', exact: true }).getByRole('button', { name: '返回', exact: true }).click(); assert.equal(await page.locator('#root .m-rating-list .m-rating-card').count(), 1); await button('筛选评分运维').click(); assert.equal(await field('排除评分人').inputValue(), '陈才慧'); await button('创建时间（起）').click(); await dateValue('年', '2027'); await page.locator('#root').getByRole('dialog', { name: '创建时间（起）', exact: true }).getByRole('button', { name: '确认', exact: true }).click(); await button('应用筛选').click(); assert.equal(await page.locator('#root .m-rating-list .m-rating-card').count(), 0); assert.ok(await button('批量发起评分').isDisabled());
   });
   await check('反馈修正：银行新增入口常显、无变更汇总且编辑目标不串行', async () => {
-    await goto('mobile/bank'); assert.ok(await button('添加银行账户').isVisible()); assert.ok((await button('添加银行账户').boundingBox()).y < (await page.locator('#root .m-bank-card').first().boundingBox()).y); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '删除', exact: true }).click(); const deletePrompt = page.locator('#root').getByRole('dialog').filter({ hasText: '是否将该银行账户标记为待提交删除？' }); await deletePrompt.waitFor(); await deletePrompt.getByRole('button', { name: '取消', exact: true }).click();
+    await goto('mobile/bank'); assert.ok(await button('添加银行账户').isVisible()); assert.ok((await button('添加银行账户').boundingBox()).y < (await page.locator('#root .m-bank-card').first().boundingBox()).y); const originalBasic = page.locator('#root .m-bank-card').filter({ hasText: '基本账户' }).first(); await originalBasic.getByRole('button', { name: '删除', exact: true }).click(); const deleteGuard = page.locator('#root').getByRole('dialog', { name: '银行删除校验' }); await deleteGuard.waitFor(); assert.ok((await deleteGuard.innerText()).includes('基本账户')); await deleteGuard.getByRole('button', { name: '知道了', exact: true }).click();
     for (const number of ['000111', '000222']) { await button('添加银行账户').click(); await fillBank('一般账户'); await field('银行账号').fill(number); await button('保存此账户').click(); assert.ok(await button('添加银行账户').isVisible()); }
     assert.equal(await page.locator('#root .m-pending-changes').count(), 0); assert.equal(await button('只看变更').count(), 0); assert.equal(await page.locator('#root .m-bank-card').count(), 3);
     const target = page.locator('#root .m-bank-card').filter({ hasText: '000111' }); await target.getByRole('button', { name: '修改', exact: true }).click(); assert.equal(await field('银行账号').inputValue(), '000111'); await field('备注').fill('只编辑目标账户'); await button('保存此账户').click(); assert.ok((await target.innerText()).includes('只编辑目标账户')); assert.ok(!(await page.locator('#root .m-bank-card').filter({ hasText: '000222' }).innerText()).includes('只编辑目标账户')); assert.ok(await target.getByRole('button', { name: '删除', exact: true }).isEnabled());
@@ -1837,6 +1870,24 @@ try {
     assert.equal(await blacklist.evaluate(n => Math.round(n.getBoundingClientRect().width)), width); assert.equal(await divider(blacklist), '1px');
     await tabs.getByRole('button', { name: '合作信息及评分', exact: true }).click();
     const ratingList = page.locator('#root .m-rating-list'); assert.equal(await ratingList.evaluate(n => getComputedStyle(n).paddingLeft), '16px'); assert.equal(await ratingList.evaluate(n => getComputedStyle(n).paddingRight), '16px'); assert.equal(await ratingList.evaluate(n => Math.round(n.getBoundingClientRect().width - parseFloat(getComputedStyle(n).paddingLeft) - parseFloat(getComputedStyle(n).paddingRight))), width); const ratingCard = ratingList.locator('.m-rating-card').first(); if (await ratingCard.count()) { assert.equal(await ratingCard.locator(':scope > h3').evaluate(n => getComputedStyle(n).borderBottomWidth), '1px'); assert.equal(await ratingCard.locator(':scope > h3').evaluate(n => getComputedStyle(n).fontSize), '16px'); }
+  });
+  await check('可选单选即时回填、取消保留与清空即关闭', async () => {
+    await goto('mobile/register');
+    const control = page.locator('#root').getByRole('combobox', { name: '纳税人资格', exact: true });
+    await control.click();
+    const picker = page.locator('#root').getByRole('dialog');
+    const option = picker.locator('.m-sheet-options button').first();
+    const value = await option.innerText();
+    await option.click();
+    await picker.waitFor({ state: 'hidden' });
+    assert.ok((await control.innerText()).includes(value));
+    await control.click();
+    await picker.getByRole('button', { name: '取消', exact: true }).click();
+    assert.ok((await control.innerText()).includes(value));
+    await control.click();
+    await picker.getByRole('button', { name: '清空选择', exact: true }).click();
+    await picker.waitFor({ state: 'hidden' });
+    assert.match(await control.innerText(), /请选择/);
   });
   await check('审批历史按单号卡片折叠，当前进度保持展开', async () => {
     for (const width of [320, 390]) { await page.setViewportSize({ width, height: 845 }); await goto('mobile/approval-history'); const cards = page.locator('#root .m-approval-history-card'); assert.equal(await cards.count(), 2); assert.ok((await page.locator('#root .m-approval > .m-section:first-of-type').innerText()).includes('资料变更')); const first = cards.nth(0), second = cards.nth(1); assert.equal(await first.getAttribute('open'), null); await first.locator('summary').click(); await page.waitForFunction(node => node.open, await first.elementHandle(), { timeout: 5000 }); assert.equal(await first.locator('.m-approval-timeline').count(), 0); assert.ok(await first.getByText('发起时间', { exact: true }).isVisible()); await second.locator('summary').click(); await page.waitForFunction(node => node.open, await second.elementHandle(), { timeout: 5000 }); assert.notEqual(await first.getAttribute('open'), null); assert.notEqual(await second.getAttribute('open'), null); assert.equal(await second.locator('.m-approval-timeline').count(), 0); assert.ok(await second.getByText('发起人', { exact: true }).isVisible()); await shot('approval-history-' + width); await first.locator('summary').focus(); await page.keyboard.press('Enter'); await page.waitForFunction(node => !node.open, await first.elementHandle(), { timeout: 5000 }); assert.equal(await first.getAttribute('open'), null); assert.notEqual(await second.getAttribute('open'), null); assert.equal(await page.locator('#root .m-approval > .m-section:first-of-type .m-approval-timeline > li').count(), 4); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); } await page.setViewportSize({ width: 390, height: 845 }); await goto('mobile'); await card('快速创建').getByRole('button', { name: '查看详情', exact: true }).click(); await button('审批记录').click(); assert.equal(await page.locator('#root .m-approval-history-card').count(), 0);
@@ -2279,27 +2330,25 @@ try {
   });
 
   await check('注册邮箱与后续必填项同时错误时优先定位邮箱', async () => {
-    for (const route of ['workspace-info?map=1&edit=1&step=0', 'register', 'register-supplier?map=1&step=0']) {
-      await goto('mobile/' + route);
-      if (route.startsWith('register')) {
-        await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload);
-        if (route === 'register') await field('供应商名称').fill('注册邮箱优先定位测试');
-      }
-      const email = field('注册邮箱');
-      if (await email.getAttribute('readonly') !== null) continue;
-      const creditCode = field('统一社会信用代码');
-      await creditCode.clear();
-      for (const [value, message] of [['', '请填写注册邮箱'], ['格式错误', '请输入正确的注册邮箱']]) {
-        await email.fill(value);
-        await button('下一步（1/4）').click();
-        await page.locator('#root [data-field-label="注册邮箱"] .m-field-error').getByText(message, { exact: true }).waitFor();
-        await page.waitForFunction(() => document.activeElement.getAttribute('aria-label') === '注册邮箱');
-        assert.equal(await creditCode.getAttribute('aria-invalid'), 'false');
-      }
-      await email.fill('order@example.com');
+    await goto('mobile/workspace-info?map=1&edit=1&step=0');
+    assert.notEqual(await field('注册邮箱').getAttribute('readonly'), null);
+
+    await goto('mobile/register');
+    await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload);
+    await field('供应商名称').fill('注册邮箱优先定位测试');
+    const email = field('注册邮箱');
+    const creditCode = field('统一社会信用代码');
+    await creditCode.clear();
+    for (const [value, message] of [['', '请填写注册邮箱'], ['格式错误', '请输入正确的注册邮箱']]) {
+      await email.fill(value);
       await button('下一步（1/4）').click();
-      await page.waitForFunction(() => document.activeElement.getAttribute('aria-label') === '统一社会信用代码');
+      await page.locator('#root [data-field-label="注册邮箱"] .m-field-error').getByText(message, { exact: true }).waitFor();
+      await page.waitForFunction(() => document.activeElement.getAttribute('aria-label') === '注册邮箱');
+      assert.equal(await creditCode.getAttribute('aria-invalid'), 'false');
     }
+    await email.fill('order@example.com');
+    await button('下一步（1/4）').click();
+    await page.waitForFunction(() => document.activeElement.getAttribute('aria-label') === '统一社会信用代码');
   });
   await check('受邀注册按页面顺序定位多个错误中的第一个字段', async () => {
     await goto('mobile/register-supplier?map=1');
