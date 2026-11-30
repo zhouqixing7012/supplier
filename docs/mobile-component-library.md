@@ -28,6 +28,7 @@
 
 | 预览分组 | 已接入的组件 | 原型复用场景 |
 | --- | --- | --- |
+| 供应商列表 | `SupplierSummary` | 接收供应商 `s`、`mine`、`batch`、`checked`、`setChecked` 及操作回调；查询与我的邀请共用，保留状态驱动的操作权限、批量选择和长按复制。操作可见性由 `mobile-rules.js` 决定。 |
 | 供应商资料 | `SupplierIdentityCard`、`BasicFields`、`ContactFields`、`QualificationInfo` | 代注册、邀请注册、详情与门户资料维护 |
 | 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | 注册、银行账户维护、权限回看与编辑 |
 | 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | 资料变更、审批、注册预览及门户修改密码或邮箱 |

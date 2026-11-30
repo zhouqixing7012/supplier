@@ -7,3 +7,4 @@ export { SupplierIdentityCard } from '../../pages/mobile-ui.jsx';
 export { Approval, FilterView, PermissionCard } from '../../pages/mobile-views.jsx';
 export { RatingEditor, RatingWorkspace } from '../../pages/mobile-workflows.jsx';
 export { PricingLineEditor, QuoteRateField } from '../../pages/mobile-portal-pricing.jsx';
+export { SupplierSummary } from './supplier-summary.jsx';
