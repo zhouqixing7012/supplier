@@ -1004,6 +1004,19 @@ try {
     await page.locator('#root [data-scene="detail-ratings"]').waitFor();
     assert.ok((await page.locator('#root .m-rating-list').innerText()).includes('详情页评分协调测试'));
   });
+
+  await check('供应商详情允许当前评分人修改本人已评分记录', async () => {
+    await goto('mobile/detail-ratings');
+    const rating = page.locator('#root .m-rating-card').filter({ hasText: '评分明细演示' });
+    assert.equal(await rating.getByRole('button', { name: '修改评分', exact: true }).count(), 1);
+    await rating.getByRole('button', { name: '修改评分', exact: true }).click();
+    await page.locator('#root [data-scene="rating-edit"]').waitFor();
+    assert.equal(await field('合作事项').inputValue(), '评分明细演示');
+    await field('合作事项').fill('详情页本人修改评分测试');
+    await button('提交').click();
+    await page.locator('#root [data-scene="detail-ratings"]').waitFor();
+    assert.equal(await page.locator('#root .m-rating-card').filter({ hasText: '详情页本人修改评分测试' }).count(), 1);
+  });
   await check('银行编辑取消保护、保存暂存、省市保留、提交不改原详情', async () => {
     await goto('mobile/bank'); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '修改', exact: true }).click(); await field('备注').fill('待提交备注'); await page.locator('#root .m-fullscreen-panel > .m-header').getByRole('button', { name: '返回', exact: true }).click(); await button('继续编辑').click(); assert.equal(await field('备注').inputValue(), '待提交备注'); await button('保存此账户').click(); await page.locator('#root').getByLabel('变更状态：修改', { exact: true }).waitFor(); const changedBank = page.locator('#root .m-bank-change-card'); const changedBankField = changedBank.locator('.m-change-field-row').filter({ hasText: '备注' }); assert.equal(await changedBankField.count(), 1); assert.equal(await changedBankField.locator('.m-change-value-new').count(), 1); assert.equal(await changedBankField.locator('.m-change-value-old').count(), 1); const unchangedBankField = changedBank.locator('.m-change-field-row').filter({ hasText: '开户银行' }); assert.equal(await unchangedBankField.count(), 1); assert.equal(await unchangedBankField.locator('.m-change-value-normal').count(), 1); const actionRow = changedBank.locator('.m-card-actions'); const actionRowBox = await actionRow.boundingBox(), bankCardBox = await changedBank.boundingBox(); assert.equal(Math.round(actionRowBox.height), 51); assert.ok(bankCardBox.y + bankCardBox.height - actionRowBox.y - actionRowBox.height <= 1.1); assert.equal(await changedBank.evaluate(n => getComputedStyle(n).paddingBottom), '0px'); assert.equal(await actionRow.locator('button').evaluateAll(nodes => nodes.every(n => n.getBoundingClientRect().height >= 44)), true); assert.equal(await changedBank.locator('.m-change-badge').evaluate(n => getComputedStyle(n).color), 'rgb(242, 125, 12)'); await button('提交审批').click(); await page.locator('#root [data-scene="query"]').waitFor(); await card('北京初然').getByRole('button', { name: '查看详情', exact: true }).click(); await button('银行信息').click(); assert.ok(!(await page.locator('#root .m-detail').innerText()).includes('待提交备注'));
   });
