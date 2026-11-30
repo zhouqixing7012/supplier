@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ComparisonField, AttachmentLink, CardActions, Overlay } from '../components/mobile/index.js';
+import { ComparisonField, AttachmentLink, BusinessCard, CardActions, Overlay } from '../components/mobile/index.js';
 import { BankCard } from './mobile-forms.jsx';
 import { bankChange, bankComparisonFields } from './mobile-bank-changes.js';
 import { attachmentName } from './mobile-interaction.jsx';
@@ -39,7 +39,7 @@ export function BankChangeCard({ id, before, bank, onPreview, onEdit, onDelete, 
   const badge = modified ? '变更' : action;
   const showDelete = !!onDelete || (!!onEdit && !!deleteDisabledReason);
 
-  return <article id={id} className="m-business-card m-bank-card m-bank-change-card" data-bank-change={action}>
+  return <BusinessCard id={id} className="m-bank-card m-bank-change-card" data-bank-change={action}>
     <div className="m-change-card-content">
       <header className="m-change-group-heading m-record-heading">
         <h3>{title}</h3>
@@ -65,5 +65,5 @@ export function BankChangeCard({ id, before, bank, onPreview, onEdit, onDelete, 
       <p>{deleteDisabledReason}</p>
       <div className="m-dialog-actions"><button type="button" onClick={() => setBlockedDelete(false)}>知道了</button></div>
     </Overlay>}
-  </article>;
+  </BusinessCard>;
 }

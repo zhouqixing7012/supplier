@@ -72,8 +72,12 @@ import { Field, Section } from '../components/mobile/index.js';
 新增或调整组件时，同步更新 [通用控件示例](../src/components/mobile/catalog.jsx) 或对应的[资料与审批示例](../src/components/mobile/supplier-examples.jsx)、[评分与办理示例](../src/components/mobile/transaction-examples.jsx)，并同步本页。扩展前确认已有组件的参数能否表达需求。修改公共组件后，验证示例和实际使用页面，涉及弹层时覆盖打开、取消、确认以及退出后的状态。
 
 
-## 业务卡片样式边界
+## 业务卡片组件边界
 
-业务卡片共用 `.m-business-card` 外壳，集中维护基础边框、圆角、背景、裁切和卡片间距。每张卡片再使用一个准确的业务修饰类：银行账户使用 `.m-bank-card`，供应商权限使用 `.m-permission-card`，评分记录使用 `.m-rating-card`。不要把 `.m-bank-card` 当作通用卡片选择器。
+业务卡片的公共外壳由 `BusinessCard` 提供，统一输出 `article.m-business-card`，集中承载基础边框、圆角、背景、裁切、动效标识和变更标记。内容区由 `BusinessCardBody` 提供，统一输出 `.m-card-body`。两者都从 [通用组件入口](../src/components/mobile/index.js) 导出。
 
-通用交互、动效和复核定位使用 `.m-business-card`；需要区分业务对象时使用对应修饰类。评分记录的直接标题样式限定在 `.m-rating-card > h3`，银行账户和权限卡片继续使用 `.m-record-heading`。卡片的字段、操作和权限仍由各自业务组件及规则模块负责。
+`BusinessCard` 只负责结构外壳，不理解具体业务字段、权限或状态含义。调用方通过 `className` 添加准确的业务修饰类，通过标题内容组合自己的标题区域；需要额外的 DOM 数据标记时可传入对应的 `data-*` 属性。银行账户使用 `.m-bank-card`，供应商权限使用 `.m-permission-card`，评分记录使用 `.m-rating-card`。不要把 `.m-bank-card` 当作通用卡片选择器。
+
+`BankCard`、`PermissionCard`、`RatingList`、`RatingWorkspace`、`RatingOperations` 和 `BankChangeCard` 共用 `BusinessCard`。其中银行和权限卡片使用 `.m-record-heading`；评分卡片根据页面场景保留 `.m-record-heading` 或直接标题；银行变更对比卡片保留自己的对比内容结构，不强行添加普通字段容器。标题和业务内容由各自组件负责，外壳复用不意味着字段布局或业务状态需要统一。
+
+卡片内操作统一使用 `CardActions`。其 `split` 只控制首项操作的位置，不改变字重或主次层级；普通操作统一使用 14px、500 字重和至少 44px 的触控高度，危险操作通过 `m-action-danger` 表达。供应商列表的 `SupplierSummary` 保留独立的 `.m-supplier-card`，因为它包含查询/邀请字段差异、历史模式、批量选择、长按复制和更多操作菜单；它仍然复用 `CardActions`，不应为了外壳统一而改成普通业务卡片。
