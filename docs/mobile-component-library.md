@@ -30,6 +30,8 @@
 
 供应商邀请与重新邀请、重复供应商确认、历史供应商邀请链接、历史账号注册，以及单条和批量邀请人变更由 [mobile-supplier-invitation-controller.jsx](../src/pages/mobile-supplier-invitation-controller.jsx) 管理。页面保留邀请表单和人员选择层的展示；控制器复用管理 API 与既有供应商状态权限规则，并协调成功后的列表返回、提示和批量选择清理。
 
+供应商详情相关的权限草稿与提交、资料变更审批演示，以及评分新增、编辑、只读查看和返回路径由 [mobile-supplier-detail-controller.jsx](../src/pages/mobile-supplier-detail-controller.jsx) 管理。`SupplierDetail`、`Approval`、`PermissionForm` 和 `RatingEditor` 继续负责展示与表单交互；权限校验和评分维度规则仍复用既有管理 API 与业务模块，不在控制器中复制。
+
 ## 供应商业务组件
 
 业务组件通过 [supplier.js](../src/components/mobile/supplier.js) 引用，预览复用原型页面中的实现。字段、审批和账户处理规则继续由各业务模块维护。
