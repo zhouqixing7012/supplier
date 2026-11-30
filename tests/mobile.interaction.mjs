@@ -29,6 +29,11 @@ try {
   browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_BIN ? { executablePath: process.env.CHROMIUM_BIN, args: ['--no-sandbox', '--no-zygote', '--single-process', '--disable-gpu', '--no-proxy-server', '--use-gl=angle', '--use-angle=swiftshader'] } : {}) });
   const context = await browser.newContext({ viewport: { width: 390, height: 845 }, hasTouch: true, acceptDownloads: true });
   const page = await context.newPage();
+  await page.addInitScript(() => {
+    const style = document.createElement('style');
+    style.textContent = '@media (max-width: 1099px) { [data-review-ui].m-screenshot-tools { display: none !important; } }';
+    document.documentElement.appendChild(style);
+  });
   page.setDefaultTimeout(5000);
   let errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -40,7 +45,11 @@ try {
     if (process.env.MOBILE_CASE_FILTER && !new RegExp(process.env.MOBILE_CASE_FILTER).test(name)) return;
     errors = [];
     try { await fn(); assert.equal(errors.length, 0, errors.join('\n')); results.push({ name, passed: true }); }
-    catch (e) { results.push({ name, passed: false, error: e.message }); await page.screenshot({ path: path.join(output, 'failure-' + results.length + '.png') }).catch(() => {}); }
+    catch (e) {
+      const diagnostics = errors.length ? '\nBrowser diagnostics:\n' + errors.join('\n') : '';
+      results.push({ name, passed: false, error: e.message + diagnostics });
+      await page.screenshot({ path: path.join(output, 'failure-' + results.length + '.png') }).catch(() => {});
+    }
     console.log((results.at(-1).passed ? 'PASS ' : 'FAIL ') + name);
   }
   const button = name => page.locator('#root').getByRole('button', { name, exact: true });
@@ -75,7 +84,7 @@ try {
   }
   const upload = { name: '测试证明.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/l9sAAAAASUVORK5CYII=', 'base64') };
   async function fillBasic(name = '移动交互测试企业') {
-    await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles(upload);
+    await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload);
     for (const [label, value] of [['供应商名称', name], ['注册邮箱', 'mobile@example.com'], ['统一社会信用代码', 'MOBILE-TEST-001'], ['法人代表', '测试法人'], ['公司电话', '010-12345678'], ['注册资金', '100'], ['经营范围', '交互测试'], ['与搜狐合作事项', '合作测试'], ['经营优势及业务优势', '服务测试']]) await field(label).fill(value);
     for (const label of ['成立日期', '证件有效期至']) { await button(label).click(); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '确认', exact: true }).click(); }
     for (const [label, value] of [['企业类型', '有限责任公司'], ['所属行业', '文化、体育、娱乐业'], ['注册币种', '人民币'], ['国家', '国内']]) await choose(label, value);
@@ -87,7 +96,7 @@ try {
     await choose('账户类型', accountType);
     await button('开户银行').click(); await page.locator('#root .m-reference-card').filter({ hasText: '中国农业发展银行' }).first().click(); 
     await button('银行分行').click(); await page.locator('#root .m-reference-card').filter({ hasText: '北京市分行' }).click(); 
-    await field('账户名称').fill('移动交互测试企业'); await field('银行账号').fill('001234567890'); await choose('币种', '人民币'); await page.locator('#root').getByLabel('开户证明', { exact: true }).setInputFiles(upload);
+    await field('账户名称').fill('移动交互测试企业'); await field('银行账号').fill('001234567890'); await choose('币种', '人民币'); await page.locator('#root input[type="file"][aria-label="开户证明"]').setInputFiles(upload);
   }
   await check('站点默认进入移动管理平台，窄屏可进入协同门户', async () => {
     await page.setViewportSize({ width: 390, height: 845 });
@@ -153,7 +162,7 @@ try {
     const categories = page.getByRole('navigation', { name: '组件分类' });
     await categories.getByRole('button', { name: '导航', exact: true }).click();
     assert.ok(await page.locator('#root .m-tab-bar-pill').isVisible());
-    await button('全部步骤').click();
+    await page.locator('#root .m-steps-toggle').click();
     assert.equal(await page.locator('#root .m-registration-step-list').getAttribute('data-open'), 'true');
 
     await categories.getByRole('button', { name: '弹层', exact: true }).click();
@@ -186,7 +195,9 @@ try {
     await sheet.getByRole('button', { name: '评分', exact: true }).click();
     await page.getByRole('status').filter({ hasText: '示例操作：评分' }).waitFor();
     await button('演示批量选择').click();
-    await card.getByRole('checkbox', { name: '选择示例办公用品供应商' }).check();
+    assert.ok(await card.getByRole('checkbox', { name: '选择示例办公用品供应商' }).isDisabled());
+    const batchCard = page.locator('#root .m-supplier-list .m-supplier-card').filter({ hasText: '示例待处理供应商' });
+    await batchCard.getByRole('checkbox', { name: '选择示例待处理供应商' }).check();
     assert.ok(await page.getByRole('status').filter({ hasText: '已选择 1 项' }).isVisible());
   });
   await check('组件库审批进度预览复用独立审批视图', async () => {
@@ -922,6 +933,7 @@ try {
   });
   await check('业务卡片共用结构与操作规范，供应商列表卡片保持独立', async () => {
     const cases = [
+      ['mobile/bank', '.m-bank-card', '.m-record-heading'],
       ['mobile/detail-bank', '.m-bank-card', '.m-record-heading'],
       ['mobile/permissions', '.m-permission-card', '.m-record-heading'],
       ['mobile/my-ratings', '.m-rating-card', '.m-record-heading'],
@@ -953,12 +965,6 @@ try {
       }
     }
     await page.setViewportSize({ width: 390, height: 845 });
-    await goto('mobile/bank');
-    const bankChangeCard = page.locator('#root .m-bank-change-card').first();
-    await bankChangeCard.waitFor();
-    assert.ok(await bankChangeCard.evaluate(el => el.classList.contains('m-business-card')), '银行变更卡片复用公共外壳');
-    assert.equal(await bankChangeCard.locator(':scope > .m-change-card-content').count(), 1, '银行变更卡片保留专用内容结构');
-    assert.equal(await bankChangeCard.locator('.m-change-group-heading').count(), 1, '银行变更卡片保留对比标题');
     await goto('mobile/query');
     const supplierCard = page.locator('#root .m-supplier-list .m-supplier-card').first();
     await supplierCard.waitFor();
@@ -1005,7 +1011,7 @@ try {
     await goto('mobile/bank-application'); await button('确认申请').click(); await button('提交').click(); assert.equal(await page.locator('[aria-invalid="true"]').count() > 0, true); await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === '银行名称'); for (const [label,value] of [['银行名称','申请测试银行'],['银行编码','MOCK-BANK-001'],['开户行(分行)名称','测试分行'],['开户行省','北京市'],['开户行市','北京市'],['申请说明','目录缺少此分行']]) await field(label).fill(value); await choose('国家/地区', '中国'); await button('提交').click(); await page.locator('#root').getByText('申请信息已暂存', { exact: true }).waitFor(); await shot('application-result'); await page.locator('#root .m-actions').getByRole('button', { name: '返回', exact: true }).click(); await button('查看本次申请').click(); await page.locator('#root').getByText('目录缺少此分行', { exact: true }).waitFor(); assert.equal(await page.locator('#root').getByText('未提交至真实审批服务，银行目录未更新。', { exact: true }).count(), 0);
   });
   await check('自选附件跨填写页预览及移除确认', async () => {
-    await goto('mobile/bank'); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '修改', exact: true }).click(); await page.locator('#root').getByLabel('开户证明', { exact: true }).setInputFiles(upload); await button('移除开户证明').click(); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click(); await button('保存此账户').click(); await page.locator('#root').getByRole('button', { name: '测试证明.png', exact: true }).click(); await button('打开附件').click(); assert.ok(await page.locator('#root .m-attachment-full').isVisible());
+    await goto('mobile/bank'); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '修改', exact: true }).click(); await page.locator('#root input[type="file"][aria-label="开户证明"]').setInputFiles(upload); await button('移除开户证明').click(); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click(); await button('保存此账户').click(); await page.locator('#root').getByRole('button', { name: '测试证明.png', exact: true }).click(); await button('打开附件').click(); assert.ok(await page.locator('#root .m-attachment-full').isVisible());
   });
   await check('运维查询支持排除姓名，真实批量执行仍禁用', async () => {
     await goto('mobile/rating-ops'); assert.ok(await button('批量发起评分').isDisabled()); await button('筛选评分运维').click(); await page.locator('#root').getByRole('textbox', { name: '排除评分人' }).fill('甲#乙'); assert.equal(await page.locator('#root').getByRole('textbox', { name: '排除评分人' }).inputValue(), '甲\n乙'); await shot('rating-operations');
@@ -1106,7 +1112,7 @@ try {
   await check('横向步骤前进和返回保留填写并更新完成状态', async () => {
     await goto('mobile/register-edit-all?map=1');
     const steps = page.locator('#root .m-registration-steps');
-    await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles(upload); await field('供应商名称').fill('步骤转场测试企业');
+    await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload); await field('供应商名称').fill('步骤转场测试企业');
     await button('下一步（1/4）').click();
     await steps.locator('li.current .m-step-name').filter({ hasText: '联系人信息' }).waitFor();
     assert.match(await steps.locator('[aria-current="step"]').innerText(), /联系人信息/);
@@ -1123,7 +1129,7 @@ try {
     await modify.click();
     const legal = field('法人代表');
     const original = await legal.inputValue();
-    await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles(upload);
+    await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload);
     await legal.fill('本次修改的法人');
     await button('下一步（1/4）').click();
     await headerBack();
@@ -1357,7 +1363,7 @@ try {
     await page.setViewportSize({ width: 320, height: 845 }); await goto('mobile/mine-batch'); const target = button('批量变更邀请人'); assert.ok(await target.isVisible()); assert.equal(await target.evaluate(n => n.scrollWidth <= n.clientWidth && getComputedStyle(n).whiteSpace === 'nowrap'), true); await shot('batch-320'); await page.setViewportSize({ width: 390, height: 845 });
   });
   await check('管理全部信息保存后与审批页对比且正式版本保留', async () => {
-    await goto('mobile/mine'); await card('北京初然').getByRole('button', { name: '修改全部信息', exact: true }).click(); await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles(upload);
+    await goto('mobile/mine'); await card('北京初然').getByRole('button', { name: '修改全部信息', exact: true }).click(); await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload);
     await field('供应商名称').fill('管理信息变更测试');
     await field('法人代表').fill('测试法人');
     await button('下一步（1/4）').click(); await page.locator('#root .m-record-card').getByRole('button', { name: '编辑', exact: true }).click(); await field('电话').fill('13800000003'); await page.locator('#root .m-record-editor').getByRole('button', { name: '保存', exact: true }).click(); await button('添加联系人').click(); await field('姓名').fill('新增联系人'); await field('电话').fill('13800138002'); await field('邮箱').fill('new-contact@example.com'); await page.locator('#root .m-record-editor').getByRole('button', { name: '保存', exact: true }).click(); await button('下一步（2/4）').click(); await button('下一步（3/4）').click(); const preview = page.locator('#root .m-registration-preview');
@@ -1635,7 +1641,7 @@ try {
     await rate('人员/服务质量', 3.5); await page.screenshot({ path: path.join(output, 'ux-rating.png') });
   });
   await check('移动复核：注册不分组定位，附件查看替换分离', async () => {
-    await goto('mobile/register'); assert.equal(await page.locator('#root').getByRole('navigation', { name: '基本信息分组' }).count(), 0); assert.equal(await page.locator('#root .m-basic-group').count(), 0); await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles(upload); await button('查看营业执照').click(); await button('打开附件').click(); assert.ok(await page.locator('#root .m-attachment-full').isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click(); const chooser = page.waitForEvent('filechooser'); await page.locator('#root').getByText('替换照片或文件', { exact: true }).click(); await (await chooser).setFiles({ ...upload, name: '替换证明.png' }); assert.ok((await page.locator('#root .m-attachment-name').innerText()).includes('替换证明.png')); await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles({ name: '证明.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }); await button('查看营业执照').click(); await button('打开附件').click(); assert.ok(await page.locator('#root').getByRole('link', { name: '打开文件', exact: true }).isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click(); await page.screenshot({ path: path.join(output, 'ux-form.png') });
+    await goto('mobile/register'); assert.equal(await page.locator('#root').getByRole('navigation', { name: '基本信息分组' }).count(), 0); assert.equal(await page.locator('#root .m-basic-group').count(), 0); await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload); await button('查看营业执照').click(); await button('打开附件').click(); assert.ok(await page.locator('#root .m-attachment-full').isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click(); const chooser = page.waitForEvent('filechooser'); await page.locator('#root').getByText('替换照片或文件', { exact: true }).click(); await (await chooser).setFiles({ ...upload, name: '替换证明.png' }); assert.ok((await page.locator('#root .m-attachment-name').innerText()).includes('替换证明.png')); await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles({ name: '证明.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4') }); await button('查看营业执照').click(); await button('打开附件').click(); assert.ok(await page.locator('#root').getByRole('link', { name: '打开文件', exact: true }).isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '关闭', exact: true }).click(); await page.screenshot({ path: path.join(output, 'ux-form.png') });
     await goto('mobile/workspace-info?edit=1'); await button('查看营业执照').click(); assert.ok(await page.locator('#root').getByText('此附件仅有截图示例，未提供原件，暂不可预览原图。', { exact: true }).isVisible()); assert.equal(await page.locator('#root .m-attachment-full').count(), 0);
   });
   await check('移动复核：运维创建日期和排除姓名筛选及取消', async () => {
@@ -1657,7 +1663,7 @@ try {
   });
   await check('反馈修正：紧凑胶囊、同行值、只读无灰底及图片删除小图标', async () => {
     for (const width of [320, 390]) { await page.setViewportSize({ width, height: 845 }); await goto('mobile/detail'); const tabs = page.locator('#root .m-tab-bar-pill'); assert.ok((await tabs.boundingBox()).height <= 46); const current = tabs.locator('button.active'); const visual = await current.evaluate(n => { const s = getComputedStyle(n, '::before'); return n.offsetHeight - parseFloat(s.top) - parseFloat(s.bottom); }); assert.equal(visual, 32); for (const row of await page.locator('#root .m-detail .m-row').all()) { const l = await row.locator('.m-label').boundingBox(), v = await row.locator('.m-value').boundingBox(); assert.ok(Math.abs(l.y - v.y) < 2); } }
-    await goto('mobile/bank-form-selected'); assert.equal(await field('开户所在省').evaluate(n => getComputedStyle(n).backgroundColor), 'rgba(0, 0, 0, 0)'); await goto('mobile/register'); await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles(upload); const remove = page.locator('#root').getByRole('button', { name: '移除营业执照', exact: true }); const rect = await remove.boundingBox(); assert.ok(rect.width <= 28 && rect.height <= 28); await remove.click(); assert.ok(await page.locator('#root').getByRole('dialog').isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click(); await page.screenshot({ path: path.join(output, 'feedback-register.png') }); await page.setViewportSize({ width: 390, height: 845 });
+    await goto('mobile/bank-form-selected'); assert.equal(await field('开户所在省').evaluate(n => getComputedStyle(n).backgroundColor), 'rgba(0, 0, 0, 0)'); await goto('mobile/register'); await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload); const remove = page.locator('#root').getByRole('button', { name: '移除营业执照', exact: true }); const rect = await remove.boundingBox(); assert.ok(rect.width <= 28 && rect.height <= 28); await remove.click(); assert.ok(await page.locator('#root').getByRole('dialog').isVisible()); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click(); await page.screenshot({ path: path.join(output, 'feedback-register.png') }); await page.setViewportSize({ width: 390, height: 845 });
   });
   await check('工作台组件：搜索有记录、无记录及清空恢复，原始资产显示', async () => {
     await goto('mobile'); const search = page.locator('#root').getByRole('searchbox', { name: '搜索供应商名称', exact: true }); await search.fill('陈才慧'); assert.equal(await page.locator('#root .m-supplier-card').count(), 0); await search.fill('北京'); assert.ok(await page.locator('#root .m-supplier-card').count()); await shot('workbench-search-found'); await search.fill('完全不存在的供应商ABC'); assert.equal(await page.locator('#root .m-supplier-card').count(), 0); const empty = page.locator('#root .m-empty-search'); assert.ok(await empty.isVisible()); assert.equal(await empty.locator('img').count(), 5); for (const img of await empty.locator('img').all()) assert.ok(await img.evaluate(n => n.complete && n.naturalWidth > 0)); await shot('workbench-search-empty'); await button('清空搜索').click(); assert.ok(await page.locator('#root .m-supplier-card').count());
@@ -1682,7 +1688,7 @@ try {
     assert.equal(await checkedMark.locator('svg').evaluate(n => getComputedStyle(n).color), 'rgb(20, 92, 255)'); assert.ok(await page.locator('#root .m-option-radio').count()); await shot('workbench-option-search'); await search.fill('不存在的行业ABC'); assert.ok(await page.locator('#root .m-option-picker .m-empty-search').isVisible()); await button('取消').click(); await field('邀请人').focus(); const outline = await field('邀请人').evaluate(n => getComputedStyle(n.closest('.m-field')).boxShadow); assert.notEqual(outline, 'none'); await shot('workbench-filter-input'); await button('邀请时间（起）').click(); assert.equal(await page.locator('#root .m-date-columns > span').count(), 3); assert.ok(await page.locator('#root .m-date-picker .m-picker-actions').getByRole('button', { name: '确认', exact: true }).isVisible()); await shot('workbench-date'); await button('取消').click();
   });
   await check('工作台组件：附件列表到预览及返回、审批圆点连线和直接意见', async () => {
-    await goto('mobile/register'); await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles(upload); await button('查看营业执照').click(); assert.ok(await page.locator('#root .m-attachment-file').isVisible()); assert.ok(await page.locator('#root .m-file-icon img').evaluate(n => n.complete && n.naturalWidth === 24)); assert.equal(await page.locator('#root .m-attachment-full').count(), 0); await shot('workbench-attachment-list'); await button('打开附件').click(); assert.ok(await page.locator('#root .m-attachment-full').isVisible()); await button('返回附件列表').click(); assert.ok(await page.locator('#root .m-attachment-file').isVisible()); await button('返回').last().click();
+    await goto('mobile/register'); await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload); await button('查看营业执照').click(); assert.ok(await page.locator('#root .m-attachment-file').isVisible()); assert.ok(await page.locator('#root .m-file-icon img').evaluate(n => n.complete && n.naturalWidth === 24)); assert.equal(await page.locator('#root .m-attachment-full').count(), 0); await shot('workbench-attachment-list'); await button('打开附件').click(); assert.ok(await page.locator('#root .m-attachment-full').isVisible()); await button('返回附件列表').click(); assert.ok(await page.locator('#root .m-attachment-file').isVisible()); await button('返回').last().click();
     for (const width of [320, 390]) { await page.setViewportSize({ width, height: 845 }); await goto('mobile/approval'); const nodes = page.locator('#root .m-approval > .m-section:first-of-type .m-approval-timeline > li'); assert.equal(await nodes.count(), 4); for (const node of await nodes.all()) { assert.equal(await node.locator(':scope > .m-approval-heading .m-status').count(), 1); assert.equal(await node.locator('.m-approval-node time').count(), 1); assert.equal(await node.locator('.m-approval-node h3').count(), 0); assert.equal(await node.locator('.m-approval-node .m-row').filter({ hasText: '审批意见' }).count(), 1); assert.equal(await node.locator('details').count(), 0); assert.equal(await node.evaluate(n => getComputedStyle(n, '::before').width), '8px'); } assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await shot('workbench-approval-' + width); } await page.setViewportSize({ width: 390, height: 845 });
   });
   await check('单选统一即时回填，取消保留及清空即关闭', async () => {
@@ -2190,7 +2196,7 @@ try {
     for (const route of ['workspace-info?map=1&edit=1&step=0', 'register', 'register-supplier?map=1&step=0']) {
       await goto('mobile/' + route);
       if (route.startsWith('register')) {
-        await page.locator('#root').getByLabel('营业执照', { exact: true }).setInputFiles(upload);
+        await page.locator('#root input[type="file"][aria-label="营业执照"]').setInputFiles(upload);
         if (route === 'register') await field('供应商名称').fill('注册邮箱优先定位测试');
       }
       const email = field('注册邮箱');
