@@ -922,7 +922,7 @@ try {
   });
   await check('业务卡片共用结构与操作规范，供应商列表卡片保持独立', async () => {
     const cases = [
-      ['mobile/bank', '.m-bank-card', '.m-record-heading'],
+      ['mobile/detail-bank', '.m-bank-card', '.m-record-heading'],
       ['mobile/permissions', '.m-permission-card', '.m-record-heading'],
       ['mobile/my-ratings', '.m-rating-card', '.m-record-heading'],
       ['mobile/detail-ratings', '.m-rating-card', 'h3'],
@@ -947,10 +947,18 @@ try {
     }
     for (const width of [320, 430]) {
       await page.setViewportSize({ width, height: 845 });
-      await goto('mobile/bank');
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '银行卡片 ' + width + 'px 不应横向溢出');
+      for (const route of ['mobile/detail-bank', 'mobile/bank']) {
+        await goto(route);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), route + ' ' + width + 'px 不应横向溢出');
+      }
     }
     await page.setViewportSize({ width: 390, height: 845 });
+    await goto('mobile/bank');
+    const bankChangeCard = page.locator('#root .m-bank-change-card').first();
+    await bankChangeCard.waitFor();
+    assert.ok(await bankChangeCard.evaluate(el => el.classList.contains('m-business-card')), '银行变更卡片复用公共外壳');
+    assert.equal(await bankChangeCard.locator(':scope > .m-change-card-content').count(), 1, '银行变更卡片保留专用内容结构');
+    assert.equal(await bankChangeCard.locator('.m-change-group-heading').count(), 1, '银行变更卡片保留对比标题');
     await goto('mobile/query');
     const supplierCard = page.locator('#root .m-supplier-list .m-supplier-card').first();
     await supplierCard.waitFor();
