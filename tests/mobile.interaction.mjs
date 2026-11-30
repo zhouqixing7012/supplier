@@ -1084,9 +1084,9 @@ try {
   });
   await check('同名附件分别预览，普通账户删除不影响基本账户', async () => {
     await goto('mobile/bank');
+    const initialCount = await page.locator('#root .m-bank-card').count();
     for (const number of ['000111', '000222']) { await button('添加银行账户').click(); await fillBank('一般账户'); await field('银行账号').fill(number); await button('保存此账户').click(); }
     const records = page.locator('#root .m-bank-card');
-    const initialCount = await records.count();
     const firstRecord = records.filter({ hasText: '000111' });
     const secondRecord = records.filter({ hasText: '000222' });
     await firstRecord.getByRole('button', { name: '查看附件：测试证明.png', exact: true }).click();
