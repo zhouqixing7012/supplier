@@ -27,6 +27,12 @@ export const initialRatings = [
   ...cooperation.map(record => ({ ...record, personCode: mockInviterCode(record.person), rated: '', status: '未评分', dimensions: [], comment: '' })),
   { id: 'demo-rated', name: '快速创建557348', type: '技术服务', content: '测试PR授权行', person: currentInviter, personCode: mockSupplierUser.userCode, department: '', date: '2026-08-14', rated: '2026-10-15 13:53:41', status: '已评分', score: '66', dimensions: [], comment: '' },
   ratingDetailDemo,
+  {
+    id: 'demo-other-rated', name: ratingDetailDemo.name, type: '技术服务', content: '他人评分只读演示',
+    person: '李雨思', personCode: 'OTHER-CODE', department: '', date: '2026-08-14',
+    rated: '2026-10-15 13:20:00', status: '已评分', score: '91',
+    dimensions: [4.5, 5, 4, 4.5, 5], comment: '其他评分人的已提交记录',
+  },
 ];
 
 const ratingOperationIds = ['20882171982136639490', '2088217198212136961', '2099345533281612000'];
