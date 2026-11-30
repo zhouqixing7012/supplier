@@ -11,6 +11,7 @@ import {
   personalCertificateTypes, personalCertificatePhotoFields,
 } from './mobile-edit-rules.js';
 import { contactFieldError, inviteFormError } from './mobile-form-rules.js';
+import { registrationBasicFields } from './mobile-form-schema.js';
 import { recognizeCompanyLicense } from './mobile-document-recognition.js';
 
 export {
