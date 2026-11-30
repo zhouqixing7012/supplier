@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { AttachmentLink, BusinessCard, BusinessCardBody, CardActions, RecordCard, RecordCollection, Row, Section, Tabs } from '../components/mobile/index.js';
+import { AttachmentLink, RecordCard, RecordCollection, Row, Section, Tabs } from '../components/mobile/index.js';
 import { QualificationInfo } from './mobile-qualifications.jsx';
-import { ChangeTag, StatusTag, SupplierIdentityCard } from './mobile-ui.jsx';
+import { StatusTag, SupplierIdentityCard } from './mobile-ui.jsx';
 import { BankCard } from './mobile-forms.jsx';
 import { fieldsFor } from './mobile-form-schema.js';
 import { supplierTypes } from './mobile-data.js';
 import { SwipeArea } from './mobile-interaction.jsx';
 import { canEditRating, canRateSupplier, displayCertificateNumber, supplierAccount } from './mobile-rules.js';
+import { PermissionCard } from '../components/mobile/supplier-permission-card.jsx';
 import { RatingList } from '../components/mobile/supplier-rating.jsx';
 
-export { RatingList };
+export { PermissionCard, RatingList };
 import { Approval } from './mobile-approval-view.jsx';
 
 function SupplierRegistrationTab({ supplier, registration, historicalAccount, onHistoricalInvite }) {
@@ -75,6 +76,3 @@ export function SupplierDetail({ supplier, initialTab = 0, approvalEmpty = false
   </SwipeArea></div>;
 }
 
-export function PermissionCard({ data, onEdit, onDelete }) {
-  return <BusinessCard className="m-permission-card" change={data.change}><div className="m-record-heading"><h3>{data.group || '供应商权限'}</h3><ChangeTag value={data.change} /></div><BusinessCardBody><Row compact label="权限分类">{data.category}</Row><Row compact label="备注">{data.note}</Row>{(onEdit || onDelete) && <CardActions>{onEdit && <button type="button" onClick={onEdit}>修改</button>}{onDelete && <button className="m-action-danger" onClick={onDelete}>删除</button>}</CardActions>}</BusinessCardBody></BusinessCard>;
-}
