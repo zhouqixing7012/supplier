@@ -1009,6 +1009,9 @@ try {
     await goto('mobile/detail-ratings');
     const rating = page.locator('#root .m-rating-card').filter({ hasText: '评分明细演示' });
     assert.equal(await rating.getByRole('button', { name: '修改评分', exact: true }).count(), 1);
+    const otherRating = page.locator('#root .m-rating-card').filter({ hasText: '他人评分只读演示' });
+    assert.equal(await otherRating.getByRole('button', { name: '评分详情', exact: true }).count(), 1);
+    assert.equal(await otherRating.getByRole('button', { name: '修改评分', exact: true }).count(), 0);
     await rating.getByRole('button', { name: '修改评分', exact: true }).click();
     await page.locator('#root [data-scene="rating-edit"]').waitFor();
     assert.equal(await field('合作事项').inputValue(), '评分明细演示');
