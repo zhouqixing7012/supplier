@@ -218,9 +218,9 @@ try {
   });
   await check('组件库评分筛选示例复用独立筛选组件并可应用', async () => {
     await goto('mobile/components');
-    await page.getByRole('navigation', { name: '业务组件示例' }).getByRole('button', { name: '评分', exact: true }).click();
+    await page.getByRole('navigation', { name: '组件分类' }).getByRole('button', { name: '评分', exact: true }).click();
     await button('筛选评分').click();
-    const panel = page.getByRole('dialog');
+    const panel = page.getByRole('dialog', { name: '筛选评分', exact: true });
     await panel.getByRole('button', { name: '应用筛选', exact: true }).click();
     await panel.waitFor({ state: 'detached' });
   });
