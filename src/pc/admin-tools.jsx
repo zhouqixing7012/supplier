@@ -4,7 +4,7 @@ import { Download, Plus } from 'lucide-react';
 import QueryBar, { QueryItem } from '../erp/QueryBar.jsx';
 import { DetailGrid, DetailItem } from '../erp/DetailGrid.jsx';
 import { PcModal, PcTable, QueryResults, StatusTag } from '../erp/components.jsx';
-import { dimensionsFor, ratingTypes } from '../pages/mobile-workflows.jsx';
+import { dimensionsFor, ratingTypes } from '../components/mobile/rating-workspace.jsx';
 
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
 const columns = (fields) => fields.map(([dataIndex, title, width]) => ({ dataIndex, title, width }));
