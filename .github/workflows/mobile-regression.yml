@@ -1,0 +1,61 @@
+name: Mobile regression
+
+on:
+  push:
+    branches:
+      - main
+      - 'refactor/**'
+      - 'docs/**'
+      - 'ci/**'
+  pull_request:
+    branches:
+      - main
+      - 'refactor/**'
+      - 'docs/**'
+      - 'ci/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-regression-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile-regression:
+    name: Build and mobile interaction tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      CI: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Run mobile interaction suite
+        run: npm run test:mobile
+
+      - name: Upload mobile test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mobile-interaction-results
+          path: test-output/mobile-interaction/
+          if-no-files-found: warn
+          retention-days: 7
