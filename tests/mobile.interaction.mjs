@@ -1560,6 +1560,34 @@ try {
     await goto('mobile/query?map=1&role=admin'); for (const record of await page.locator('#root .m-supplier-card').all()) assert.equal(await record.locator('dl > div:last-child dt').innerText(), '评分'); const before = await page.locator('#root .m-supplier-card').count(); await button('批量操作').click(); const disabled = page.locator('#root .m-supplier-card input[type=checkbox]:disabled'); assert.ok(await disabled.count() > 0); const choices = page.locator('#root .m-supplier-card input[type=checkbox]:enabled'); await choices.first().check(); await choices.nth(1).check(); const count = await page.locator('#root .m-supplier-card input:checked').count(); assert.equal(count, 2); await button('删除').click(); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click(); assert.equal(await page.locator('#root .m-supplier-card').count(), before); await button('删除').click(); await page.locator('#root').getByRole('dialog').getByRole('button', { name: '确认', exact: true }).click(); assert.equal(await page.locator('#root .m-supplier-card').count(), before - count); await button('取消批量操作').click(); await shot('query-score-last');
     await goto('mobile/detail'); assert.equal(await page.locator('#root .m-detail .m-tabs button').count(), 9); assert.equal(await page.locator('#root .m-detail .m-section .m-label').allTextContents().then(x => x.join('|')), '供应商账号|邀请人|邀请时间|曾用名|注册邮箱'); await shot('detail-registration'); await button('基本信息').click(); assert.ok(await page.locator('#root').getByText('统一社会信用代码', { exact: true }).isVisible()); assert.ok(await page.locator('#root').getByText('经营优势及业务优势', { exact: true }).isVisible()); assert.equal(await page.locator('#root .m-section .m-label').filter({ hasText: '注册邮箱' }).count(), 0); await shot('detail-basic'); for (const [route, active] of [['mobile/detail-bank','银行信息'], ['mobile/detail-approval-empty','审批记录'], ['mobile/detail-ratings','合作信息及评分']]) { await goto(route); assert.equal(await page.locator('#root .m-detail .m-tabs [aria-current=page]').innerText(), active); }
   });
+  await check('供应商详情独立模块保留九个页签及各业务区块', async () => {
+    const sections = [
+      ['注册信息', '.m-section'],
+      ['基本信息', '.m-section'],
+      ['联系人信息', '.m-record-collection[aria-label="联系人信息"]'],
+      ['银行信息', '.m-record-collection[aria-label="银行信息"]'],
+      ['分配权限', '.m-record-collection[aria-label="分配权限"]'],
+      ['财务OU', '.m-record-collection[aria-label="财务OU"]'],
+      ['黑名单操作记录', '.m-record-collection[aria-label="黑名单操作记录"]'],
+      ['审批记录', '.m-approval'],
+      ['合作信息及评分', '.m-rating-list'],
+    ];
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 845 });
+      await goto('mobile/detail');
+      const detail = page.locator('#root .m-supplier-detail');
+      const tabs = detail.locator('.m-tabs');
+      assert.equal(await tabs.getByRole('button').count(), 9);
+      for (const [label, selector] of sections) {
+        await tabs.getByRole('button', { name: label, exact: true }).click();
+        assert.equal(await tabs.locator('[aria-current="page"]').innerText(), label);
+        await detail.locator(selector).first().waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      }
+      await shot('supplier-detail-tabs-' + width);
+    }
+    await page.setViewportSize({ width: 390, height: 845 });
+  });
   await check('详情记录卡片宽度与标题分隔线统一', async () => {
     await goto('mobile'); await card('北京初然').getByRole('button', { name: '查看详情', exact: true }).click(); const tabs = page.locator('#root .m-detail .m-tabs');
     for (const label of ['联系人信息', '银行信息', '分配权限', '财务OU', '黑名单操作记录']) {
