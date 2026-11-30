@@ -1,4 +1,4 @@
-export { Actions, BatchActions, CardActions, FullscreenPanel, Header, RecordCard, RecordCollection, Row, Section } from './layout.jsx';
+export { Actions, BatchActions, BusinessCard, BusinessCardBody, CardActions, FullscreenPanel, Header, RecordCard, RecordCollection, Row, Section } from './layout.jsx';
 export { Empty, StatusBadge } from './feedback.jsx';
 export { AppliedFilters, FilterButton, FilterSummary, SearchBox } from './search.jsx';
 export { QueryList } from './query-list.jsx';
