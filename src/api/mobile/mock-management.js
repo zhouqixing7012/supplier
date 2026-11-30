@@ -5,7 +5,7 @@ import { bankChangeCounts, normalizeBankChanges, readBankDraft, writeBankDraft }
 import { cooperation, initialSuppliers, supplierTypes } from '../../pages/mobile-data.js';
 import { bankAccountsError, reinviteCandidate } from '../../pages/mobile-edit-rules.js';
 import {
-  canChangeSupplier, canDeleteSupplier, canInviteHistoricalSupplier, canReinviteSupplier,
+  canChangeSupplier, canDeleteSupplier, canEditRating, canInviteHistoricalSupplier, canReinviteSupplier,
   certificateNumber, deleteStatuses, supplierAccount,
 } from '../../pages/mobile-rules.js';
 import { mobileSupplierSamples, registerMobileSupplierSampleFiles } from '../../pages/mobile-supplier-samples.js';
@@ -20,12 +20,12 @@ const reject = (message, title) => ({ error: message, title });
 
 export const ratingDetailDemo = {
   id: 'demo-rating-dimensions', name: initialSuppliers[0].name, type: '技术服务', content: '评分明细演示',
-  person: currentInviter, department: '', date: '2026-08-14', rated: '2026-10-15 14:00:00',
+  person: currentInviter, personCode: mockSupplierUser.userCode, department: '', date: '2026-08-14', rated: '2026-10-15 14:00:00',
   status: '已评分', score: '84', dimensions: [4.5, 4, 3.5, 5, 4], comment: '',
 };
 export const initialRatings = [
-  ...cooperation.map(record => ({ ...record, rated: '', status: '未评分', dimensions: [], comment: '' })),
-  { id: 'demo-rated', name: '快速创建557348', type: '技术服务', content: '测试PR授权行', person: currentInviter, department: '', date: '2026-08-14', rated: '2026-10-15 13:53:41', status: '已评分', score: '66', dimensions: [], comment: '' },
+  ...cooperation.map(record => ({ ...record, personCode: mockInviterCode(record.person), rated: '', status: '未评分', dimensions: [], comment: '' })),
+  { id: 'demo-rated', name: '快速创建557348', type: '技术服务', content: '测试PR授权行', person: currentInviter, personCode: mockSupplierUser.userCode, department: '', date: '2026-08-14', rated: '2026-10-15 13:53:41', status: '已评分', score: '66', dimensions: [], comment: '' },
   ratingDetailDemo,
 ];
 
@@ -112,7 +112,7 @@ function handoverFields(record, inviter) {
 
 const demoProfileKey = 'supplier:shared-mobile-demo:';
 
-export function createMockManagement({ bankStorage, demoStorage } = {}) {
+export function createMockManagement({ bankStorage, demoStorage, ratingRecords = initialRatings } = {}) {
   registerMobileSupplierSampleFiles();
   const demoSuppliers = createPortalDemoSuppliers(currentInviter);
   const demoIds = new Set(demoSuppliers.map(record => record.id));
@@ -123,7 +123,7 @@ export function createMockManagement({ bankStorage, demoStorage } = {}) {
   let snapshot = {
     suppliers: clone([...initialSuppliers, ...mobileSupplierSamples,
       ...demoSuppliers.map(record => readSharedDemo(record.id) || record)].map(withMockSupplierAccess)),
-    ratings: clone(initialRatings),
+    ratings: clone(ratingRecords),
     bankApplication: null,
     registrationDraft: null,
     registrationResult: null,
@@ -397,9 +397,21 @@ export function createMockManagement({ bankStorage, demoStorage } = {}) {
     queryRatings: filters => queryRatings(snapshot.ratings, filters),
     queryRatingOperations,
     saveRating(record) {
-      const next = { ...clone(record), id: record.id || createSessionId(), status: '已评分', rated: record.rated || now(), score: '' };
       const { ratings } = snapshot;
-      update({ ratings: ratings.some(item => item.id === next.id) ? ratings.map(item => item.id === next.id ? next : item) : [next, ...ratings] });
+      const existing = ratings.find(item => item.id === record.id);
+      if (existing?.status === '已评分' && !canEditRating(existing, mockSupplierUser)) {
+        return reject('仅评分人本人可修改已提交的评分');
+      }
+      if (existing && record.person && record.person !== existing.person) return reject('评分人信息不可修改');
+      if (existing?.personCode && record.personCode && record.personCode !== existing.personCode) return reject('评分人信息不可修改');
+      const next = {
+        ...clone(record),
+        id: existing?.id || record.id || createSessionId(),
+        person: existing?.person || mockSupplierUser.name,
+        personCode: existing ? existing.personCode : mockSupplierUser.userCode,
+        status: '已评分', rated: now(), score: '',
+      };
+      update({ ratings: existing ? ratings.map(item => item.id === next.id ? next : item) : [next, ...ratings] });
       return { id: next.id };
     },
     saveBankApplication: data => update({ bankApplication: clone(data) }),
