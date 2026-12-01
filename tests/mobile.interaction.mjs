@@ -31,6 +31,17 @@ assert.ok(ratingWorkspaceSource.includes("from '../../runtime/mobile-interaction
 assert.ok(ratingWorkspaceSource.includes("from './attachment-session.js'"));
 assert.equal(ratingWorkspaceSource.includes('/pages/mobile-interaction.jsx'), false);
 assert.equal(ratingWorkspaceSource.includes('/pages/mobile-ui.jsx'), false);
+assert.ok(ratingWorkspaceSource.includes("from '../../domain/supplier-rating.js'"));
+assert.ok(ratingWorkspaceSource.includes('const saved = onSave('));
+assert.ok(ratingWorkspaceSource.includes('if (saved !== false) guard.accept();'));
+const pcAdminToolsSource = await fs.readFile(path.resolve('src/pc/admin-tools.jsx'), 'utf8');
+const pcRatingWorkspaceSource = await fs.readFile(path.resolve('src/pc/rating-workspace.jsx'), 'utf8');
+assert.ok(pcAdminToolsSource.includes("from '../domain/supplier-rating.js'"));
+assert.equal(pcAdminToolsSource.includes('../components/mobile/rating-workspace.jsx'), false);
+assert.ok(pcRatingWorkspaceSource.includes("from '../domain/supplier-rating.js'"));
+assert.ok(pcRatingWorkspaceSource.includes("from '../domain/mobile-supplier-domain.js'"));
+assert.equal(pcRatingWorkspaceSource.includes('../components/mobile/rating-workspace.jsx'), false);
+assert.equal(pcRatingWorkspaceSource.includes('../pages/mobile-rules.js'), false);
 const catalogPreviewSource = await fs.readFile(path.resolve('src/components/mobile/catalog.jsx'), 'utf8');
 assert.ok(catalogPreviewSource.includes("import { usePageIsolation } from '../../pages/mobile-interaction.jsx'"));
 const mobilePageSource = await fs.readFile(path.resolve('src/pages/mobile-supplier.jsx'), 'utf8');
