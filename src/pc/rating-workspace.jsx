@@ -3,8 +3,8 @@ import { App, Button, Card, DatePicker, Form, Input, Rate, Select, Space, Tabs }
 import QueryBar, { QueryItem } from '../erp/QueryBar.jsx';
 import { DetailGrid, DetailItem } from '../erp/DetailGrid.jsx';
 import { EmptyContent, PcTable, QueryResults, StatusTag } from '../erp/components.jsx';
-import { canRateSupplier } from '../pages/mobile-rules.js';
-import { dimensionsFor, ratingTypes } from '../components/mobile/rating-workspace.jsx';
+import { canRateSupplier } from '../domain/mobile-supplier-domain.js';
+import { dimensionsFor, ratingTypes } from '../domain/supplier-rating.js';
 
 const cooperationFields = [
   ['name', '供应商名称', 216],
