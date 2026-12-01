@@ -217,5 +217,5 @@
 - 保持 `forms`、`layers`、`clean`、`request` 的数据结构和注册/清理语义不变；未保存确认 UI、beforeunload、附件清理、手势识别、系统返回和焦点隔离继续留在页面 Provider/编排层。
 - `tests/mobile.interaction.mjs` 增加 Context 对象身份、页面兼容导出和组件依赖边界断言。
 - 组件依赖检查对 `catalog.jsx`、`transaction-examples.jsx` 两个组件库预览宿主保留明确例外：它们需要页面级隔离/交互上下文来运行示例；生产组件（包括 `rating-workspace.jsx`）不享有该例外。
-- 本轮 PR #26 的生产构建与完整移动端回归等待 CI；前序 PR #25 最新提交已通过第 68 轮 CI：[run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)，Playwright 199/199、0 失败，artifact ID `15457771803`。
+- PR #25 最新代码提交通过第 68 轮 CI：[run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)，Playwright 199/199、0 失败，artifact ID `15457771803`；文档同步提交又通过第 69 轮：[run 46606435916](https://github.com/zhouqixing7012/supplier/actions/runs/46606435916)，Playwright 199/199，artifact ID `15465842870`。PR #26 最新提交通过第 74 轮 CI：[run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)，生产构建、16 项规则/API 单测、Playwright 199/199、证据上传全部成功，artifact ID `15465884349`；Vercel Preview 部署成功。
 
