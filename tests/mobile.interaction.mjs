@@ -7,6 +7,23 @@ let runtime;
 try { runtime = await import('playwright'); } catch (error) { if (!process.env.PLAYWRIGHT_MODULE) throw error; runtime = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href); }
 const { chromium } = runtime;
 import { screenshotScenes } from '../src/pages/mobile-data.js';
+import * as mobileRuntime from '../src/runtime/mobile-prototype-runtime.js';
+import * as pageRuntime from '../src/pages/mobile-prototype-runtime.js';
+
+// 运行时适配器保持在中立 runtime 层；pages 路径只作为兼容出口。
+assert.deepEqual(Object.keys(pageRuntime).sort(), Object.keys(mobileRuntime).sort());
+assert.equal(pageRuntime.mobileAsset('mobile-assets/workbench/search.svg'), mobileRuntime.mobileAsset('mobile-assets/workbench/search.svg'));
+async function assertNoPageRuntimeImports(directory) {
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) await assertNoPageRuntimeImports(file);
+    else if (/\\.(?:js|jsx)$/.test(entry.name)) {
+      const source = await fs.readFile(file, 'utf8');
+      assert.equal(source.includes('/pages/mobile-prototype-runtime.js'), false, file + ' must import the neutral runtime adapter');
+    }
+  }
+}
+await assertNoPageRuntimeImports(path.resolve('src/components/mobile'));
 
 // 在生产构建上验证任务路径；演示数据只存在于浏览器会话。
 const root = path.resolve('dist');
