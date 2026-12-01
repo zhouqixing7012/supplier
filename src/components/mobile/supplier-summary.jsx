@@ -4,7 +4,7 @@ import { Checkbox } from './fields.jsx';
 import { CardActions } from './layout.jsx';
 import { MotionPresence } from '../../runtime/mobile-motion.jsx';
 import { StatusTag } from './supplier-primitives.jsx';
-import { canSelectSupplierForBatch, displayCertificateNumber, supplierListActions } from '../../pages/mobile-rules.js';
+import { canSelectSupplierForBatch, displayCertificateNumber, supplierListActions } from '../../domain/mobile-supplier-domain.js';
 
 async function copySupplierName(name) {
   if (navigator.clipboard?.writeText) {
