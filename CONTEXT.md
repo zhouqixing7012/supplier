@@ -5,7 +5,10 @@
 - 新增 `src/domain/mobile-supplier-domain.js`，集中持有供应商类型枚举和纯供应商状态/权限/列表操作/证件号展示规则；`src/pages/mobile-rules.js` 保留兼容 re-export。
 - `src/pages/mobile-data.js` 从 domain 导入并 re-export `supplierTypes`，保持页面和演示数据的既有导入路径；`supplier-summary.jsx` 直接从 domain 导入列表规则，不再依赖 pages。
 - 规则单测直接覆盖 domain，并校验页面兼容出口和类型枚举一致；移动端架构回归增加组件目录禁止导入 `pages/mobile-rules.js` 的检查。
-- PR #27 的生产构建和完整移动端回归等待 CI；PR #20～#27 均保持 Open / Draft，未合并 `main`。
+- PR #26 文档同步提交 `deebe53` 通过第 75 轮 CI：Playwright **199/199**，artifact ID `15467134438`，记录：[run 46609215550](https://github.com/zhouqixing7012/supplier/actions/runs/46609215550)。
+- PR #27 最新代码提交 `3cd1d2b` 通过第 77 轮 CI：生产构建、Chromium、17 项规则/API 单测、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15468785699`，记录：[run 46610458286](https://github.com/zhouqixing7012/supplier/actions/runs/46610458286)。
+- PR #27 的 Vercel Preview 状态因项目 build-rate-limit 被平台限流，尚未部署；这与 GitHub Actions 的构建和测试结果分开记录，额度恢复后再验证 Preview。
+- 第 76 轮失败来自架构检查未识别 `transaction-examples.jsx` 是组件库预览宿主；已添加精确文件例外和导入断言，第 77 轮通过。PR #20～#27 均保持 Open / Draft，未合并 `main`。
 
 ## 以下为此前记录
 
