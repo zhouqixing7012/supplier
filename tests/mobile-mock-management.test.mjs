@@ -125,6 +125,16 @@ test('受邀人完成账户注册和资料提交后可查看结果', () => {
 });
 
 
+test('我的评分按工号筛选，避免同名员工看到他人的评分记录', () => {
+  const api = createMockManagement({ ratingRecords: [
+    { ...ratingDetailDemo, id: 'same-name-other-code', person: mockSupplierUser.name, personCode: 'OTHER-CODE' },
+    { ...ratingDetailDemo, id: 'own-code-different-name', person: '改名后的评分人', personCode: mockSupplierUser.userCode, status: '未评分', rated: '' },
+    { ...ratingDetailDemo, id: 'legacy-own-name', person: mockSupplierUser.name, personCode: '', status: '未评分', rated: '' },
+  ] });
+  const result = api.queryRatings({ mine: true, query: '', status: '全部', filters: {} });
+  assert.deepEqual(result.records.map(record => record.id), ['own-code-different-name', 'legacy-own-name']);
+});
+
 test('评分 API 允许本人修改已评分记录，更新评分时间并保留评分人身份', () => {
   const api = createMockManagement();
   const original = api.getSnapshot().ratings.find(record => record.id === ratingDetailDemo.id);
