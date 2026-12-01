@@ -56,7 +56,7 @@
 
 ### 3.1.3 交互上下文 hooks
 
-可跨页面组件复用的 Context 身份与 hooks 不应由组件反向依赖页面：`InteractionContext`、`useInteraction`、`useDirtyForm`、`useBackLayer` 放在 `src/runtime/mobile-interaction-context.js`。页面级 `InteractionProvider`、未保存确认 UI、beforeunload 处理和手势/焦点编排继续留在 `src/pages/mobile-interaction.jsx`。旧的 `src/pages/mobile-context.js` 与 `mobile-interaction.jsx` 导出保留兼容；组件直接从 runtime 导入 hooks。迁移时校验 Context 对象身份一致，并禁止组件目录重新导入旧 pages 路径。
+可跨页面组件复用的 Context 身份与 hooks 不应由组件反向依赖页面：`InteractionContext`、`useInteraction`、`useDirtyForm`、`useBackLayer` 放在 `src/runtime/mobile-interaction-context.js`。页面级 `InteractionProvider`、未保存确认 UI、beforeunload 处理和手势/焦点编排继续留在 `src/pages/mobile-interaction.jsx`。旧的 `src/pages/mobile-context.js` 与 `mobile-interaction.jsx` 导出保留兼容；生产组件直接从 runtime 导入 hooks。组件库预览宿主（如 `catalog.jsx`、`transaction-examples.jsx`）可以保留其页面级 Provider/交互适配，但自动化例外必须精确限定到预览文件，不能放宽生产组件边界。迁移时校验 Context 对象身份一致，并禁止组件目录重新导入旧 pages 路径。
 
 ### 3.2 组件复用判断
 
