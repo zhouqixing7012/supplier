@@ -42,7 +42,7 @@
 
 抽取控制器时，先确认状态是否属于同一业务流程。注册、邀请、详情、银行和门户认证分别维护，不要为了减少入口文件行数而把不相关流程塞入同一个 Hook。
 
-不得新增组件实现对 `src/pages/` 的页面组件、Controller、交互上下文或页面 UI adapter 的反向依赖；需要共享能力时通过 props/slot 注入，或先迁到 page-neutral runtime/domain module。现有 `useDirtyForm`、`useBackLayer`、`runMotion`、`MotionPresence` 等页面层依赖属于历史债务，必须在复用审计中记录并渐进迁移，不能作为新组件先例。既有表单若同时承担展示与 API、验证码、业务校验或未保存保护，应优先拆成受控 UI 组件与页面 Controller；组件库预览宿主可显式注入 Controller，示例组件本身不直接依赖页面流程。
+不得新增组件实现对 `src/pages/` 的页面组件、Controller、交互上下文或页面 UI adapter 的反向依赖；需要共享能力时通过 props/slot 注入，或先迁到 page-neutral runtime/domain module。通用动效和交互 Context hooks 已迁到中立 runtime；页面级 Provider 与流程 UI 继续由 pages 负责，组件不得反向依赖 pages。既有表单若同时承担展示与 API、验证码、业务校验或未保存保护，应优先拆成受控 UI 组件与页面 Controller；组件库预览宿主可显式注入 Controller，示例组件本身不直接依赖页面流程。
 
 ### 3.1.1 共享运行时适配层
 
@@ -53,6 +53,10 @@
 ### 3.1.2 通用动效运行时
 
 通用的 `runMotion`、`MotionPresence`、弹层退出效果和滚动位置辅助属于 UI runtime，不应由组件反向导入页面模块。将其放在 `src/runtime/mobile-motion.*`；页面专属的 `managementRoutes`、`routeMotion` 等路由方向规则继续留在 `src/pages/mobile-motion.js`。页面旧路径可保留兼容 re-export，组件应直接导入 runtime。迁移后同时检查页面门面导出一致性，以及组件目录不再依赖 `pages/mobile-motion.jsx`。
+
+### 3.1.3 交互上下文 hooks
+
+可跨页面组件复用的 Context 身份与 hooks 不应由组件反向依赖页面：`InteractionContext`、`useInteraction`、`useDirtyForm`、`useBackLayer` 放在 `src/runtime/mobile-interaction-context.js`。页面级 `InteractionProvider`、未保存确认 UI、beforeunload 处理和手势/焦点编排继续留在 `src/pages/mobile-interaction.jsx`。旧的 `src/pages/mobile-context.js` 与 `mobile-interaction.jsx` 导出保留兼容；组件直接从 runtime 导入 hooks。迁移时校验 Context 对象身份一致，并禁止组件目录重新导入旧 pages 路径。
 
 ### 3.2 组件复用判断
 
