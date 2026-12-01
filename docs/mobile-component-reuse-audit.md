@@ -228,5 +228,5 @@
 - `supplier-summary.jsx` 直接从 domain 导入 `canSelectSupplierForBatch`、`displayCertificateNumber`、`supplierListActions`，不再依赖 pages。
 - `tests/mobile-rules.test.mjs` 直接测试 domain 实现，并验证旧页面出口和页面数据枚举与 domain 的导出/对象一致；移动端架构回归禁止组件目录重新导入 `pages/mobile-rules.js`。
 - 不改变状态集合、权限判断、菜单可见性、证件号脱敏规则、页面操作或截图演示数据。
-- 本轮 PR #27 的生产构建与完整移动端回归等待 CI；前序 PR #26 第 74 轮已通过 199/199：[run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)，artifact ID `15465884349`。
+- PR #26 第 74 轮代码验收通过 199/199：[run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)，artifact ID `15465884349`；文档同步提交第 75 轮也通过 199/199：[run 46609215550](https://github.com/zhouqixing7012/supplier/actions/runs/46609215550)，artifact ID `15467134438`。PR #27 最新代码提交第 77 轮通过：17 项规则/API 单测、Playwright 199/199、0 失败，artifact ID `15468785699`，记录：[run 46610458286](https://github.com/zhouqixing7012/supplier/actions/runs/46610458286)。PR #27 的 Vercel Preview 因 build-rate-limit 被平台限流，尚未部署，需额度恢复后复验。
 
