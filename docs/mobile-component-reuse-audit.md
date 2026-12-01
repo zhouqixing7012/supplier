@@ -194,5 +194,5 @@
 - `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 直接从中立 runtime 获取资源路径；`attachment-session.js` 直接获取存储适配。
 - 这轮不改变资源路径回退规则、嵌入实例内存存储隔离、localStorage 使用方式或任何 UI/CSS。
 - `tests/mobile.interaction.mjs` 增加架构边界断言：pages 兼容门面导出与 runtime 一致，组件目录不得重新导入 `pages/mobile-prototype-runtime.js`。
-- PR #23 的前序基线 CI run [46461956727](https://github.com/zhouqixing7012/supplier/actions/runs/46461956727) 已通过 199/199；本轮 runtime 迁移自身仍须等待 PR #24 CI 验证。
+- 前序 PR #23 的 CI run [46461956727](https://github.com/zhouqixing7012/supplier/actions/runs/46461956727) 已通过 199/199；本轮 PR #24 的 CI run [46584366684](https://github.com/zhouqixing7012/supplier/actions/runs/46584366684) 也通过 199/199，生产构建、Chromium、规则/API 单测和证据上传全部成功，artifact ID `15457300716`。
 
