@@ -1,13 +1,12 @@
-# 当前：移动端通用动效运行时归位（2026-12-01）
+# 当前：移动端通用动效与交互上下文解耦（2026-12-01）
 
-- PR #24 已完成代码提交 `ff2feb7` 的第 65 轮验收：生产构建、Chromium、移动规则/管理 API 单测通过，Playwright **199/199 通过、0 失败**；测试证据 artifact ID `15457300716`。记录：[CI run 46584366684](https://github.com/zhouqixing7012/supplier/actions/runs/46584366684)。
-- PR #24 的验收结果写入 PR 描述和仓库文档后，最新文档提交 `7b4bff4` 触发第 66 轮 CI；当前等待该轮最终结果。PR #24 保持 Draft，未合并。
-- 当前工作分支 `refactor/mobile-motion-runtime` 基于 PR #24 分支 `refactor/mobile-runtime-adapters`，依赖链为 PR #20 → #21 → #22 → #23 → #24 → 本轮 PR #25。
-- 新增 `src/runtime/mobile-motion.jsx` 与 `src/runtime/mobile-motion.js`，承载通用动效 hooks/组件、滑动阈值、动效优先级和滚动位置辅助。
-- `src/pages/mobile-motion.jsx` 保留兼容 re-export；页面专属 `managementRoutes`、`routeMotion` 留在 `src/pages/mobile-motion.js`，并继续 re-export 通用辅助函数。
-- `dialogs.jsx`、`pickers.jsx`、`navigation.jsx`、`supplier-summary.jsx` 改为直接依赖 runtime 动效实现。
-- 移动端回归新增动效兼容门面与 runtime 导出一致性检查，并禁止组件目录重新依赖旧 pages 动效路径。
-- 同步更新 ARCHITECTURE、AGENTS、AI 开发手册和组件复用审计；PR #25 构建及完整回归等待 CI。PR #24 和 PR #25 均保持 Draft，不修改 `main`。
+- PR #24 最新文档提交 `7b4bff4` 已通过第 66 轮 CI：生产构建、Chromium、移动规则/API 单测、Playwright **199/199**、证据上传全部成功；artifact ID `15455764394`。记录：[CI run 46585188538](https://github.com/zhouqixing7012/supplier/actions/runs/46585188538)。
+- PR #25 当前提交 `4e918b9` 已通过第 68 轮 CI：生产构建、Chromium、移动规则/API 单测（16 项）、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15457771803`。Vercel Preview 部署成功。记录：[CI run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)。
+- 第 67 轮唯一失败来自筛选图标尺寸断言读取时机早于图片解码和退出动效完成；已在测试中等待 `img.decode()` 与动效副本退出后再断言，未修改筛选图标、动效参数或产品行为；第 68 轮回归通过。
+- 当前分支 `refactor/mobile-motion-runtime`，PR #25 基于 PR #24 分支 `refactor/mobile-runtime-adapters`；PR #20 → #25 均保持 Open / Draft，未合并 `main`。
+- PR #25 将通用动效 hooks/组件、滑动阈值、动效优先级和滚动位置辅助迁入 `src/runtime/mobile-motion.*`；页面专属 `managementRoutes`、`routeMotion` 留在 pages，旧路径保留兼容出口。
+- 下一步：把 `InteractionContext`、`useBackLayer`、`useDirtyForm` 迁入中立 runtime context；`InteractionProvider`、未保存确认 UI、滑动区、焦点隔离等页面编排仍留在 `src/pages/mobile-interaction.jsx`。组件直接依赖 runtime，页面旧导入路径保留兼容。
+- PR #25 的 CI 验收结果与失败定位已同步回 PR 描述和审计文档；下一轮 context 迁移单独建立 Draft PR，不合并 `main`。
 
 ## 以下为此前记录
 
