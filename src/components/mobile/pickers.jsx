@@ -2,7 +2,7 @@ import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'reac
 import { Overlay, PickerHeading, SelectionMark } from './dialogs.jsx';
 import { Empty } from './feedback.jsx';
 import { SearchBox } from './search.jsx';
-import { runMotion } from '../../pages/mobile-motion.jsx';
+import { runMotion } from '../../runtime/mobile-motion.jsx';
 
 function DateWheel({ label, values, value, onChange }) {
   const ref = useRef(null);
