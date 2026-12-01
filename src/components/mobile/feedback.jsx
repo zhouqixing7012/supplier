@@ -1,4 +1,4 @@
-import { mobileAsset } from '../../pages/mobile-prototype-runtime.js';
+import { mobileAsset } from '../../runtime/mobile-prototype-runtime.js';
 import React from 'react';
 
 export function StatusBadge({ children, tone = 'neutral', label }) {
