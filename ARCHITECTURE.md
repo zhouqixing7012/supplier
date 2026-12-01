@@ -7,12 +7,13 @@
 - `src/pages/mobile-supplier.jsx`：移动端导航、表单和交互状态，从移动端 API 读取业务快照及执行操作。
 - `src/api/mobile/`：移动端统一入口、独立的 Mock 管理平台及门户会话、现行接口契约的 HTTP 封装，以及文件宿主适配。对接边界见[移动端 API 与 Mock](docs/mobile-api.md)。
 - `src/pages/mobile-data.js`：截图样本、演示参考目录和 47 张截图的独立路由映射。
-- `src/pages/mobile-context.js`：独立交互上下文身份，避免表单/弹层循环引用在热更新后产生不同上下文。
+- `src/runtime/mobile-interaction-context.js`：移动交互 Context 身份及 `useInteraction`、`useDirtyForm`、`useBackLayer` hooks；页面模块与组件共享同一中立上下文。
+- `src/pages/mobile-context.js`：兼容 re-export，保留旧页面导入路径。
 - `src/runtime/mobile-motion.js`：通用滑动阈值、嵌套动效优先级和视觉副本滚动位置捕获/恢复。
 - `src/runtime/mobile-motion.jsx`：共享动效状态更新、不可交互的动效副本、卡片区域与位置过渡、历史折叠、局部全屏状态及弹层退出兜底；与 `mobile-motion.css` 共同实现现行动效规范。
 - `src/pages/mobile-motion.js`：保留 `managementRoutes`、`routeMotion` 等页面路由方向规则，并兼容 re-export 通用动效辅助函数。
 - `src/pages/mobile-motion.jsx`：共享动效 runtime 的兼容 re-export，旧页面调用路径保持不变。
-- `src/pages/mobile-interaction.jsx`：移动交互上下文、未保存保护、系统返回层级、滑动识别、焦点隔离和会话附件预览。
+- `src/pages/mobile-interaction.jsx`：页面级 InteractionProvider、未保存确认 UI、beforeunload 保护、系统返回协调、滑动识别、焦点隔离和会话附件预览；通用 Context hooks 位于 runtime。
 - `src/pages/mobile-portal.jsx`：门户资料、首页、账户与任务容器；业务会话由门户 Mock API 管理。
 - `src/pages/mobile-account.jsx`：`useAccountSecurityController` 管理移动门户修改密码/注册邮箱的验证码、校验、API 提交和未保存保护；表单展示位于 `src/components/mobile/account-security-form.jsx`。
 - `src/pages/mobile-portal-tasks.jsx`：报价及价税四页签列表、共享筛选及按页签条件保存。
