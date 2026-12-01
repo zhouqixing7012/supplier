@@ -5,7 +5,7 @@
 - 新增 `src/runtime/mobile-prototype-runtime.js`，集中提供 `mobileAsset`、`mobileStorage`、路由及嵌入原型环境适配；`src/pages/mobile-prototype-runtime.js` 保留兼容 re-export，不改变旧页面导入接口。
 - `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 和 `attachment-session.js` 改为直接依赖中立 runtime，不再从 `src/pages/` 导入资源/存储桥接。
 - 移动端回归脚本新增边界检查：兼容门面与 runtime 导出一致，并禁止组件目录重新依赖旧 pages runtime 路径。
-- 同步更新 ARCHITECTURE、AGENTS、AI 开发手册和组件复用审计；本轮 PR #24 的构建与完整回归等待 CI。
+- 同步更新 ARCHITECTURE、AGENTS、AI 开发手册和组件复用审计。PR #24 的 GitHub Actions 第 65 轮已全部通过：生产构建、Chromium、移动规则/管理 API 单测通过，Playwright **199/199 通过、0 失败**；证据 artifact ID `15457300716`，记录：[CI run 46584366684](https://github.com/zhouqixing7012/supplier/actions/runs/46584366684)。Vercel Preview 也已部署成功。
 - PR #20～#23 仍保持 Open / Draft，未合并；本轮继续保持独立 Draft PR，不修改 `main`。
 
 ## 以下为此前记录
