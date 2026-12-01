@@ -173,7 +173,7 @@
 | 依赖类型 | 当前文件/依赖 | 处理原则 |
 |---|---|---|
 | 预览宿主 | `catalog.jsx`、`supplier-examples.jsx`、`transaction-examples.jsx` 使用页面数据、规则或交互上下文 | 属于组件库预览层，可显式注入；不得把这些依赖扩散到生产组件实现 |
-| 交互上下文 | `address.jsx` 使用 `useDirtyForm`；`dialogs.jsx` 使用 `useBackLayer`、`runMotion`、`useOverlayExit`；`navigation.jsx`、`pickers.jsx` 使用 `runMotion` | 后续迁移到 page-neutral runtime/context，或由页面通过 props 注入 |
+| 交互上下文 | `address.jsx` 使用 `useDirtyForm`；`dialogs.jsx` 使用 `useBackLayer`；`mobile-interaction.jsx` 提供交互上下文与未保存保护 | `runMotion`、`useOverlayExit`、`MotionPresence` 和滚动辅助已迁入 `src/runtime/mobile-motion.*`；`useDirtyForm`、`useBackLayer` 仍待迁移到中立 context |
 | 资源与存储桥接 | `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 和 `attachment-session.js` | `mobileAsset`、`mobileStorage` 已迁入 `src/runtime/mobile-prototype-runtime.js`；页面旧路径只保留兼容 re-export |
 | 业务规则与页面适配 | `rating-workspace.jsx` 依赖页面会话/表单上下文；`supplier-summary.jsx` 依赖 `MotionPresence` 和页面规则 | 先拆分纯业务规则与 UI adapter，再迁移组件 |
 | 样式桥接 | `styles.js` 引入页面目录中的全局 CSS | 暂时保留全局样式入口，后续按组件样式归属逐步迁移 |
@@ -182,7 +182,7 @@
 
 ### 后续治理顺序
 
-1. 资源与存储桥接已迁到中立 runtime；下一步继续将动效、弹层、未保存保护和系统返回等共享能力迁到 runtime/context 模块。
+1. 资源、存储与通用动效已迁到中立 runtime；下一步将 `useDirtyForm`、`useBackLayer` 和交互上下文迁到中立 context。
 2. 再处理 `rating-workspace.jsx`、`supplier-summary.jsx` 等仍有页面规则依赖的组件。
 3. 最后逐步迁移 `ChangeComparison`、`Approval`、`RegistrationPreview` 等页面组合；完整页面和表单流程继续留在 pages，直到其 Controller 与 UI 边界清晰。
 
@@ -195,4 +195,15 @@
 - 这轮不改变资源路径回退规则、嵌入实例内存存储隔离、localStorage 使用方式或任何 UI/CSS。
 - `tests/mobile.interaction.mjs` 增加架构边界断言：pages 兼容门面导出与 runtime 一致，组件目录不得重新导入 `pages/mobile-prototype-runtime.js`。
 - 前序 PR #23 的 CI run [46461956727](https://github.com/zhouqixing7012/supplier/actions/runs/46461956727) 已通过 199/199；本轮 PR #24 的 CI run [46584366684](https://github.com/zhouqixing7012/supplier/actions/runs/46584366684) 也通过 199/199，生产构建、Chromium、规则/API 单测和证据上传全部成功，artifact ID `15457300716`。
+
+
+
+## 12. 通用动效运行时归位（2026-12-01）
+
+- 将 `mobile-motion.jsx` 的通用动效 hooks、组件与状态过渡实现迁入 `src/runtime/mobile-motion.jsx`；`mobile-motion.js` 中的滑动阈值、动效优先级和滚动位置辅助迁入 `src/runtime/mobile-motion.js`。
+- 页面专属的 `managementRoutes`、`routeMotion` 继续留在 `src/pages/mobile-motion.js`；该文件 re-export 通用辅助函数，`src/pages/mobile-motion.jsx` 作为兼容门面 re-export hooks 和组件。
+- `dialogs.jsx`、`pickers.jsx`、`navigation.jsx`、`supplier-summary.jsx` 改为直接导入 runtime 动效实现，不再依赖 pages 动效模块。
+- 本轮不修改动效类型、持续时间、缓动曲线、滚动恢复、固定栏避让、页面路由规则或 CSS。
+- `tests/mobile.interaction.mjs` 增加页面门面与 runtime 导出一致性检查，并禁止组件目录重新导入 `pages/mobile-motion.jsx`。
+- PR #24 的代码提交 `ff2feb7` 已通过第 65 轮 CI：生产构建通过、Playwright 199/199 通过；文档同步提交后的第 66 轮仍在验证中。PR #25 的运行时动效迁移自身等待 CI。
 
