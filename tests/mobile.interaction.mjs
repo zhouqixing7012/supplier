@@ -17,7 +17,7 @@ async function assertNoPageRuntimeImports(directory) {
   for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) await assertNoPageRuntimeImports(file);
-    else if (/\\.(?:js|jsx)$/.test(entry.name)) {
+    else if (/\.(?:js|jsx)$/.test(entry.name)) {
       const source = await fs.readFile(file, 'utf8');
       assert.equal(source.includes('/pages/mobile-prototype-runtime.js'), false, file + ' must import the neutral runtime adapter');
     }
