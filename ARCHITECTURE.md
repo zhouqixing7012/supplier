@@ -7,6 +7,7 @@
 - `src/pages/mobile-supplier.jsx`：移动端导航、表单和交互状态，从移动端 API 读取业务快照及执行操作。
 - `src/api/mobile/`：移动端统一入口、独立的 Mock 管理平台及门户会话、现行接口契约的 HTTP 封装，以及文件宿主适配。对接边界见[移动端 API 与 Mock](docs/mobile-api.md)。
 - `src/domain/mobile-supplier-domain.js`：供应商类型枚举及纯供应商状态、权限、可用操作和证件号码展示规则；不依赖页面数据或 React。
+- `src/domain/supplier-rating.js`：PC 与移动端共享的评分合作类型和维度定义；评分 UI 从领域模块读取，不由某一端的组件持有。
 - `src/styles/mobile-supplier.css`、`mobile-refinement.css`、`mobile-motion.css`：移动端全局样式、当前产品皮肤和共享动效样式；由生产页面与组件库预览入口显式导入。
 - `src/pages/mobile-data.js`：截图样本、演示参考目录和 47 张截图的独立路由映射；供应商类型枚举从 domain 导入并兼容 re-export。
 - `src/runtime/mobile-interaction-context.js`：移动交互 Context 身份及 `useInteraction`、`useDirtyForm`、`useBackLayer` hooks；页面模块与组件共享同一中立上下文。
