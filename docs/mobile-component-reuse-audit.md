@@ -173,7 +173,7 @@
 | 依赖类型 | 当前文件/依赖 | 处理原则 |
 |---|---|---|
 | 预览宿主 | `catalog.jsx`、`supplier-examples.jsx`、`transaction-examples.jsx` 使用页面数据、规则或交互上下文 | 属于组件库预览层，可显式注入；不得把这些依赖扩散到生产组件实现 |
-| 交互上下文 | `address.jsx` 使用 `useDirtyForm`；`dialogs.jsx` 使用 `useBackLayer`；`mobile-interaction.jsx` 提供交互上下文与未保存保护 | `runMotion`、`useOverlayExit`、`MotionPresence` 和滚动辅助已迁入 `src/runtime/mobile-motion.*`；`useDirtyForm`、`useBackLayer` 仍待迁移到中立 context |
+| 交互上下文 | `address.jsx` 使用 `useDirtyForm`；`dialogs.jsx` 使用 `useBackLayer`；`mobile-interaction.jsx` 提供 Provider、未保存确认 UI、beforeunload 与手势/焦点编排 | `runMotion`、`useOverlayExit`、`MotionPresence`、滚动辅助及 `InteractionContext`、`useInteraction`、`useDirtyForm`、`useBackLayer` 已迁入中立 runtime；页面级 Provider 与流程 UI 继续留在 pages |
 | 资源与存储桥接 | `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 和 `attachment-session.js` | `mobileAsset`、`mobileStorage` 已迁入 `src/runtime/mobile-prototype-runtime.js`；页面旧路径只保留兼容 re-export |
 | 业务规则与页面适配 | `rating-workspace.jsx` 依赖页面会话/表单上下文；`supplier-summary.jsx` 依赖 `MotionPresence` 和页面规则 | 先拆分纯业务规则与 UI adapter，再迁移组件 |
 | 样式桥接 | `styles.js` 引入页面目录中的全局 CSS | 暂时保留全局样式入口，后续按组件样式归属逐步迁移 |
@@ -182,7 +182,7 @@
 
 ### 后续治理顺序
 
-1. 资源、存储与通用动效已迁到中立 runtime；下一步将 `useDirtyForm`、`useBackLayer` 和交互上下文迁到中立 context。
+1. 资源、存储、通用动效和交互 Context hooks 已迁到中立 runtime；剩余页面级 Provider、确认 UI、手势和焦点编排继续留在 pages，不为目录统一而强行抽象。
 2. 再处理 `rating-workspace.jsx`、`supplier-summary.jsx` 等仍有页面规则依赖的组件。
 3. 最后逐步迁移 `ChangeComparison`、`Approval`、`RegistrationPreview` 等页面组合；完整页面和表单流程继续留在 pages，直到其 Controller 与 UI 边界清晰。
 
@@ -206,4 +206,15 @@
 - 本轮不修改动效类型、持续时间、缓动曲线、滚动恢复、固定栏避让、页面路由规则或 CSS。
 - `tests/mobile.interaction.mjs` 增加页面门面与 runtime 导出一致性检查，并禁止组件目录重新导入 `pages/mobile-motion.jsx`。
 - PR #24 最新文档提交 `7b4bff4` 已通过第 66 轮 CI：[run 46585188538](https://github.com/zhouqixing7012/supplier/actions/runs/46585188538)，Playwright 199/199，artifact ID `15455764394`。PR #25 最新提交 `4e918b9` 已通过第 68 轮 CI：[run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)，生产构建、16 项单测、Playwright 199/199、证据上传及 Vercel Preview 均成功，artifact ID `15457771803`。
+
+
+
+## 13. 交互上下文 hooks 归位（2026-12-01）
+
+- 新增 `src/runtime/mobile-interaction-context.js`，承载唯一的 `InteractionContext` 对象及 `useInteraction`、`useDirtyForm`、`useBackLayer` hooks。
+- `src/pages/mobile-context.js` 保留兼容 re-export；`src/pages/mobile-interaction.jsx` 的 `InteractionProvider` 改为直接提供 runtime 中同一个 Context，并继续 re-export `useDirtyForm`、`useInteraction`、`useBackLayer`，保持旧页面调用路径。
+- `address.jsx`、`dialogs.jsx` 改为直接从中立 runtime 导入 `useDirtyForm`、`useBackLayer`，组件不再依赖 pages 目录。
+- 保持 `forms`、`layers`、`clean`、`request` 的数据结构和注册/清理语义不变；未保存确认 UI、beforeunload、附件清理、手势识别、系统返回和焦点隔离继续留在页面 Provider/编排层。
+- `tests/mobile.interaction.mjs` 增加 Context 对象身份、页面兼容导出和组件依赖边界断言。
+- 本轮 PR #26 的生产构建与完整移动端回归等待 CI；前序 PR #25 最新提交已通过第 68 轮 CI：[run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)，Playwright 199/199、0 失败，artifact ID `15457771803`。
 
