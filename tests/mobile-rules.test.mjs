@@ -1,7 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { canChangeSupplier, canEditRating, canRateSupplier, canReinviteSupplier, canDeleteSupplier, supplierListActions } from '../src/pages/mobile-rules.js';
+import * as supplierDomain from '../src/domain/mobile-supplier-domain.js';
+import * as pageSupplierRules from '../src/pages/mobile-rules.js';
+import { supplierTypes as pageSupplierTypes } from '../src/pages/mobile-data.js';
 import { mockSupplierUser } from '../src/pages/mock-supplier-access.js';
+
+const { canChangeSupplier, canEditRating, canRateSupplier, canReinviteSupplier, canDeleteSupplier, supplierListActions } = supplierDomain;
+
+test('页面兼容出口与领域规则保持同一实现，供应商类型枚举不分叉', () => {
+  assert.deepEqual(pageSupplierRules.supplierTypes, supplierDomain.supplierTypes);
+  assert.deepEqual(pageSupplierTypes, supplierDomain.supplierTypes);
+  for (const [name, value] of Object.entries(supplierDomain)) assert.equal(pageSupplierRules[name], value);
+});
 const states = ['草稿', '邀请中', '注册中', '审批中', '注册驳回', '变更中', '已审批'];
 
 test('评分在七种状态中仅支持变更中、已审批，拉黑不额外扩大限制', () => {
