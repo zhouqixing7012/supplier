@@ -1,11 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as supplierDomain from '../src/domain/mobile-supplier-domain.js';
+import * as supplierRatingDomain from '../src/domain/supplier-rating.js';
 import * as pageSupplierRules from '../src/pages/mobile-rules.js';
 import { supplierTypes as pageSupplierTypes } from '../src/pages/mobile-data.js';
 import { mockSupplierUser } from '../src/pages/mock-supplier-access.js';
 
-const { canChangeSupplier, canEditRating, canRateSupplier, canReinviteSupplier, canDeleteSupplier, supplierListActions } = supplierDomain;
+const { canChangeSupplier, canEditRating, canRateSupplier, canReinviteSupplier, canDeleteSupplier, isRatingOwner, supplierListActions } = supplierDomain;
+
+test('评分合作类型与维度定义集中在共享领域模块', () => {
+  assert.deepEqual(supplierRatingDomain.ratingTypes, ['技术服务', '电子产品']);
+  assert.deepEqual(supplierRatingDomain.dimensionsFor('技术服务'), ['人员/服务质量', '供货/服务及时性', '产品质量', '服务体验', '诚信/合规']);
+  assert.deepEqual(supplierRatingDomain.dimensionsFor('电子产品'), ['产品外观、质量', '售后质量（退换货及维护等）', '供货/服务及时性', '服务体验', '诚信/合规']);
+  assert.deepEqual(supplierRatingDomain.dimensionsFor('未知类型'), supplierRatingDomain.dimensionsFor('技术服务'));
+});
+
+test('评分归属按工号优先，兼容没有工号的历史记录', () => {
+  assert.equal(isRatingOwner({ person: mockSupplierUser.name, personCode: 'OTHER-CODE' }, mockSupplierUser), false);
+  assert.equal(isRatingOwner({ person: '改名后的评分人', personCode: mockSupplierUser.userCode }, mockSupplierUser), true);
+  assert.equal(isRatingOwner({ person: mockSupplierUser.name }, mockSupplierUser), true);
+  assert.equal(isRatingOwner({ person: '其他人' }, mockSupplierUser), false);
+  assert.equal(isRatingOwner(null, mockSupplierUser), false);
+});
 
 test('页面兼容出口与领域规则保持同一实现，供应商类型枚举不分叉', () => {
   assert.deepEqual(pageSupplierRules.supplierTypes, supplierDomain.supplierTypes);
