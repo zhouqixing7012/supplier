@@ -6,8 +6,8 @@ import { cooperation, initialSuppliers, supplierTypes } from '../../pages/mobile
 import { bankAccountsError, reinviteCandidate } from '../../pages/mobile-edit-rules.js';
 import {
   canChangeSupplier, canDeleteSupplier, canEditRating, canInviteHistoricalSupplier, canReinviteSupplier,
-  certificateNumber, deleteStatuses, supplierAccount,
-} from '../../pages/mobile-rules.js';
+  certificateNumber, deleteStatuses, isRatingOwner, supplierAccount,
+} from '../../domain/mobile-supplier-domain.js';
 import { mobileSupplierSamples, registerMobileSupplierSampleFiles } from '../../pages/mobile-supplier-samples.js';
 import { mockInviterCode, mockSupplierUser, mockSupplierViewer, withMockSupplierAccess } from '../../pages/mock-supplier-access.js';
 import { canViewSupplier } from '../../pages/supplier-list-access.js';
@@ -54,7 +54,7 @@ const registrationApproval = {
 export function queryRatings(records, { mine, query, status, filters }) {
   const keys = ['cooperationType', 'start', 'end', ...(mine ? [] : ['person', 'department'])];
   const activeFilters = Object.fromEntries(keys.filter(key => filters[key]?.trim()).map(key => [key, filters[key]]));
-  const matching = records.filter(record => (!mine || record.person === currentInviter)
+  const matching = records.filter(record => (!mine || isRatingOwner(record, mockSupplierUser))
     && (!query || (mine ? [record.name, record.content] : [record.name, record.content, record.person]).some(value => value?.includes(query)))
     && (!activeFilters.cooperationType || activeFilters.cooperationType === record.type)
     && (!activeFilters.person || record.person.includes(activeFilters.person))
