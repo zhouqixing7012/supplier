@@ -46,15 +46,15 @@
 
 ## 供应商业务组件
 
-业务组件通过 [supplier.js](../src/components/mobile/supplier.js) 引用，预览复用原型页面中的实现。字段、审批和账户处理规则继续由各业务模块维护。`RatingList` 已作为首个逐步归位的评分展示组件迁入 [supplier-rating.jsx](../src/components/mobile/supplier-rating.jsx)，页面通过 `canEditRecord` 注入编辑权限；`SupplierDetail` 仍由页面模块实现；`PermissionCard` 也已迁入 `supplier-permission-card.jsx`，并由 `supplier-primitives.jsx` 提供 `ChangeTag`。旧页面导出继续兼容，后续按实际调用逐个迁移。
+业务组件通过 [supplier.js](../src/components/mobile/supplier.js) 引用，预览复用原型页面中的实现。字段、审批和账户处理规则继续由各业务模块维护。评分合作类型和维度定义统一位于 [supplier-rating.js](../src/domain/supplier-rating.js)，移动端评分组件只负责交互展示；PC 与移动端共同引用领域定义。`RatingList` 已作为首个逐步归位的评分展示组件迁入 [supplier-rating.jsx](../src/components/mobile/supplier-rating.jsx)，页面通过 `canEditRecord` 注入编辑权限；`SupplierDetail` 仍由页面模块实现；`PermissionCard` 也已迁入 `supplier-permission-card.jsx`，并由 `supplier-primitives.jsx` 提供 `ChangeTag`。旧页面导出继续兼容，后续按实际调用逐个迁移。
 
 | 预览分组 | 已接入的组件 | 原型复用场景 |
 | --- | --- | --- |
 | 供应商列表 | `SupplierSummary` | 接收供应商 `s`、`mine`、`batch`、`checked`、`setChecked`、显式 `historical` 及操作回调；查询与我的邀请共用，保留状态驱动的操作权限、批量选择和长按复制。历史截图模式由页面传入，不读取全局路由。操作可见性由 `mobile-rules.js` 决定。 |
 | 供应商详情 | `SupplierDetail`、`SupplierIdentityCard`、`StatusTag`、`ChangeTag`、`BasicFields`、`ContactFields`、`QualificationInfo` | `SupplierDetail` 独立维护于 `mobile-supplier-detail.jsx`；`SupplierIdentityCard` 与 `StatusTag` 由 `supplier-primitives.jsx` 提供，按注册、基本资料、联系人、银行、权限、财务 OU、黑名单、审批和评分拆分页签内容；保留个人供应商页签规则及左右滑动切换 |
-| 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | `PermissionCard` 位于 `components/mobile/supplier-permission-card.jsx`；注册、银行账户维护、权限回看与编辑 |
+| 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | `BankCard`、`BankFields`、`PermissionForm` 仍由 `src/pages/mobile-forms.jsx` 实现，`supplier.js` 仅保留兼容导出；`PermissionCard` 已迁入 `components/mobile/supplier-permission-card.jsx`。不将兼容出口误记为组件迁移 |
 | 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | `Approval` 独立维护于 `src/pages/mobile-approval-view.jsx`；资料变更、审批、注册预览及门户修改密码或邮箱复用对应业务组件；`AccountSecurityForm` 的界面实现位于 `src/components/mobile/account-security-form.jsx` |
-| 评分 | `RatingList`、`RatingWorkspace`、`RatingEditor`、`FilterView` | `FilterView` 位于 `src/components/mobile/supplier-filter-view.jsx`，供应商与评分筛选共用，枚举选项由页面传入；`RatingList` 位于 `supplier-rating.jsx`，通过 `entries`、`onOpen`、`onEdit` 和 `canEditRecord` 接收数据与回调；工作台支持状态切换、搜索和筛选，编辑器支持整星或半星、取消未保存修改及只读查看。 |
+| 评分 | `RatingList`、`RatingWorkspace`、`RatingEditor`、`FilterView` | `FilterView` 位于 `src/components/mobile/supplier-filter-view.jsx`，供应商与评分筛选共用，枚举选项由页面传入；`RatingList` 位于 `supplier-rating.jsx`，通过 `entries`、`onOpen`、`onEdit` 和 `canEditRecord` 接收数据与回调；工作台支持状态切换、搜索和筛选，编辑器支持整星或半星、保存失败时保留未保存保护及只读查看；合作类型与评分维度来自共享领域模块 `src/domain/supplier-rating.js`。 |
 | 采购明细 | `QuoteRateField`、`PricingLineEditor` | `QuoteRateField` 位于 `components/mobile/quote-rate-field.jsx`；`PricingLineEditor` 位于 `components/mobile/pricing-line-editor.jsx`，复用询价税率回填、报价附件、单条保存与价税拆分编辑。 |
 | 批量操作 | `BatchActions`、`Checkbox`、`Confirm` | 可比较未选、单选、混选和全选，验证批量删除与变更邀请人的条件。 |
 
