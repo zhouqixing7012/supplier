@@ -176,14 +176,14 @@
 | 交互上下文 | `address.jsx`、`rating-workspace.jsx` 使用 `useDirtyForm`；`dialogs.jsx` 使用 `useBackLayer`；`mobile-interaction.jsx` 提供 Provider、未保存确认 UI、beforeunload 与手势/焦点编排 | `runMotion`、`useOverlayExit`、`MotionPresence`、滚动辅助及 `InteractionContext`、`useInteraction`、`useDirtyForm`、`useBackLayer` 已迁入中立 runtime；`rating-workspace.jsx` 直接使用 runtime hooks 和组件库字段；`catalog.jsx`、`transaction-examples.jsx` 保留预览宿主所需的页面交互适配 |
 | 资源与存储桥接 | `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 和 `attachment-session.js` | `mobileAsset`、`mobileStorage` 已迁入 `src/runtime/mobile-prototype-runtime.js`；页面旧路径只保留兼容 re-export |
 | 业务规则与页面适配 | `supplier-summary.jsx` 使用供应商状态、权限和列表操作规则；`rating-workspace.jsx` 使用管理 API 和中立表单 Context | 供应商纯领域规则已迁入 `src/domain/mobile-supplier-domain.js`；`mobile-rules.js` 仅保留页面兼容出口；组件直接导入 domain，不复制规则 |
-| 样式桥接 | `styles.js` 引入页面目录中的全局 CSS | 暂时保留全局样式入口，后续按组件样式归属逐步迁移 |
+| 样式桥接 | 生产页面与 `catalog.jsx` 组件库预览都需要全局移动端样式 | 三份共享 CSS 已迁至 `src/styles/` 并由页面/预览入口直接导入；删除 `components/mobile/styles.js` 桥接，CSS 规则与资源 URL 保持不变 |
 
 这些是历史结构债务，不是新组件可以照搬的模式。`FilterView` 已迁为无页面依赖的受控数据组件；资源与存储桥接也已迁至中立 runtime。交互上下文、动效和业务适配仍按独立切片渐进治理，避免同时改变交互与视觉行为。
 
 ### 后续治理顺序
 
 1. 资源、存储、通用动效和交互 Context hooks 已迁到中立 runtime；剩余页面级 Provider、确认 UI、手势和焦点编排继续留在 pages，不为目录统一而强行抽象。
-2. 供应商规则已归位到 domain；后续评估 `styles.js` 的全局样式桥接及其他真正存在的页面适配依赖。
+2. 供应商规则和全局移动样式入口均已归位；后续复核 `supplier.js` 的页面兼容出口，按真实复用场景逐个拆分，不批量搬迁完整页面流程。
 3. 最后逐步迁移 `ChangeComparison`、`Approval`、`RegistrationPreview` 等页面组合；完整页面和表单流程继续留在 pages，直到其 Controller 与 UI 边界清晰。
 
 
@@ -229,4 +229,15 @@
 - `tests/mobile-rules.test.mjs` 直接测试 domain 实现，并验证旧页面出口和页面数据枚举与 domain 的导出/对象一致；移动端架构回归禁止组件目录重新导入 `pages/mobile-rules.js`。
 - 不改变状态集合、权限判断、菜单可见性、证件号脱敏规则、页面操作或截图演示数据。
 - PR #26 第 74 轮代码验收通过 199/199：[run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)，artifact ID `15465884349`；文档同步提交第 75 轮也通过 199/199：[run 46609215550](https://github.com/zhouqixing7012/supplier/actions/runs/46609215550)，artifact ID `15467134438`。PR #27 最新代码提交第 77 轮通过：17 项规则/API 单测、Playwright 199/199、0 失败，artifact ID `15468785699`，记录：[run 46610458286](https://github.com/zhouqixing7012/supplier/actions/runs/46610458286)。PR #27 的 Vercel Preview 因 build-rate-limit 被平台限流，尚未部署，需额度恢复后复验。
+
+
+
+## 15. 全局移动样式入口归位（2026-12-01）
+
+- 将 `mobile-supplier.css`、`mobile-refinement.css`、`mobile-motion.css` 从 `src/pages/` 迁入 `src/styles/`，保留文件内容、CSS 规则顺序、选择器、动效参数、绝对资源 URL 和 `@import "../components/mobile/tokens.css"` 相对路径。
+- `mobile-supplier.jsx` 与组件库预览 `catalog.jsx` 改为分别显式导入三份共享样式。
+- 删除 `src/components/mobile/styles.js` 页面 CSS 桥接文件和旧页面目录下的三份 CSS 文件，避免组件目录反向依赖 pages。
+- `tests/mobile.interaction.mjs` 增加新旧路径、入口导入和桥接文件移除的静态断言，并禁止组件目录重新导入旧 pages CSS。
+- 不调整 CSS 规则、样式作用域、颜色、间距、字体、动效、页面布局或资源文件。
+- 本轮 PR #28 的生产构建和完整移动端回归等待 CI；前序 PR #27 代码提交第 77 轮已通过 17 项单测和 199/199 Playwright，artifact ID `15468785699`：[run 46610458286](https://github.com/zhouqixing7012/supplier/actions/runs/46610458286)。PR #27 的 Vercel Preview 仍受 build-rate-limit 限流。
 
