@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp } from 'lucide-react';
 import { OptionSheet } from './pickers.jsx';
-import { runMotion } from '../../pages/mobile-motion.jsx';
+import { runMotion } from '../../runtime/mobile-motion.jsx';
 
 export function Tabs({ active, onChange, items, variant = 'line', showDirectory = true, stretch = false, label = '功能模块' }) {
   const ref = useRef(null);
