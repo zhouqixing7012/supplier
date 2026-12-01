@@ -50,6 +50,10 @@
 
 例如，`mobileAsset` 和 `mobileStorage` 已迁入 `src/runtime/mobile-prototype-runtime.js`；`src/pages/mobile-prototype-runtime.js` 只转出原有 API，组件直接导入 runtime。迁移时保持函数签名和运行语义不变，并增加两类检查：兼容门面导出与新模块一致；组件目录不再导入旧 pages 路径。
 
+### 3.1.2 通用动效运行时
+
+通用的 `runMotion`、`MotionPresence`、弹层退出效果和滚动位置辅助属于 UI runtime，不应由组件反向导入页面模块。将其放在 `src/runtime/mobile-motion.*`；页面专属的 `managementRoutes`、`routeMotion` 等路由方向规则继续留在 `src/pages/mobile-motion.js`。页面旧路径可保留兼容 re-export，组件应直接导入 runtime。迁移后同时检查页面门面导出一致性，以及组件目录不再依赖 `pages/mobile-motion.jsx`。
+
 ### 3.2 组件复用判断
 
 只有在职责和交互确实稳定一致时才抽取组件。判断时至少回答：
