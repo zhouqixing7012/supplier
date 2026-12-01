@@ -176,6 +176,8 @@
 | 交互上下文 | `address.jsx`、`rating-workspace.jsx` 使用 `useDirtyForm`；`dialogs.jsx` 使用 `useBackLayer`；`mobile-interaction.jsx` 提供 Provider、未保存确认 UI、beforeunload 与手势/焦点编排 | `runMotion`、`useOverlayExit`、`MotionPresence`、滚动辅助及 `InteractionContext`、`useInteraction`、`useDirtyForm`、`useBackLayer` 已迁入中立 runtime；`rating-workspace.jsx` 直接使用 runtime hooks 和组件库字段；`catalog.jsx`、`transaction-examples.jsx` 保留预览宿主所需的页面交互适配 |
 | 资源与存储桥接 | `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 和 `attachment-session.js` | `mobileAsset`、`mobileStorage` 已迁入 `src/runtime/mobile-prototype-runtime.js`；页面旧路径只保留兼容 re-export |
 | 业务规则与页面适配 | `supplier-summary.jsx` 使用供应商状态、权限和列表操作规则；`rating-workspace.jsx` 使用管理 API 和中立表单 Context | 供应商纯领域规则已迁入 `src/domain/mobile-supplier-domain.js`；`mobile-rules.js` 仅保留页面兼容出口；组件直接导入 domain，不复制规则 |
+| 跨端评分定义 | PC 评分页与移动评分组件共用合作类型和评分维度 | 定义位于 `src/domain/supplier-rating.js`；PC、移动端直接导入，移动组件只保留兼容 re-export，不由 UI 层持有领域枚举 |
+| 银行卡兼容出口 | `BankCard`、`BankFields`、`PermissionForm` 仍由 `pages/mobile-forms.jsx` 实现 | `supplier.js` 只保留旧调用方兼容导出；这些页面实现不计入已迁入 `components/mobile/` 的独立业务组件 |
 | 样式桥接 | 生产页面与 `catalog.jsx` 组件库预览都需要全局移动端样式 | 三份共享 CSS 已迁至 `src/styles/` 并由页面/预览入口直接导入；删除 `components/mobile/styles.js` 桥接，CSS 规则与资源 URL 保持不变 |
 
 这些是历史结构债务，不是新组件可以照搬的模式。`FilterView` 已迁为无页面依赖的受控数据组件；资源与存储桥接也已迁至中立 runtime。交互上下文、动效和业务适配仍按独立切片渐进治理，避免同时改变交互与视觉行为。
