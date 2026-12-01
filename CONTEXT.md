@@ -1,12 +1,15 @@
-# 当前：移动端全局样式入口归位（2026-12-01）
+# 当前：组件化收尾与跨端评分领域解耦（2026-12-01）
 
-- PR #27 代码提交 `3cd1d2b` 已通过第 77 轮 CI：生产构建、Chromium、17 项规则/API 单测、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15468785699`。记录：[CI run 46610458286](https://github.com/zhouqixing7012/supplier/actions/runs/46610458286)。
-- PR #27 文档同步提交 `2db46e8` 的第 78 轮 CI 正在执行；Vercel Preview 因项目 build-rate-limit 限流失败，尚未部署。
-- 当前分支 `refactor/mobile-style-entry` 基于 PR #27 分支 `refactor/mobile-supplier-domain`，依赖链为 PR #20 → #21 → #22 → #23 → #24 → #25 → #26 → #27 → 本轮 PR #28。
-- 将 `mobile-supplier.css`、`mobile-refinement.css`、`mobile-motion.css` 迁入 `src/styles/`；页面 `mobile-supplier.jsx` 与组件库预览 `catalog.jsx` 直接导入共享样式。
-- 删除 `src/components/mobile/styles.js` 桥接和旧 pages CSS 路径；不改 CSS 规则、相对 token 导入、资源 URL 或用户可见样式。
-- 自动化回归增加样式路径、页面/预览入口和旧桥接移除断言；PR #28 的生产构建和完整移动端回归等待 CI。
-- PR #20～#28 均保持 Open / Draft，未合并 `main`。
+- PR #27 最新提交 `5d8e782` 修复银行变更提交后测试被 Toast 遮挡的问题：测试等待指定 Toast 消失并回到列表顶部后再点击；未修改银行业务逻辑。CI run [46622433753](https://github.com/zhouqixing7012/supplier/actions/runs/46622433753) 通过，生产构建、17/17 规则/API 单测、Playwright **199/199**、证据上传全部成功；该提交的 Vercel 检查为 success。
+- PR #27 先前失败 run [46611476248](https://github.com/zhouqixing7012/supplier/actions/runs/46611476248) 的原因已确认是 Toast 覆盖目标按钮，属于测试等待时序问题；新提交已复验通过。
+- PR #28 当前分支 `refactor/mobile-style-entry` 在全局样式入口归位基础上完成本轮收尾修正。CI run [46623054848](https://github.com/zhouqixing7012/supplier/actions/runs/46623054848) 通过：生产构建、**20/20** 规则/API 单测、Playwright **199/199**、证据上传全部成功。
+- 新增 `src/domain/supplier-rating.js`，集中维护 PC 与移动端共享的评分合作类型和维度；移动评分组件保留兼容 re-export，PC 页面直接依赖 domain，不再从移动端 UI 组件读取领域定义。
+- 新增 `isRatingOwner`，我的评分查询和已评分记录修改校验统一按工号优先判断；历史记录没有工号时兼容按姓名判断，避免同名员工看到或修改他人的评分。
+- `RatingEditor` 先调用保存回调，只有回调未返回失败时才解除未保存保护；详情控制器在 API 拒绝保存时返回失败标识，成功时返回成功标识。
+- `src/pc/rating-workspace.jsx` 直接从 domain 引用供应商评分权限；PC 两个评分模块均直接引用共享评分定义。
+- 已明确记录 `BankCard`、`BankFields`、`PermissionForm` 仍由 `src/pages/mobile-forms.jsx` 实现，`supplier.js` 仅提供兼容导出；未为了组件数量强行迁移。
+- PR #28 的 Vercel 检查在当前代码提交上仍因平台 build-rate-limit 失败；与 GitHub Actions 的构建和交互测试结果分开记录，额度恢复后再验证 Preview。
+- PR #20～#28 仍保持 Open / Draft，尚未合并 `main`；本轮未合并任何 PR。后续仍按依赖顺序逐个合并，并在 `main` 上重新执行完整 CI。
 
 ## 以下为此前记录
 
