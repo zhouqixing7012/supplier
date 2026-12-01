@@ -23,6 +23,15 @@ assert.equal(pageContextFacade.useBackLayer, mobileInteractionContext.useBackLay
 const interactionFacadeSource = await fs.readFile(path.resolve('src/pages/mobile-interaction.jsx'), 'utf8');
 assert.ok(interactionFacadeSource.includes("import { InteractionContext } from '../runtime/mobile-interaction-context.js'"));
 assert.ok(interactionFacadeSource.includes("export { useDirtyForm, useInteraction } from '../runtime/mobile-interaction-context.js'"));
+const ratingWorkspaceSource = await fs.readFile(path.resolve('src/components/mobile/rating-workspace.jsx'), 'utf8');
+assert.ok(ratingWorkspaceSource.includes("from '../../runtime/mobile-interaction-context.js'"));
+assert.ok(ratingWorkspaceSource.includes("from './attachment-session.js'"));
+assert.equal(ratingWorkspaceSource.includes('/pages/mobile-interaction.jsx'), false);
+assert.equal(ratingWorkspaceSource.includes('/pages/mobile-ui.jsx'), false);
+const catalogPreviewSource = await fs.readFile(path.resolve('src/components/mobile/catalog.jsx'), 'utf8');
+assert.ok(catalogPreviewSource.includes("import { usePageIsolation } from '../../pages/mobile-interaction.jsx'"));
+const transactionPreviewSource = await fs.readFile(path.resolve('src/components/mobile/transaction-examples.jsx'), 'utf8');
+assert.ok(transactionPreviewSource.includes("import { useBackLayer, useInteraction } from '../../pages/mobile-interaction.jsx'"));
 const motionFacadeSource = await fs.readFile(path.resolve('src/pages/mobile-motion.jsx'), 'utf8');
 const motionRuntimeSource = await fs.readFile(path.resolve('src/runtime/mobile-motion.jsx'), 'utf8');
 assert.ok(motionFacadeSource.includes("from '../runtime/mobile-motion.jsx'"));
@@ -43,7 +52,8 @@ await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-motion.jsx');
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-motion.js');
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-context.js');
-await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-interaction.jsx', ['catalog.jsx']);
+// catalog.jsx and transaction-examples.jsx are preview hosts with intentional page-level adapters; production components remain page-neutral.
+await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-interaction.jsx', ['catalog.jsx', 'transaction-examples.jsx']);
 
 // 在生产构建上验证任务路径；演示数据只存在于浏览器会话。
 const root = path.resolve('dist');
