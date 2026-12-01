@@ -7,8 +7,8 @@ import { StatusTag, SupplierIdentityCard } from './supplier-primitives.jsx';
 import { queryRatings } from '../../api/mobile/mock-management.js';
 import { useDirtyForm } from '../../runtime/mobile-interaction-context.js';
 
-export const ratingTypes = ['技术服务', '电子产品'];
-export const dimensionsFor = type => type === '电子产品' ? ['产品外观、质量', '售后质量（退换货及维护等）', '供货/服务及时性', '服务体验', '诚信/合规'] : ['人员/服务质量', '供货/服务及时性', '产品质量', '服务体验', '诚信/合规'];
+import { dimensionsFor, ratingTypes } from '../../domain/supplier-rating.js';
+export { dimensionsFor, ratingTypes };
 const time = () => new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Shanghai' });
 
 export function RatingWorkspace({ mine = false, historical = false, records = [], queryRatings: loadRatings, onOpen, onAdd, go, filters = {}, savedView = {}, listView, onViewChange }) {
@@ -101,7 +101,8 @@ export function RatingEditor({ record, supplier, readOnly, onSave, notify, curre
     if (labels.some((_, i) => !validRating(data.dimensions[i]))) next.dimensions = '请完成全部评分项';
     setErrors(next);
     if (Object.keys(next).length) { notify(Object.values(next)[0], false); return focusFormError(); }
-    guard.accept(); onSave({ ...data, id: data.id || createSessionId(), status: '已评分', rated: time(), score: '' });
+    const saved = onSave({ ...data, id: data.id || createSessionId(), status: '已评分', rated: time(), score: '' });
+    if (saved !== false) guard.accept();
   };
   return <><SupplierIdentityCard supplier={{ ...supplier, name: data.name }}><div className="m-rating-supplier-meta"><Row label="邀请人">{supplier.inviter || '—'}</Row><Row label="邀请时间">{supplier.date || '—'}</Row></div></SupplierIdentityCard><Section title="评分信息" className={readOnly ? undefined : "m-supplier-form-fields"}>{readOnly ? <><Row label="合作类型">{data.type}</Row><Row label="合作事项">{data.content}</Row></> : <><Field label="合作类型" required value={data.type} options={ratingTypes} error={errors.type} onChange={type => { if (type === data.type) return; if (data.dimensions.some(Boolean)) setNextType(type); else { setData({ ...data, type, dimensions: [] }); setErrors({}); } }} /><Field error={errors.content} label="合作事项" required value={data.content} onChange={content => { setData({ ...data, content }); setErrors(old => ({ ...old, content: undefined })); notify(''); }} /></>}
     {readOnly ? <Row label="合作时间">{data.date || '—'}</Row> :
