@@ -42,7 +42,13 @@
 
 抽取控制器时，先确认状态是否属于同一业务流程。注册、邀请、详情、银行和门户认证分别维护，不要为了减少入口文件行数而把不相关流程塞入同一个 Hook。
 
-不得新增组件实现对 `src/pages/` 的页面组件、Controller、交互上下文或页面 UI adapter 的反向依赖；需要共享能力时通过 props/slot 注入，或先迁到 page-neutral runtime/domain module。现有 `mobileAsset`、`mobileStorage`、`useDirtyForm`、`useBackLayer`、`runMotion`、`MotionPresence` 等页面层依赖属于历史债务，必须在复用审计中记录并渐进迁移，不能作为新组件先例。既有表单若同时承担展示与 API、验证码、业务校验或未保存保护，应优先拆成受控 UI 组件与页面 Controller；组件库预览宿主可显式注入 Controller，示例组件本身不直接依赖页面流程。
+不得新增组件实现对 `src/pages/` 的页面组件、Controller、交互上下文或页面 UI adapter 的反向依赖；需要共享能力时通过 props/slot 注入，或先迁到 page-neutral runtime/domain module。现有 `useDirtyForm`、`useBackLayer`、`runMotion`、`MotionPresence` 等页面层依赖属于历史债务，必须在复用审计中记录并渐进迁移，不能作为新组件先例。既有表单若同时承担展示与 API、验证码、业务校验或未保存保护，应优先拆成受控 UI 组件与页面 Controller；组件库预览宿主可显式注入 Controller，示例组件本身不直接依赖页面流程。
+
+### 3.1.1 共享运行时适配层
+
+组件需要访问静态资源、嵌入实例存储或运行环境信息时，不要从 `src/components/mobile/` 反向导入 `src/pages/`。将无页面 UI 职责的适配能力放入 `src/runtime/` 等中立模块；若旧页面仍使用原路径，可让 `src/pages/` 保留只做 re-export 的兼容门面。
+
+例如，`mobileAsset` 和 `mobileStorage` 已迁入 `src/runtime/mobile-prototype-runtime.js`；`src/pages/mobile-prototype-runtime.js` 只转出原有 API，组件直接导入 runtime。迁移时保持函数签名和运行语义不变，并增加两类检查：兼容门面导出与新模块一致；组件目录不再导入旧 pages 路径。
 
 ### 3.2 组件复用判断
 
