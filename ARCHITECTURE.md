@@ -6,9 +6,11 @@
 - `src/mobile-entry.jsx`：移动端独立入口，避免电脑端 CSS 污染移动端样式。
 - `src/pages/mobile-supplier.jsx`：移动端导航、表单和交互状态，从移动端 API 读取业务快照及执行操作。
 - `src/api/mobile/`：移动端统一入口、独立的 Mock 管理平台及门户会话、现行接口契约的 HTTP 封装，以及文件宿主适配。对接边界见[移动端 API 与 Mock](docs/mobile-api.md)。
-- `src/pages/mobile-data.js`：截图样本、演示参考目录和 47 张截图的独立路由映射。
+- `src/domain/mobile-supplier-domain.js`：供应商类型枚举及纯供应商状态、权限、可用操作和证件号码展示规则；不依赖页面数据或 React。
+- `src/pages/mobile-data.js`：截图样本、演示参考目录和 47 张截图的独立路由映射；供应商类型枚举从 domain 导入并兼容 re-export。
 - `src/runtime/mobile-interaction-context.js`：移动交互 Context 身份及 `useInteraction`、`useDirtyForm`、`useBackLayer` hooks；页面模块与组件共享同一中立上下文。
 - `src/pages/mobile-context.js`：兼容 re-export，保留旧页面导入路径。
+- `src/pages/mobile-rules.js`：供应商领域规则的兼容 re-export；实现位于 `src/domain/mobile-supplier-domain.js`。
 - `src/runtime/mobile-motion.js`：通用滑动阈值、嵌套动效优先级和视觉副本滚动位置捕获/恢复。
 - `src/runtime/mobile-motion.jsx`：共享动效状态更新、不可交互的动效副本、卡片区域与位置过渡、历史折叠、局部全屏状态及弹层退出兜底；与 `mobile-motion.css` 共同实现现行动效规范。
 - `src/pages/mobile-motion.js`：保留 `managementRoutes`、`routeMotion` 等页面路由方向规则，并兼容 re-export 通用动效辅助函数。
