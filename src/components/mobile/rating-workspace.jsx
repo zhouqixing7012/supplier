@@ -1,12 +1,11 @@
 import { focusFormError } from './validation.js';
-import { Actions, AppliedFilters, BusinessCard, BusinessCardBody, CardActions, CountTabs, FilterSummary, Confirm, DateRange, Empty, FilterButton, QueryList, Row, Section } from './index.js';
-import { createSessionId } from '../../pages/mobile-interaction.jsx';
+import { Actions, AppliedFilters, BusinessCard, BusinessCardBody, CardActions, CountTabs, FilterSummary, Confirm, DateRange, Empty, Field, FilterButton, QueryList, Row, SearchBox, Section } from './index.js';
+import { createSessionId } from './attachment-session.js';
 import React, { useEffect, useState } from 'react';
 import { Star } from 'lucide-react';
-import { Field, SearchBox } from '../../pages/mobile-ui.jsx';
 import { StatusTag, SupplierIdentityCard } from './supplier-primitives.jsx';
 import { queryRatings } from '../../api/mobile/mock-management.js';
-import { useDirtyForm } from '../../pages/mobile-interaction.jsx';
+import { useDirtyForm } from '../../runtime/mobile-interaction-context.js';
 
 export const ratingTypes = ['技术服务', '电子产品'];
 export const dimensionsFor = type => type === '电子产品' ? ['产品外观、质量', '售后质量（退换货及维护等）', '供货/服务及时性', '服务体验', '诚信/合规'] : ['人员/服务质量', '供货/服务及时性', '产品质量', '服务体验', '诚信/合规'];
