@@ -6,7 +6,8 @@
 - 当前工作分支 `refactor/mobile-interaction-context` 基于 PR #25 分支 `refactor/mobile-motion-runtime`，依赖链为 PR #20 → #21 → #22 → #23 → #24 → #25 → 本轮 PR #26。
 - 新增 `src/runtime/mobile-interaction-context.js`，承载唯一 Context 对象及 `useInteraction`、`useDirtyForm`、`useBackLayer` hooks；`src/pages/mobile-context.js` 保留兼容 re-export。
 - `src/pages/mobile-interaction.jsx` 的 Provider 直接使用 runtime Context，继续负责未保存确认 UI、beforeunload、附件清理、手势、系统返回和焦点隔离；同时保留原页面 hooks 导出。
-- `address.jsx`、`dialogs.jsx` 改为直接依赖 runtime hooks；自动化回归增加 Context 身份、兼容出口和组件依赖边界检查。
+- `address.jsx`、`dialogs.jsx` 改为直接依赖 runtime hooks；`rating-workspace.jsx` 同步移除 `mobile-interaction.jsx`、`mobile-ui.jsx` 页面依赖，直接使用 runtime 的 `useDirtyForm`、`attachment-session.js` 的 `createSessionId` 和组件库 `Field`/`SearchBox`。自动化回归增加 Context 身份、兼容出口和组件依赖边界检查。
+- 组件库预览宿主 `catalog.jsx`、`transaction-examples.jsx` 保留必要的页面交互适配；自动化边界检查仅对这两个预览文件设置明确例外，生产组件仍必须 page-neutral。
 - PR #26 的构建与完整回归等待 CI；PR #20～#26 均保持 Open / Draft，未合并 `main`。
 
 ## 以下为此前记录
