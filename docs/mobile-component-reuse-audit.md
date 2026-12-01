@@ -205,5 +205,5 @@
 - `dialogs.jsx`、`pickers.jsx`、`navigation.jsx`、`supplier-summary.jsx` 改为直接导入 runtime 动效实现，不再依赖 pages 动效模块。
 - 本轮不修改动效类型、持续时间、缓动曲线、滚动恢复、固定栏避让、页面路由规则或 CSS。
 - `tests/mobile.interaction.mjs` 增加页面门面与 runtime 导出一致性检查，并禁止组件目录重新导入 `pages/mobile-motion.jsx`。
-- PR #24 的代码提交 `ff2feb7` 已通过第 65 轮 CI：生产构建通过、Playwright 199/199 通过；文档同步提交后的第 66 轮仍在验证中。PR #25 的运行时动效迁移自身等待 CI。
+- PR #24 最新文档提交 `7b4bff4` 已通过第 66 轮 CI：[run 46585188538](https://github.com/zhouqixing7012/supplier/actions/runs/46585188538)，Playwright 199/199，artifact ID `15455764394`。PR #25 最新提交 `4e918b9` 已通过第 68 轮 CI：[run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)，生产构建、16 项单测、Playwright 199/199、证据上传及 Vercel Preview 均成功，artifact ID `15457771803`。
 
