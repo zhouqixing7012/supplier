@@ -32,6 +32,7 @@ async function assertNoPageRuntimeImports(directory, forbiddenPath) {
 }
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-prototype-runtime.js');
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-motion.jsx');
+await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-motion.js');
 
 // 在生产构建上验证任务路径；演示数据只存在于浏览器会话。
 const root = path.resolve('dist');
@@ -574,6 +575,8 @@ try {
       assert.equal(await page.locator('#root').getByRole('region', { name: '查询结果' }).locator('.m-result-count').innerText(), '共 3 家供应商');
       assert.equal(await notice.getByRole('status').innerText(), '已应用1项条件');
       assert.match(await filterIcon.getAttribute('src'), /filter-active\.svg$/);
+      await filterIcon.evaluate(img => img.decode());
+      await page.waitForFunction(() => !document.querySelector('.m-motion-ghost'));
       assert.deepEqual(await filterIcon.evaluate(img => [img.naturalWidth, img.naturalHeight]), [24, 24]);
       assert.equal(await notice.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(229, 241, 255)');
       await button('筛选供应商').click();
