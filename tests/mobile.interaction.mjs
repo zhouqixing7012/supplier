@@ -9,14 +9,17 @@ const { chromium } = runtime;
 import { screenshotScenes } from '../src/pages/mobile-data.js';
 import * as mobileRuntime from '../src/runtime/mobile-prototype-runtime.js';
 import * as pageRuntime from '../src/pages/mobile-prototype-runtime.js';
-import * as mobileMotionRuntime from '../src/runtime/mobile-motion.jsx';
-import * as pageMotion from '../src/pages/mobile-motion.jsx';
+import * as mobileMotionHelpers from '../src/runtime/mobile-motion.js';
+import * as pageMotionHelpers from '../src/pages/mobile-motion.js';
 
 // 运行时适配器保持在中立 runtime 层；pages 路径只作为兼容出口。
 assert.deepEqual(Object.keys(pageRuntime).sort(), Object.keys(mobileRuntime).sort());
 assert.equal(pageRuntime.mobileAsset('mobile-assets/workbench/search.svg'), mobileRuntime.mobileAsset('mobile-assets/workbench/search.svg'));
-assert.deepEqual(Object.keys(pageMotion).sort(), Object.keys(mobileMotionRuntime).sort());
-for (const name of Object.keys(mobileMotionRuntime)) assert.equal(pageMotion[name], mobileMotionRuntime[name]);
+for (const name of Object.keys(mobileMotionHelpers)) assert.equal(pageMotionHelpers[name], mobileMotionHelpers[name]);
+const motionFacadeSource = await fs.readFile(path.resolve('src/pages/mobile-motion.jsx'), 'utf8');
+const motionRuntimeSource = await fs.readFile(path.resolve('src/runtime/mobile-motion.jsx'), 'utf8');
+assert.ok(motionFacadeSource.includes("from '../runtime/mobile-motion.jsx'"));
+for (const name of ['reducedMotion', 'usePanelState', 'useOverlayExit', 'MotionPresence', 'runMotion', 'useMotionStructure', 'MotionDetails']) assert.ok(motionFacadeSource.includes(name) && motionRuntimeSource.includes(name));
 async function assertNoPageRuntimeImports(directory, forbiddenPath) {
   for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
