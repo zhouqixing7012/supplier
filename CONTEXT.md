@@ -8,7 +8,7 @@
 - `src/pages/mobile-interaction.jsx` 的 Provider 直接使用 runtime Context，继续负责未保存确认 UI、beforeunload、附件清理、手势、系统返回和焦点隔离；同时保留原页面 hooks 导出。
 - `address.jsx`、`dialogs.jsx` 改为直接依赖 runtime hooks；`rating-workspace.jsx` 同步移除 `mobile-interaction.jsx`、`mobile-ui.jsx` 页面依赖，直接使用 runtime 的 `useDirtyForm`、`attachment-session.js` 的 `createSessionId` 和组件库 `Field`/`SearchBox`。自动化回归增加 Context 身份、兼容出口和组件依赖边界检查。
 - 组件库预览宿主 `catalog.jsx`、`transaction-examples.jsx` 保留必要的页面交互适配；自动化边界检查仅对这两个预览文件设置明确例外，生产组件仍必须 page-neutral。
-- PR #26 的构建与完整回归等待 CI；PR #20～#26 均保持 Open / Draft，未合并 `main`。
+- PR #26 最新提交 `72a1672` 已通过第 74 轮 CI：生产构建、Chromium、16 项规则/API 单测、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15465884349`，Vercel Preview 部署成功。记录：[CI run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)。PR #20～#26 均保持 Open / Draft，未合并 `main`。
 
 ## 以下为此前记录
 
