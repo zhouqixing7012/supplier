@@ -1,11 +1,12 @@
-# 当前：账户安全表单组件归位（2026-11-30）
+# 当前：采购明细组件归位（2026-11-30）
 
-- PR #21 基于 PR #20 分支 `refactor/mobile-component-usage-audit-20261130`，独立分支为 `refactor/mobile-account-security-component`；最新提交 `6730d106`。PR 保持 Open / Draft，未合并，`main` 未修改。
-- `AccountSecurityForm` 已拆为组件库受控展示组件 `src/components/mobile/account-security-form.jsx`；页面流程由 `src/pages/mobile-account.jsx` 的 `useAccountSecurityController` 管理。
-- Controller 负责原邮箱/新邮箱两段验证、验证码和倒计时、密码规则、邮箱版本、API 提交及未保存保护；生产门户和组件库预览共用同一份表单 UI，预览 Controller 通过入口 prop 注入。
-- GitHub Actions 第 61 轮通过：生产构建通过、Chromium 安装通过、规则/API 单测通过、移动端 Playwright **198/198 通过、0 失败**；测试证据已上传。
-- 验收记录：[GitHub Actions #61](https://github.com/zhouqixing7012/supplier/actions/runs/46453855998)；[测试证据包](https://github.com/zhouqixing7012/supplier/actions/runs/46453855998/artifacts/15395721375)；[Vercel Preview](https://vercel.com/zhouqixing7012s-projects/supplier/FNS7x5H3fPtVmLZCTSGGfkADP2Bm)。
-- 本轮经验已加入 `AGENTS.md` 与 `docs/ai-assisted-development-playbook.md`：生产业务组件不依赖页面 Controller；复杂表单拆为受控 UI 与页面 Controller，组件库预览由入口显式注入流程。
+- PR #22 基于 PR #21 最新提交 `95d8e51b`，分支 `refactor/mobile-pricing-components`；依赖链为 PR #20 → #21 → #22。PR #20、#21、#22 均保持 Open / Draft，未合并，`main` 未修改。
+- `PricingLineEditor` 的展示面板迁入 `src/components/mobile/pricing-line-editor.jsx`，`QuoteRateField` 迁入 `src/components/mobile/quote-rate-field.jsx`。
+- `src/pages/mobile-portal-pricing.jsx` 保留 `usePricingLineEditorController`，管理明细草稿、价税计算、校验、保存、未保存退出和系统返回；生产页面与组件库预览复用同一份表单 UI。
+- 组件库预览通过 `mobile-components-entry.jsx` 注入页面 Controller；业务示例不直接导入页面流程。
+- GitHub Actions 第 62 轮通过：生产构建、Chromium 安装、规则/API 单测均通过；移动端 Playwright **198/198 通过、0 失败**，测试证据已上传。
+- 验收记录：[GitHub Actions #62](https://github.com/zhouqixing7012/supplier/actions/runs/46457171876)；[测试证据包](https://github.com/zhouqixing7012/supplier/actions/runs/46457171876/artifacts/15397537145)；[Vercel Preview](https://vercel.com/zhouqixing7012s-projects/supplier/7akSQjWwE4MrNy7iHEWaHvGZKUch)。
+- 现有 Playwright 用例覆盖税率回填、报价附件上传/预览、单条保存和价税拆分计算；本轮未修改 PRD、计算规则、API 或 CSS。
 
 ## 以下为此前记录
 

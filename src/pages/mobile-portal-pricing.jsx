@@ -1,7 +1,9 @@
 import { readMobileSearch } from './mobile-prototype-runtime.js';
 import React, { useEffect, useState } from 'react';
-import { MultiAttachmentField, Actions, AttachmentLink, CardActions, Empty, FullscreenPanel, Row, Section } from '../components/mobile/index.js';
-import { Field, StatusTag } from './mobile-ui.jsx';
+import { Actions, AttachmentLink, CardActions, Empty, Row, Section } from '../components/mobile/index.js';
+import { PricingLineEditor } from '../components/mobile/pricing-line-editor.jsx';
+import { QuoteRateField } from '../components/mobile/quote-rate-field.jsx';
+import { StatusTag } from './mobile-ui.jsx';
 import { useBackLayer, useDirtyForm } from './mobile-interaction.jsx';
 import { runMotion } from './mobile-motion.jsx';
 import { calculateTax, isDecimal, quoteError, remainingTime } from './mobile-portal-pricing.js';
@@ -15,7 +17,7 @@ function FileRow({ label, value, onPreview }) {
   return <Row label={label}>{files.length ? <div className="m-pricing-file-list">{files.map((file, index) => <AttachmentLink key={String(file) + '-' + index} value={file} onPreview={onPreview} />)}</div> : '无'}</Row>;
 }
 
-export function PricingLineEditor({ line, index, quote, onCancel, onSave, notify, onPreview, children }) {
+export function usePricingLineEditorController({ line, index, quote, onCancel, onSave: persist, notify, onPreview, children }) {
   const [draft, setDraft] = useState(() => structuredClone(line));
   const [calculationError, setCalculationError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -25,8 +27,14 @@ export function PricingLineEditor({ line, index, quote, onCancel, onSave, notify
   const change = (key, value) => {
     if (!quote && key === 'rate') {
       try { setDraft(calculateTax(draft, value)); setCalculationError(''); }
-      catch { setDraft({ ...draft, rate: value, netUnit: '', net: '', tax: '' }); setCalculationError('请先填写有效的税率和含税金额'); }
-    } else { setDraft({ ...draft, [key]: value }); setCalculationError(''); }
+      catch {
+        setDraft({ ...draft, rate: value, netUnit: '', net: '', tax: '' });
+        setCalculationError('请先填写有效的税率和含税金额');
+      }
+    } else {
+      setDraft({ ...draft, [key]: value });
+      setCalculationError('');
+    }
   };
   const save = async () => {
     if (saving) return;
@@ -35,7 +43,7 @@ export function PricingLineEditor({ line, index, quote, onCancel, onSave, notify
     if (error) return notify(typeof error === 'string' ? error : '请输入有效的' + error[1]);
     setSaving(true);
     try {
-      await onSave(draft);
+      await persist(draft);
       guard.accept();
       onCancel();
     } catch {
@@ -44,24 +52,22 @@ export function PricingLineEditor({ line, index, quote, onCancel, onSave, notify
       setSaving(false);
     }
   };
-  return <FullscreenPanel className="m-pricing-editor" title={quote ? '编辑报价明细' : '编辑价税明细'} onBack={cancel}>
-    <Section title={quote ? draft.material : draft.name} collapsible={false}>
-      {(quote ? quoteFields.slice(1, 5) : taxFields.slice(0, 5).filter(([key]) => key !== 'name')).map(([key, label]) => <Row key={key} label={label}>{draft[key] || '—'}</Row>)}
-    </Section>
-    <Section title={quote ? '报价信息' : '价税信息'} className="m-supplier-form-fields" collapsible={false}>
-      {(quote ? quoteFields.slice(5) : taxFields.slice(5)).map(([key, label]) => <Field key={key} label={label} required inputMode="decimal" value={draft[key]} onChange={value => change(key, value)} />)}
-      {calculationError && <p className="m-field-error" role="alert">{calculationError}</p>}
-      {quote && <><MultiAttachmentField label="报价附件" value={draft.attachment} onChange={attachment => setDraft({ ...draft, attachment })} onPreview={onPreview} /><Field label="报价说明" multiline value={draft.note} onChange={note => setDraft({ ...draft, note })} /></>}
-    </Section>
-    {children}
-    <Actions items={[{ label: '确定', disabled: saving, onClick: save }]} />
-  </FullscreenPanel>;
+  return {
+    draft, quote,
+    summaryFields: quote ? quoteFields.slice(1, 5) : taxFields.slice(0, 5).filter(([key]) => key !== 'name'),
+    editFields: quote ? quoteFields.slice(5) : taxFields.slice(5),
+    calculationError, saving,
+    onBack: cancel,
+    onChange: change,
+    onSave: save,
+    onPreview,
+    children,
+  };
 }
 
-export function QuoteRateField({ value, onChange }) {
-  return <div className="m-quote-rate">
-    <Field label="税率（%）" layout="inline" inputMode="decimal" value={value} onChange={onChange} />
-  </div>;
+function PricingLineEditorRoute(props) {
+  const editor = usePricingLineEditorController(props);
+  return <PricingLineEditor {...editor} />;
 }
 
 export function PortalPricingDetail({ quote, api, store, go, notify, onPreview, mapParams = {}, record: knownRecord }) {
@@ -141,6 +147,6 @@ export function PortalPricingDetail({ quote, api, store, go, notify, onPreview, 
       {editable && <CardActions><button aria-label={'编辑第' + (index + 1) + '项' + (quote ? '报价' : '价税')} onClick={() => runMotion(() => setEditor(index), 'forward')}>编辑</button></CardActions>}
     </Section>)}
     {editable && <Actions items={[{ label: '提交', disabled: submitting, onClick: submit }]} />}
-    {editor !== null && <PricingLineEditor key={editor} index={editor} quote={quote} line={draft.lines[editor]} notify={notify} onPreview={onPreview} onCancel={() => runMotion(() => setEditor(null), 'back')} onSave={saveLine} />}
+    {editor !== null && <PricingLineEditorRoute key={editor} index={editor} quote={quote} line={draft.lines[editor]} notify={notify} onPreview={onPreview} onCancel={() => runMotion(() => setEditor(null), 'back')} onSave={saveLine} />}
   </div>;
 }

@@ -101,7 +101,7 @@
 | `mobile-bank-change-view.jsx`、`mobile-changes.jsx` | `ComparisonField`、`BusinessCard`、`AttachmentLink` | 前后值对比共享字段组件，分组和变更语义仍由各业务模块组织 |
 | `mobile-approval-view.jsx` | `Section`、`Row`、`Empty`、`StatusTag`、`MotionDetails` | 审批时间线和按单号聚合的历史折叠保留专属结构，未发现用普通记录卡替换的必要 |
 | `mobile-portal-tasks.jsx` | `QueryList`、`SearchBox`、`FilterButton`、`AppliedFilters`、`FilterSummary`、`Section`、`Row`、`CardActions` | 任务卡片虽使用页面修饰类，但字段、状态和操作容器已复用；目前只有该任务列表场景，不新增专用卡片组件 |
-| `mobile-portal-pricing.jsx` | `Section`、`Row`、`Field`、`AttachmentLink`、`MultiAttachmentField`、`Actions` | 询价/订单摘要继续使用基础组合；单页摘要不值得提前抽象 |
+| `mobile-portal-pricing.jsx` | `Section`、`Row`、`PricingLineEditor`、`QuoteRateField`、`AttachmentLink`、`Actions` | 页面 Controller 负责明细草稿、价税计算、保存与未保存保护；表单展示复用业务组件 |
 | `mobile-portal.jsx` | `Section`、`Row`、`Tabs`、`RecordCollection`、`BankCard`、`RegistrationPreview`、`AccountSecurityForm`、`Overlay`、`Confirm` | 门户身份与入口网格保持页面语义；账户安全表单复用受控业务组件，验证流程由页面 Controller 负责；旅行上传保留独立异步状态机 |
 
 复核结论：在上述范围内，没有发现第二套完整复制的通用组件实现。页面中重复出现 `Row`、`Section`、`CardActions` 等属于有意组合，不应仅为了减少 JSX 标签数量再包一层组件。
@@ -148,3 +148,11 @@
 - `src/pages/mobile-account.jsx` 改为提供 `useAccountSecurityController`，集中维护原邮箱/新邮箱验证步骤、验证码发放与校验、60 秒重发倒计时、密码规则、邮箱版本、API 提交和未保存离开保护。
 - `mobile-portal.jsx` 作为页面路由宿主调用 Controller 并渲染组件；组件库入口通过 `mobile-components-entry.jsx` 将 Controller 包装器注入 `WorkflowExamples`，预览示例和生产页面使用同一份表单实现。
 - 新邮箱字段继续保留首尾空白自动清理、邮箱键盘、自动填充、填写说明和原有字段布局；本轮不修改 CSS、业务规则或 API 契约。
+
+
+## 9. 采购明细编辑组件归位（2026-11-30）
+
+- `PricingLineEditor` 的面板与字段展示迁入 `src/components/mobile/pricing-line-editor.jsx`；`QuoteRateField` 迁入 `src/components/mobile/quote-rate-field.jsx`。
+- `src/pages/mobile-portal-pricing.jsx` 保留 `usePricingLineEditorController`，负责草稿状态、税率变更后的价税计算、报价校验、保存中状态、未保存离开保护和系统返回注册。
+- 生产门户通过页面路由宿主组合 Controller 与表单组件；组件库采购明细示例通过 `mobile-components-entry.jsx` 注入同一 Controller，避免示例组件直接依赖页面流程。
+- 现有 Playwright 用例 `组件库采购明细可带入税率并保存价税计算结果` 同时覆盖报价税率回填、附件上传/预览、单条保存和价税拆分计算；本轮不修改 PRD、计算规则、API 或 CSS。

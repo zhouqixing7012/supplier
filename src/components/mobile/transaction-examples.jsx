@@ -3,7 +3,7 @@ import {
   BatchActions, CardActions, Checkbox, Confirm, FullscreenPanel, OptionSheet, Overlay,
   RecordCard, RecordCollection, Row, Section, StatusBadge, Tabs,
 } from './index.js';
-import { FilterView, PricingLineEditor, QuoteRateField, RatingEditor, RatingList, RatingWorkspace } from './supplier.js';
+import { FilterView, QuoteRateField, RatingEditor, RatingList, RatingWorkspace } from './supplier.js';
 import { useBackLayer, useInteraction } from '../../pages/mobile-interaction.jsx';
 import { canChangeSupplier, canDeleteSupplier, canEditRating, canSelectSupplierForBatch } from '../../pages/mobile-rules.js';
 import { mockSupplierUser } from '../../pages/mock-supplier-access.js';
@@ -78,7 +78,7 @@ const taxExample = {
   grossUnit: '113', gross: '226', rate: '', netUnit: '', tax: '', net: '',
 };
 
-export function ProcurementExamples() {
+export function ProcurementExamples({ PricingLineEditorExample }) {
   const [tab, setTab] = useState(0);
   const [rate, setRate] = useState('');
   const [quoteLine, setQuoteLine] = useState(quoteExample);
@@ -104,9 +104,9 @@ export function ProcurementExamples() {
       </>}
       <CardActions><button type="button" onClick={() => setEditing(true)}>编辑</button></CardActions>
     </Section>
-    {editing && <PricingLineEditor line={line} index={0} quote={quote} onSave={save} onCancel={close} notify={setMessage}>
+    {editing && <PricingLineEditorExample line={line} index={0} quote={quote} onSave={save} onCancel={close} notify={setMessage}>
       {message && <p className="m-catalog-note" role="alert">{message}</p>}
-    </PricingLineEditor>}
+    </PricingLineEditorExample>}
   </>;
 }
 

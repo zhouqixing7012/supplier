@@ -55,12 +55,14 @@
 | 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | `PermissionCard` 位于 `components/mobile/supplier-permission-card.jsx`；注册、银行账户维护、权限回看与编辑 |
 | 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | `Approval` 独立维护于 `src/pages/mobile-approval-view.jsx`；资料变更、审批、注册预览及门户修改密码或邮箱复用对应业务组件；`AccountSecurityForm` 的界面实现位于 `src/components/mobile/account-security-form.jsx` |
 | 评分 | `RatingList`、`RatingWorkspace`、`RatingEditor`、`FilterView` | `RatingList` 位于 `components/mobile/supplier-rating.jsx`，通过 `entries`、`onOpen`、`onEdit` 和 `canEditRecord` 接收数据与回调；页面负责按当前评分人注入编辑权限。工作台可切换状态、搜索和筛选，编辑器支持整星或半星、取消未保存修改及只读查看。 |
-| 采购明细 | `QuoteRateField`、`PricingLineEditor` | 可操作询价资料的税率回填、报价附件与单条保存，以及价税拆分计算。 |
+| 采购明细 | `QuoteRateField`、`PricingLineEditor` | `QuoteRateField` 位于 `components/mobile/quote-rate-field.jsx`；`PricingLineEditor` 位于 `components/mobile/pricing-line-editor.jsx`，复用询价税率回填、报价附件、单条保存与价税拆分编辑。 |
 | 批量操作 | `BatchActions`、`Checkbox`、`Confirm` | 可比较未选、单选、混选和全选，验证批量删除与变更邀请人的条件。 |
 
 附件分组可操作营业执照、开户证明、普通文件及报价附件。采购和评分的整页业务流程可在原型导图查看。
 
 账户安全表单只接收 `kind`、`step`、`data`、`errors`、`countdown` 和回调；验证码发放/校验、密码规则、邮箱版本及未保存保护由 `src/pages/mobile-account.jsx` 的 `useAccountSecurityController` 管理。生产门户路由与组件库示例共用同一份表单实现。
+
+`PricingLineEditor` 是受控展示面板；页面的 `usePricingLineEditorController` 负责草稿、税额计算、校验、保存、未保存退出与系统返回。`QuoteRateField` 是受控内联税率字段。生产门户与采购明细示例通过组件库入口注入同一 Controller。
 
 ## 在移动页面中复用
 
