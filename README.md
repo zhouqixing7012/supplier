@@ -73,6 +73,8 @@ npm run test:mobile
 
 项目 AI 协作规则见 [AGENTS.md](AGENTS.md)，完整的组件化、视觉约束、测试排查和 PR 验收流程见 [AI 辅助开发与组件化重构手册](docs/ai-assisted-development-playbook.md)。
 
+供应商管理平台和协同门户的查询按钮、操作布局和表格使用同一套 [PC 查询与表格组件规范](DESIGN.md#pc-查询与表格组件)。
+
 移动端组件开发应同时参考 [组件库](docs/mobile-component-library.md)、[变体与状态契约](docs/mobile-component-contracts.md) 和 [真实页面复用审计](docs/mobile-component-reuse-audit.md)。修改后执行：
 
 ```bash

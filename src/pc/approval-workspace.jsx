@@ -3,14 +3,15 @@ import { Alert, App, Button, Card, Form, Input, Select, Space, Steps, Tooltip } 
 import { Plus } from 'lucide-react';
 import QueryBar, { QueryItem } from '../erp/QueryBar.jsx';
 import { DetailGrid, DetailItem } from '../erp/DetailGrid.jsx';
+import SectionCardTitle from '../erp/SectionCardTitle.jsx';
 import { EmptyContent, PcTable, QueryResults, StatusTag } from '../erp/components.jsx';
 import { informationChangeGroups } from '../pages/mobile-changes.jsx';
 import { filledBasic } from '../pages/mobile-forms.jsx';
 import { exampleBank, people } from '../pages/mobile-data.js';
 import { demoCompanies, PermissionModal } from './admin-workflows.jsx';
 import { SupplierSnapshot } from './record-editor.jsx';
+import { supplierApprovalNodes } from './supplier-approval.js';
 
-const nodes = ['开始', '业务审批', '领导审批', '财务审批'];
 const department = people.find((person) => person.name === '陈才慧')?.department || '集团总部.ERP部.平台技术部';
 const columns = (fields) => fields.map(([dataIndex, title, width]) => ({ dataIndex, title, width }));
 
@@ -57,7 +58,7 @@ export function ApprovalTaskList({ tasks, processed, onOpen, view, setView }) {
     { title: '审批单号', dataIndex: 'number', width: 160, render: (number) =>
       <Button type="link" size="small" onClick={() => onOpen(number)}>{number}</Button> },
     ...columns([['supplier', '供应商名称', 210], ['type', '审批类型', 120], ['applicant', '申请人', 120], ['submittedAt', '申请时间', 172]]),
-    { title: '审批节点', width: 110, render: () => nodes[1] },
+    { title: '审批节点', width: 110, render: () => '业务审批' },
     { title: '办理状态', dataIndex: 'status', width: 100, render: (status) => <StatusTag value={status} /> },
     ...(processed ? columns([['handledAt', '办理时间', 172]]) : []),
   ];
@@ -96,18 +97,26 @@ export function Changes({ before, after }) {
 }
 
 function ApprovalHistory({ task, approver }) {
-  const handled = task.status !== '待审批';
-  const approved = task.status === '同意';
-  return <Card size="small" title="审批历史" className="pc-approval-history">
-    <Steps size="small" current={approved ? 2 : 1} status={task.status === '驳回' ? 'error' : 'process'}
-      items={nodes.map((title) => ({ title }))} />
-    <PcTable rowKey="node" pagination={false} scroll={{ x: 'max-content' }}
-      columns={columns([['person', '申请/审批人', 140], ['agent', '代理人', 110], ['node', '审批节点', 110], ['time', '审批时间', 170], ['status', '审批状态', 100], ['opinion', '审批意见', 220]])}
-      dataSource={[
-        { person: task.applicant, node: nodes[0], time: task.submittedAt, status: '已提交' },
-        { person: approver, node: nodes[1], time: task.handledAt, status: task.status, opinion: task.opinion },
-      ]} />
-  </Card>;
+  const records = supplierApprovalNodes({ ...task, approver: task.approver || approver });
+  const stepStatuses = { 已提交: 'finish', 待审批: 'process', 同意: 'finish', 驳回: 'error' };
+  const steps = records.map(({ name, person, status }) => ({
+    title: name,
+    content: person === '供应商' ? undefined : person,
+    status: stepStatuses[status] || 'wait',
+  }));
+  return <section aria-label="审批记录">
+    <Card size="small" title={<SectionCardTitle>审批记录</SectionCardTitle>} className="pc-approval-history">
+      <Steps size="small" titlePlacement="vertical" aria-label="审批流程"
+        current={task.status === '待审批' ? 1 : -1} items={steps} />
+      <PcTable rowKey="id" className="pc-approval-history-table" bordered pagination={false} scroll={{ x: 850 }}
+        columns={[
+          ...columns([['person', '申请/审批人', 140], ['agent', '代理人', 110], ['name', '审批节点', 110], ['time', '审批时间', 170]]),
+          { title: '审批状态', dataIndex: 'status', width: 100, render: (status) => <StatusTag value={status} /> },
+          { title: '审批意见', dataIndex: 'opinion', ellipsis: false },
+        ]}
+        dataSource={records} />
+    </Card>
+  </section>;
 }
 
 export function ApprovalTaskDetail({ task, approver, onBack, onComplete }) {

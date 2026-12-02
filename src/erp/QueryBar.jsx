@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { Button, Card, Tooltip } from 'antd-pc';
-import { Search, RefreshCcw } from 'lucide-react';
+import { Card, Tooltip } from 'antd-pc';
+import QueryActionButton from './QueryActionButton.jsx';
 
 const QUERY_ACTION_LABELS = new Set(['查询', '重置']);
 const QUERY_RESULT_SELECTOR = '[data-mmp-query-result], .ant-table-wrapper, .ant-list';
@@ -120,8 +120,8 @@ export default function QueryBar({
   const layoutColumns = singleFieldFullWidth && fields.length === 1 ? 1 : columns;
   const defaultButtons = (
     <>
-      <Button icon={<RefreshCcw size={14} />} onClick={onReset}>重置</Button>
-      <Button type="primary" icon={<Search size={14} />} onClick={onQuery}>查询</Button>
+      <QueryActionButton action="reset" onClick={onReset} />
+      <QueryActionButton action="query" onClick={onQuery} />
     </>
   );
   const finalButtons = buttons !== undefined ? buttons : defaultButtons;

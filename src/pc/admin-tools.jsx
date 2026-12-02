@@ -1,9 +1,10 @@
 import React, { useEffect, useImperativeHandle, useState } from 'react';
 import { Alert, App, Button, Card, DatePicker, Form, Input, Rate, Select, Space, Tabs, Upload } from 'antd-pc';
-import { Download, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import QueryBar, { QueryItem } from '../erp/QueryBar.jsx';
 import { DetailGrid, DetailItem } from '../erp/DetailGrid.jsx';
 import { PcModal, PcTable, QueryResults, StatusTag } from '../erp/components.jsx';
+import QueryActionButton from '../erp/QueryActionButton.jsx';
 import { dimensionsFor, ratingTypes } from '../domain/supplier-rating.js';
 
 const today = () => new Date().toLocaleDateString('sv-SE', { timeZone: 'Asia/Shanghai' });
@@ -114,7 +115,7 @@ export function RatingPage({ mode, records, suppliers, currentUser, onSave, expo
       </>}
     </QueryBar>
     <QueryResults total={rows.length} conditions={conditions} onClear={reset} actions={operations ? <>
-      <Button icon={<Download size={14} />} disabled={!rows.length} onClick={() => exportRows(rows.slice(0, 1000), operationColumns, '评分查询-演示数据.csv')}>导出</Button>
+      <QueryActionButton action="export" disabled={!rows.length} onClick={() => exportRows(rows.slice(0, 1000), operationColumns, '评分查询-演示数据.csv')} />
       <Button disabled title="批量发起评分服务待接入">批量发起评分</Button>
     </> : !mine && <Button type="primary" icon={<Plus size={14} />} onClick={() => setEditing({})}>新增评分</Button>}>
       <PcTable rowKey="id" dataSource={rows} columns={tableColumns} scroll={{ x: 'max-content' }} filtered={conditions.length > 0 || status !== '全部'} />

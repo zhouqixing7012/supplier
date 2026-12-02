@@ -11,5 +11,16 @@ const erpTheme = {
     motionEaseInOut: 'cubic-bezier(0.65, 0, 0.35, 1)',
     fontSize: 14, fontFamily: 'var(--pc-font-family)',
   },
+  components: {
+    Table: {
+      headerBg: '#E8EDF5',
+      headerBorderRadius: 6,
+      headerSortActiveBg: '#E2E6F0',
+      headerSortHoverBg: '#E2E6F0',
+      fixedHeaderSortActiveBg: '#E2E6F0',
+      headerSplitColor: 'transparent',
+      rowHoverBg: '#F5F8FF',
+    },
+  },
 };
 export default erpTheme;
