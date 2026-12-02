@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ActionSheet } from './dialogs.jsx';
 import { Checkbox } from './fields.jsx';
 import { CardActions } from './layout.jsx';
-import { MotionPresence } from '../../pages/mobile-motion.jsx';
+import { MotionPresence } from '../../runtime/mobile-motion.jsx';
 import { StatusTag } from './supplier-primitives.jsx';
 import { canSelectSupplierForBatch, displayCertificateNumber, supplierListActions } from '../../pages/mobile-rules.js';
 

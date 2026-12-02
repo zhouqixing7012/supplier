@@ -1,12 +1,12 @@
-# 当前：移动端共享运行时适配层归位（2026-12-01）
+# 当前：移动端通用动效与交互上下文解耦（2026-12-01）
 
-- PR #23「供应商筛选组件归位与全局依赖审计」已完成第 64 轮 GitHub Actions 验收：生产构建、Chromium、移动规则/管理 API 单测均通过；Playwright **199/199 通过、0 失败**，测试证据 artifact ID 为 `15397859691`。记录：[CI run 46461956727](https://github.com/zhouqixing7012/supplier/actions/runs/46461956727)。
-- 当前工作分支 `refactor/mobile-runtime-adapters` 基于 PR #23 的 `refactor/mobile-supplier-export-audit`，依赖链为 PR #20 → #21 → #22 → #23 → 本轮 PR #24。
-- 新增 `src/runtime/mobile-prototype-runtime.js`，集中提供 `mobileAsset`、`mobileStorage`、路由及嵌入原型环境适配；`src/pages/mobile-prototype-runtime.js` 保留兼容 re-export，不改变旧页面导入接口。
-- `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 和 `attachment-session.js` 改为直接依赖中立 runtime，不再从 `src/pages/` 导入资源/存储桥接。
-- 移动端回归脚本新增边界检查：兼容门面与 runtime 导出一致，并禁止组件目录重新依赖旧 pages runtime 路径。
-- 同步更新 ARCHITECTURE、AGENTS、AI 开发手册和组件复用审计。PR #24 的 GitHub Actions 第 65 轮已全部通过：生产构建、Chromium、移动规则/管理 API 单测通过，Playwright **199/199 通过、0 失败**；证据 artifact ID `15457300716`，记录：[CI run 46584366684](https://github.com/zhouqixing7012/supplier/actions/runs/46584366684)。Vercel Preview 也已部署成功。
-- PR #20～#23 仍保持 Open / Draft，未合并；本轮继续保持独立 Draft PR，不修改 `main`。
+- PR #24 最新文档提交 `7b4bff4` 已通过第 66 轮 CI：生产构建、Chromium、移动规则/API 单测、Playwright **199/199**、证据上传全部成功；artifact ID `15455764394`。记录：[CI run 46585188538](https://github.com/zhouqixing7012/supplier/actions/runs/46585188538)。
+- PR #25 当前提交 `4e918b9` 已通过第 68 轮 CI：生产构建、Chromium、移动规则/API 单测（16 项）、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15457771803`。Vercel Preview 部署成功。记录：[CI run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)。
+- 第 67 轮唯一失败来自筛选图标尺寸断言读取时机早于图片解码和退出动效完成；已在测试中等待 `img.decode()` 与动效副本退出后再断言，未修改筛选图标、动效参数或产品行为；第 68 轮回归通过。
+- 当前分支 `refactor/mobile-motion-runtime`，PR #25 基于 PR #24 分支 `refactor/mobile-runtime-adapters`；PR #20 → #25 均保持 Open / Draft，未合并 `main`。
+- PR #25 将通用动效 hooks/组件、滑动阈值、动效优先级和滚动位置辅助迁入 `src/runtime/mobile-motion.*`；页面专属 `managementRoutes`、`routeMotion` 留在 pages，旧路径保留兼容出口。
+- 下一步：把 `InteractionContext`、`useBackLayer`、`useDirtyForm` 迁入中立 runtime context；`InteractionProvider`、未保存确认 UI、滑动区、焦点隔离等页面编排仍留在 `src/pages/mobile-interaction.jsx`。组件直接依赖 runtime，页面旧导入路径保留兼容。
+- PR #25 的 CI 验收结果与失败定位已同步回 PR 描述和审计文档；下一轮 context 迁移单独建立 Draft PR，不合并 `main`。
 
 ## 以下为此前记录
 
