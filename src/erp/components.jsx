@@ -46,10 +46,10 @@ function withPcTableFullText(columns = []) {
   });
 }
 
-export function PcTable({ columns = [], className = '', size = 'small', bordered = true, filtered = false, locale, rowSelection, ...props }) {
+export function PcTable({ columns = [], className = '', size = 'small', filtered = false, locale, rowSelection, ...props }) {
   const normalizedColumns = withPcTableFullText(alignTableColumns(columns));
   const classes = [...new Set(['pc-table', ...className.split(/\s+/).filter(Boolean)])].join(' ');
-  return <Table {...props} columns={normalizedColumns} className={classes} rowSelection={rowSelection && { align: 'center', ...rowSelection }} size={size} bordered={bordered} locale={{ emptyText: <EmptyContent filtered={filtered} />, ...locale }} />;
+  return <Table {...props} columns={normalizedColumns} className={classes} rowSelection={rowSelection && { align: 'center', ...rowSelection }} size={size} locale={{ emptyText: <EmptyContent filtered={filtered} />, ...locale }} />;
 }
 
 export function QueryResults({ total, actions, conditions = [], onClear, batch, className = '', children }) {

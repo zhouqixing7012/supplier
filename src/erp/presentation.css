@@ -83,6 +83,34 @@
 .mmp-query-field .ant-cascader-picker { width: 100% !important; min-width: 0 !important; }
 .mmp-query-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; min-width: 0; }
 
+.ant-btn.pc-query-action {
+  height: 32px;
+  padding-inline: 13px;
+  border-radius: 4px;
+  box-shadow: none;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.pc-query-action[data-query-action="reset"]:enabled:not(.ant-btn-disabled) {
+  border-color: transparent;
+  background: var(--ant-color-border-secondary, #e2e6f0);
+  color: var(--ant-color-text, #1d2126);
+}
+.pc-query-action[data-query-action="reset"]:enabled:not(.ant-btn-disabled):hover {
+  background: var(--ant-color-border, #d3d9e5);
+}
+.pc-query-action[data-query-action="export"] { padding-inline: 15px; }
+.pc-query-action[data-query-action="export"]:enabled:not(.ant-btn-disabled) {
+  border-color: var(--ant-color-primary, #145cff);
+  background: var(--ant-color-bg-container, #fff);
+  color: var(--ant-color-primary, #145cff);
+}
+.pc-query-action[data-query-action="export"]:enabled:not(.ant-btn-disabled):hover {
+  background: var(--ant-color-primary-bg, #eff5ff);
+}
+
 :is(.pc-modal, .pc-confirm).ant-modal {
   max-width: min(var(--mmp-modal-max-width, 960px), calc(100vw - 32px)) !important;
 }
@@ -171,12 +199,12 @@
 .pc-table .ant-table-tbody > tr:not(.ant-table-placeholder):not(.ant-table-measure-row) > td {
   height: var(--mmp-table-row-height, 40px);
   /* 24px 行内按钮与 1px 边线计入普通单行高度。 */
-  padding: calc((var(--mmp-table-row-height, 40px) - 25px) / 2) 12px;
+  padding: calc((var(--mmp-table-row-height, 40px) - 25px) / 2) var(--pc-table-cell-inline, 12px);
   font-size: 14px;
   line-height: 20px;
 }
 .pc-table .ant-table-cell { min-width: 0; overflow-wrap: anywhere; word-break: normal; vertical-align: middle; }
-.pc-table .ant-table-cell-fix-right, .pc-table .ant-table-cell-fix-left { background: var(--ant-color-bg-container, #fff); }
+.pc-table .ant-table-selection-column { --pc-table-cell-inline: 2px; }
 
 /* 空态以整张表格的可视宽度居中，冻结列及横向滚动不改变定位基准。 */
 .pc-table .ant-table-container { container-type: inline-size; }

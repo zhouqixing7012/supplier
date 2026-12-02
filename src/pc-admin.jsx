@@ -7,7 +7,7 @@ import { otherWorkspaceFeatures } from './pc/workspace-links.js';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Avatar, Breadcrumb, Button, Card, ConfigProvider, DatePicker, Dropdown, Form, Input, Menu, Select, Space, Tabs, Tag, Tooltip, App } from 'antd-pc';
 import zhCN from 'antd-pc/es/locale/zh_CN';
-import { ChevronDown, ChevronRight, CircleHelp, Download, Plus, Trash2, UserRoundPlus } from 'lucide-react';
+import { ChevronDown, ChevronRight, CircleHelp, Plus, Trash2, UserRoundPlus } from 'lucide-react';
 import { bankDirectory, branches, initialSuppliers, people, supplierIndustries, supplierStates, supplierTypes } from './pages/mobile-data.js';
 import { bankChange, bankChangeCounts, normalizeBankChanges, readBankDraft, writeBankDraft } from './pages/mobile-bank-changes.js';
 import { blankBank, bankError, bankFieldError, fieldsFor } from './pages/mobile-forms.jsx';
@@ -31,6 +31,7 @@ import DelayedNavIcon from './erp/DelayedNavIcon.jsx';
 import QueryBar, { QueryItem } from './erp/QueryBar.jsx';
 import { DetailGrid, DetailItem } from './erp/DetailGrid.jsx';
 import { PcTable, EmptyContent, StatusTag, PcModal, QueryResults, QueryBatchBar } from './erp/components.jsx';
+import QueryActionButton from './erp/QueryActionButton.jsx';
 
 const managementItems = [
   { key: 'suppliers', label: '供应商查询' },
@@ -274,7 +275,7 @@ function SupplierQueryPage({ pagination, onPagination, canBatchDelete, filters, 
       </QueryBar>
 
       <QueryResults className="pc-list-card" total={rows.length} conditions={appliedConditions} onClear={onReset} actions={<>
-        <Button icon={<Download size={15} />} onClick={onExport}>导出</Button>
+        <QueryActionButton action="export" onClick={onExport} />
         <Button onClick={onRegister}>代注册</Button>
         <Button type="primary" icon={<UserRoundPlus size={15} />} onClick={onInvite}>邀请注册</Button>
       </>} batch={canBatchDelete && <QueryBatchBar count={selectedIds.length} onCancel={() => setSelectedIds([])}>
@@ -283,7 +284,6 @@ function SupplierQueryPage({ pagination, onPagination, canBatchDelete, filters, 
         <PcTable
           rowKey="id"
           className="pc-table"
-          bordered
           size="small"
           columns={columns}
           dataSource={rows}
@@ -375,7 +375,7 @@ function MyInvitationsPage({ pagination, onPagination, onEditDraft, filters, app
 
       <QueryResults className="pc-list-card" total={rows.length} conditions={appliedConditions} onClear={onReset}
         actions={<>
-          <Button icon={<Download size={15} />} onClick={onExport}>导出</Button>
+          <QueryActionButton action="export" onClick={onExport} />
           <Button onClick={onRegister}>代注册</Button>
           <Button type="primary" icon={<UserRoundPlus size={15} />} onClick={onInvite}>邀请注册</Button>
         </>}
@@ -386,7 +386,6 @@ function MyInvitationsPage({ pagination, onPagination, onEditDraft, filters, app
         <PcTable
           rowKey="id"
           className="pc-table"
-          bordered
           size="small"
           columns={columns}
           dataSource={rows}
@@ -445,7 +444,7 @@ function ContactsTab({ supplier }) {
       : []
   );
   if (!contacts.length) return <EmptyContent description="暂无联系人信息" />;
-  return <PcTable className="pc-table" bordered size="small" rowKey={(record) => record.id || record.name} dataSource={contacts} pagination={false} columns={[
+  return <PcTable className="pc-table" size="small" rowKey={(record) => record.id || record.name} dataSource={contacts} pagination={false} columns={[
     { title: '联系人姓名', dataIndex: 'name', width: 160 },
     { title: '联系人电话', dataIndex: 'phone', width: 180 },
     { title: '联系人邮箱', dataIndex: 'email', width: 240 },
@@ -512,7 +511,6 @@ function BankInformation({ supplier, entries, onAdd, onEdit, onDelete, onOpen, p
       {entries.length ? (
         <PcTable
           className="pc-table"
-          bordered
           size="small"
           rowKey="id"
           dataSource={entries}
@@ -575,7 +573,7 @@ function PermissionsInformation({ supplier, onStage, onSave, onOpen, onReturn, l
 function FinanceOUTab({ supplier }) {
   const records = supplier.financeOus || [];
   if (!records.length) return <EmptyContent description="暂无财务OU信息" />;
-  return <PcTable className="pc-table" bordered size="small" rowKey="id" dataSource={records} pagination={false} scroll={{ x: 'max-content' }} columns={[
+  return <PcTable className="pc-table" size="small" rowKey="id" dataSource={records} pagination={false} scroll={{ x: 'max-content' }} columns={[
     { title: '财务OU名称', dataIndex: 'orgName', width: 280 },
     { title: '负债账户', dataIndex: 'liabilityAccount', width: 300 },
     { title: '预付款账户', dataIndex: 'prepayAccount', width: 300 },
@@ -586,7 +584,7 @@ function FinanceOUTab({ supplier }) {
 function BlacklistTab({ supplier }) {
   const records = supplier.blacklistRecords || [];
   if (!records.length) return <EmptyContent description="暂无黑名单操作记录" />;
-  return <PcTable className="pc-table" bordered size="small" rowKey="id" dataSource={records} pagination={false} scroll={{ x: 'max-content' }} columns={[
+  return <PcTable className="pc-table" size="small" rowKey="id" dataSource={records} pagination={false} scroll={{ x: 'max-content' }} columns={[
     { title: '操作状态', dataIndex: 'status', width: 110, align: 'center', render: (value) => <StatusTag value={value} /> },
     { title: '拉黑操作人', dataIndex: 'applyUser', width: 170 },
     { title: '拉黑操作时间', dataIndex: 'applyTime', width: 180, align: 'center' },
@@ -635,7 +633,7 @@ function ApprovalTab({ supplier, currentTask, tasks, onOpen }) {
 function CooperationTab({ supplier, ratings }) {
   const records = ratings.filter((record) => record.supplierId ? record.supplierId === supplier.id : record.name === supplier.name);
   if (!records.length) return <EmptyContent description="暂无合作信息及评分记录" />;
-  return <PcTable className="pc-table" bordered size="small" rowKey="id" dataSource={records} pagination={false} scroll={{ x: 'max-content' }} columns={[
+  return <PcTable className="pc-table" size="small" rowKey="id" dataSource={records} pagination={false} scroll={{ x: 'max-content' }} columns={[
     { title: '合作类型', dataIndex: 'type', width: 150 },
     { title: '合作内容', dataIndex: 'content', width: 240 },
     { title: '业务线联系人', dataIndex: 'person', width: 150 },

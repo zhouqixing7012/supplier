@@ -108,7 +108,7 @@ function ApprovalHistory({ task, approver }) {
     <Card size="small" title={<SectionCardTitle>审批记录</SectionCardTitle>} className="pc-approval-history">
       <Steps size="small" titlePlacement="vertical" aria-label="审批流程"
         current={task.status === '待审批' ? 1 : -1} items={steps} />
-      <PcTable rowKey="id" className="pc-approval-history-table" pagination={false} scroll={{ x: 850 }}
+      <PcTable rowKey="id" className="pc-approval-history-table" bordered pagination={false} scroll={{ x: 850 }}
         columns={[
           ...columns([['person', '申请/审批人', 140], ['agent', '代理人', 110], ['name', '审批节点', 110], ['time', '审批时间', 170]]),
           { title: '审批状态', dataIndex: 'status', width: 100, render: (status) => <StatusTag value={status} /> },
