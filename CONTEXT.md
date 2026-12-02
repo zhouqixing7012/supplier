@@ -1,11 +1,12 @@
-# 当前：供应商筛选组件归位与全局依赖审计（2026-11-30）
+# 当前：移动端共享运行时适配层归位（2026-12-01）
 
-- 当前分支 `refactor/mobile-supplier-export-audit` 基于 PR #22 最新提交；依赖链为 PR #20 → #21 → #22 → 本轮。PR #20、#21、#22 均保持 Open / Draft，未合并，`main` 未修改。
-- 本轮将 `FilterView` 从 `src/pages/mobile-views.jsx` 迁入 `src/components/mobile/supplier-filter-view.jsx`，生产供应商页和组件库评分示例共用同一实现；枚举数据由页面通过 props 提供。
-- `supplier.js` 明确作为兼容出口；生产页面直接导入组件实现。其余页面级表单和流程组件暂不批量搬迁。
-- 完成 32 个移动组件文件的跨层依赖扫描，发现既有交互上下文、资源/存储桥接、页面规则和全局 CSS 依赖，并将分类与渐进治理顺序写入复用审计。
-- 修订 AGENTS.md 与 AI 开发手册：禁止新增页面层反向依赖；现有依赖作为历史债务登记并渐进迁移。
-- 本轮新增组件库筛选交互回归；完整构建和 Playwright 验收待 CI。
+- PR #23「供应商筛选组件归位与全局依赖审计」已完成第 64 轮 GitHub Actions 验收：生产构建、Chromium、移动规则/管理 API 单测均通过；Playwright **199/199 通过、0 失败**，测试证据 artifact ID 为 `15397859691`。记录：[CI run 46461956727](https://github.com/zhouqixing7012/supplier/actions/runs/46461956727)。
+- 当前工作分支 `refactor/mobile-runtime-adapters` 基于 PR #23 的 `refactor/mobile-supplier-export-audit`，依赖链为 PR #20 → #21 → #22 → #23 → 本轮 PR #24。
+- 新增 `src/runtime/mobile-prototype-runtime.js`，集中提供 `mobileAsset`、`mobileStorage`、路由及嵌入原型环境适配；`src/pages/mobile-prototype-runtime.js` 保留兼容 re-export，不改变旧页面导入接口。
+- `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 和 `attachment-session.js` 改为直接依赖中立 runtime，不再从 `src/pages/` 导入资源/存储桥接。
+- 移动端回归脚本新增边界检查：兼容门面与 runtime 导出一致，并禁止组件目录重新依赖旧 pages runtime 路径。
+- 同步更新 ARCHITECTURE、AGENTS、AI 开发手册和组件复用审计。PR #24 的 GitHub Actions 第 65 轮已全部通过：生产构建、Chromium、移动规则/管理 API 单测通过，Playwright **199/199 通过、0 失败**；证据 artifact ID `15457300716`，记录：[CI run 46584366684](https://github.com/zhouqixing7012/supplier/actions/runs/46584366684)。Vercel Preview 也已部署成功。
+- PR #20～#23 仍保持 Open / Draft，未合并；本轮继续保持独立 Draft PR，不修改 `main`。
 
 ## 以下为此前记录
 

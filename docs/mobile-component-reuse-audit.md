@@ -174,14 +174,25 @@
 |---|---|---|
 | 预览宿主 | `catalog.jsx`、`supplier-examples.jsx`、`transaction-examples.jsx` 使用页面数据、规则或交互上下文 | 属于组件库预览层，可显式注入；不得把这些依赖扩散到生产组件实现 |
 | 交互上下文 | `address.jsx` 使用 `useDirtyForm`；`dialogs.jsx` 使用 `useBackLayer`、`runMotion`、`useOverlayExit`；`navigation.jsx`、`pickers.jsx` 使用 `runMotion` | 后续迁移到 page-neutral runtime/context，或由页面通过 props 注入 |
-| 资源与存储桥接 | `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 使用 `mobileAsset`；`attachment-session.js` 使用 `mobileStorage` | 从页面运行时抽到中立的 asset/storage adapter |
+| 资源与存储桥接 | `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 和 `attachment-session.js` | `mobileAsset`、`mobileStorage` 已迁入 `src/runtime/mobile-prototype-runtime.js`；页面旧路径只保留兼容 re-export |
 | 业务规则与页面适配 | `rating-workspace.jsx` 依赖页面会话/表单上下文；`supplier-summary.jsx` 依赖 `MotionPresence` 和页面规则 | 先拆分纯业务规则与 UI adapter，再迁移组件 |
 | 样式桥接 | `styles.js` 引入页面目录中的全局 CSS | 暂时保留全局样式入口，后续按组件样式归属逐步迁移 |
 
-这些是历史结构债务，不是新组件可以照搬的模式。本轮将 `FilterView` 迁为无页面依赖的受控数据组件；其他依赖不做批量修改，以免同时改变交互上下文和视觉行为。
+这些是历史结构债务，不是新组件可以照搬的模式。`FilterView` 已迁为无页面依赖的受控数据组件；资源与存储桥接也已迁至中立 runtime。交互上下文、动效和业务适配仍按独立切片渐进治理，避免同时改变交互与视觉行为。
 
 ### 后续治理顺序
 
-1. 把资源、存储、动效、弹层、未保存保护和系统返回等共享能力迁到中立 runtime/context 模块。
+1. 资源与存储桥接已迁到中立 runtime；下一步继续将动效、弹层、未保存保护和系统返回等共享能力迁到 runtime/context 模块。
 2. 再处理 `rating-workspace.jsx`、`supplier-summary.jsx` 等仍有页面规则依赖的组件。
 3. 最后逐步迁移 `ChangeComparison`、`Approval`、`RegistrationPreview` 等页面组合；完整页面和表单流程继续留在 pages，直到其 Controller 与 UI 边界清晰。
+
+
+## 11. 共享运行时资源与存储适配层归位（2026-12-01）
+
+- 新增 `src/runtime/mobile-prototype-runtime.js`，集中提供 `mobileAsset`、`mobileStorage`、原型路由读取、嵌入实例路由更新及运行环境标识。
+- `src/pages/mobile-prototype-runtime.js` 改为兼容门面，只 re-export runtime API；保留现有页面调用路径，避免一次性改动页面和原型导图宿主。
+- `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 直接从中立 runtime 获取资源路径；`attachment-session.js` 直接获取存储适配。
+- 这轮不改变资源路径回退规则、嵌入实例内存存储隔离、localStorage 使用方式或任何 UI/CSS。
+- `tests/mobile.interaction.mjs` 增加架构边界断言：pages 兼容门面导出与 runtime 一致，组件目录不得重新导入 `pages/mobile-prototype-runtime.js`。
+- 前序 PR #23 的 CI run [46461956727](https://github.com/zhouqixing7012/supplier/actions/runs/46461956727) 已通过 199/199；本轮 PR #24 的 CI run [46584366684](https://github.com/zhouqixing7012/supplier/actions/runs/46584366684) 也通过 199/199，生产构建、Chromium、规则/API 单测和证据上传全部成功，artifact ID `15457300716`。
+

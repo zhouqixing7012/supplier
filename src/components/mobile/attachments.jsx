@@ -1,4 +1,4 @@
-import { mobileAsset } from '../../pages/mobile-prototype-runtime.js';
+import { mobileAsset } from '../../runtime/mobile-prototype-runtime.js';
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Camera, HelpCircle, Paperclip, Plus, X } from 'lucide-react';
 import { attachmentFiles, attachmentName, rememberAttachment } from './attachment-session.js';

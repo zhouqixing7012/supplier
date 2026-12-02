@@ -17,6 +17,7 @@
 - `src/pages/mobile-portal-pricing.jsx`：报价与价税详情、整单提交和只读结果；`usePricingLineEditorController` 管理明细草稿、价税计算、保存、未保存保护和系统返回；展示位于 `src/components/mobile/pricing-line-editor.jsx`，税率字段位于 `quote-rate-field.jsx`。
 - `src/pages/mobile-portal-pricing.js`：十进制分数价税计算、数值检查及剩余时间展示；计算规则由mobile-prd.md维护。
 - `src/pages/mobile-portal-files.jsx`：门户表格文件选择、替换及确认移除；mobile-portal-files.js维护格式检查，复用会话附件存储。
+- `src/runtime/mobile-prototype-runtime.js`：移动原型的资源路径、嵌入实例存储与运行环境适配；`src/pages/mobile-prototype-runtime.js` 仅作为旧页面导入的兼容 re-export。
 - `src/components/mobile/`：移动端通用组件、语义变量及共享样式入口。业务页面与组件库预览共用 `index.js`，供应商业务组合从 `supplier.js` 提供统一导出。
 - `src/pages/mobile-ui.jsx`：将供应商状态、注册步骤、业务字段和查询条件适配到公共组件。
 - `src/mobile-components-entry.jsx`：独立组件库预览入口，通用控件示例在 `catalog.jsx` 维护，业务组件示例在 `supplier-examples.jsx` 维护；账户安全与采购明细 Controller 均由入口包装后注入示例槽位。

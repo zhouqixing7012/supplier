@@ -1,4 +1,4 @@
-import { mobileStorage } from '../../pages/mobile-prototype-runtime.js';
+import { mobileStorage } from '../../runtime/mobile-prototype-runtime.js';
 // 会话样本标识也支持本地HTTP预览，仍使用浏览器随机源。
 export function createSessionId() {
   if (crypto.randomUUID) return crypto.randomUUID();

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CalendarDays, Check, ChevronDown, ChevronRight, HelpCircle, Eye, EyeOff, X } from 'lucide-react';
-import { mobileAsset } from '../../pages/mobile-prototype-runtime.js';
+import { mobileAsset } from '../../runtime/mobile-prototype-runtime.js';
 import { Overlay } from './dialogs.jsx';
 import { DateSheet, OptionSheet } from './pickers.jsx';
 
