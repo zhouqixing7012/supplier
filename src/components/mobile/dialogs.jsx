@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Check } from 'lucide-react';
-import { useBackLayer } from '../../pages/mobile-context.js';
+import { useBackLayer } from '../../runtime/mobile-interaction-context.js';
 import { runMotion, useOverlayExit } from '../../runtime/mobile-motion.jsx';
 
 export function Overlay({ children, label = '选择', onClose: closeOriginal, sheet = false }) {

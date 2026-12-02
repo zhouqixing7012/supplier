@@ -1,12 +1,13 @@
-import React, { useContext, useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Confirm } from '../components/mobile/dialogs.jsx';
 import { attachmentFiles } from '../components/mobile/attachment-session.js';
 
 import { runMotion, reducedMotion } from './mobile-motion.jsx';
 import { swipeTarget, captureScrollPositions, restoreScrollPositions } from './mobile-motion.js';
 
-import { InteractionContext } from './mobile-context.js';
+import { InteractionContext } from '../runtime/mobile-interaction-context.js';
 export { useBackLayer } from './mobile-context.js';
+export { useDirtyForm, useInteraction } from '../runtime/mobile-interaction-context.js';
 export { attachmentFiles, attachmentName, createSessionId, rememberAttachment } from '../components/mobile/attachment-session.js';
 export function InteractionProvider({ children }) {
   const forms = useRef(new Map());
@@ -27,17 +28,6 @@ export function InteractionProvider({ children }) {
   }, []);
   return <InteractionContext.Provider value={value}>{children}{pending && <Confirm unsaved text="本次修改尚未保存，离开后将丢失。" cancelLabel="继续编辑" confirmLabel="放弃修改" onCancel={() => setPending(null)} onConfirm={() => { clean(pending.id); const action = pending.action; setPending(null); action(); }} />}</InteractionContext.Provider>;
 }
-export const useInteraction = () => useContext(InteractionContext);
-export function useDirtyForm(data, active = true) {
-  const context = useInteraction();
-  const id = useId();
-  const serialized = JSON.stringify(data);
-  const old = context.forms.current.get(id);
-  context.forms.current.set(id, { initial: !old || !old.active ? serialized : old.initial, value: serialized, active });
-  useEffect(() => () => context.forms.current.delete(id), [context.forms, id]);
-  return { accept: () => context.clean(id), leave: action => context.request(action, id) };
-}
-
 // 隐藏时保留底部留白，停止滚动或回看前面的记录时恢复入口。
 export function useScrollAway(enabled) {
   const [hidden, setHidden] = useState(false);

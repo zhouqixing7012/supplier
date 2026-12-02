@@ -1,12 +1,14 @@
-# 当前：移动端通用动效与交互上下文解耦（2026-12-01）
+# 当前：移动端交互上下文 hooks 归位（2026-12-01）
 
 - PR #24 最新文档提交 `7b4bff4` 已通过第 66 轮 CI：生产构建、Chromium、移动规则/API 单测、Playwright **199/199**、证据上传全部成功；artifact ID `15455764394`。记录：[CI run 46585188538](https://github.com/zhouqixing7012/supplier/actions/runs/46585188538)。
-- PR #25 当前提交 `4e918b9` 已通过第 68 轮 CI：生产构建、Chromium、移动规则/API 单测（16 项）、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15457771803`。Vercel Preview 部署成功。记录：[CI run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)。
+- PR #25 最新代码提交 `4e918b9` 已通过第 68 轮 CI：生产构建、Chromium、移动规则/API 单测（16 项）、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15457771803`。Vercel Preview 部署成功。记录：[CI run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)。
 - 第 67 轮唯一失败来自筛选图标尺寸断言读取时机早于图片解码和退出动效完成；已在测试中等待 `img.decode()` 与动效副本退出后再断言，未修改筛选图标、动效参数或产品行为；第 68 轮回归通过。
-- 当前分支 `refactor/mobile-motion-runtime`，PR #25 基于 PR #24 分支 `refactor/mobile-runtime-adapters`；PR #20 → #25 均保持 Open / Draft，未合并 `main`。
-- PR #25 将通用动效 hooks/组件、滑动阈值、动效优先级和滚动位置辅助迁入 `src/runtime/mobile-motion.*`；页面专属 `managementRoutes`、`routeMotion` 留在 pages，旧路径保留兼容出口。
-- 下一步：把 `InteractionContext`、`useBackLayer`、`useDirtyForm` 迁入中立 runtime context；`InteractionProvider`、未保存确认 UI、滑动区、焦点隔离等页面编排仍留在 `src/pages/mobile-interaction.jsx`。组件直接依赖 runtime，页面旧导入路径保留兼容。
-- PR #25 的 CI 验收结果与失败定位已同步回 PR 描述和审计文档；下一轮 context 迁移单独建立 Draft PR，不合并 `main`。
+- 当前工作分支 `refactor/mobile-interaction-context` 基于 PR #25 分支 `refactor/mobile-motion-runtime`，依赖链为 PR #20 → #21 → #22 → #23 → #24 → #25 → 本轮 PR #26。
+- 新增 `src/runtime/mobile-interaction-context.js`，承载唯一 Context 对象及 `useInteraction`、`useDirtyForm`、`useBackLayer` hooks；`src/pages/mobile-context.js` 保留兼容 re-export。
+- `src/pages/mobile-interaction.jsx` 的 Provider 直接使用 runtime Context，继续负责未保存确认 UI、beforeunload、附件清理、手势、系统返回和焦点隔离；同时保留原页面 hooks 导出。
+- `address.jsx`、`dialogs.jsx` 改为直接依赖 runtime hooks；`rating-workspace.jsx` 同步移除 `mobile-interaction.jsx`、`mobile-ui.jsx` 页面依赖，直接使用 runtime 的 `useDirtyForm`、`attachment-session.js` 的 `createSessionId` 和组件库 `Field`/`SearchBox`。自动化回归增加 Context 身份、兼容出口和组件依赖边界检查。
+- 组件库预览宿主 `catalog.jsx`、`transaction-examples.jsx` 保留必要的页面交互适配；自动化边界检查仅对这两个预览文件设置明确例外，生产组件仍必须 page-neutral。
+- PR #26 最新提交 `72a1672` 已通过第 74 轮 CI：生产构建、Chromium、16 项规则/API 单测、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15465884349`，Vercel Preview 部署成功。记录：[CI run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)。PR #20～#26 均保持 Open / Draft，未合并 `main`。
 
 ## 以下为此前记录
 
