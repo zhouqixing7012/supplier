@@ -6,18 +6,19 @@ import { regionData } from './registration-regions.js';
 import { createMobileMockApi } from '../api/mobile/index.js';
 import { createSessionId } from './mobile-interaction.jsx';
 import React, { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Check, Send, ClipboardPenLine, Landmark, Download, Filter, Plus, Search, Signal, Wifi, Battery, X } from 'lucide-react';
+import { Check, Send, ClipboardPenLine, Download, Plus, Signal, Wifi, Battery } from 'lucide-react';
 import { Field, RegistrationSteps, ScreenshotTip, SearchBox } from './mobile-ui.jsx';
 import { BankCard, BankFields, BasicFields, ContactFields, InviteForm, PermissionForm, ReferenceList } from './mobile-forms.jsx';
 import { blankBank } from './mobile-form-rules.js';
 import { filledBasic } from '../api/mobile/mock-registration-fixture.js';
 import { focusFormError } from '../components/mobile/validation.js';
 import { Approval } from './mobile-approval-view.jsx';
-import { SupplierDetail, PermissionCard, RatingList } from './mobile-supplier-detail.jsx';
+import { SupplierDetail, PermissionCard } from './mobile-supplier-detail.jsx';
 import { BankApplication, FilterView, SupplierList } from './mobile-views.jsx';
 import { exampleBank, screenshotScenes, supplierTypes } from './mobile-data.js';
-import { BankApplicationForm, RatingEditor, RatingOperations, RatingWorkspace, ratingDetailDemo } from './mobile-workflows.jsx';
-import { InteractionProvider, SwipeArea, useInteraction, useBackLayer, usePageIsolation, attachmentName } from './mobile-interaction.jsx';
+import { BankApplicationForm, RatingOperations, ratingDetailDemo } from './mobile-workflows.jsx';
+import { RatingEditor, RatingWorkspace } from '../components/mobile/rating-workspace.jsx';
+import { InteractionProvider, SwipeArea, useInteraction, useBackLayer, usePageIsolation } from './mobile-interaction.jsx';
 import { SupplierExport } from './mobile-export.jsx';
 import { supplierListActions, canChangeSupplier, canRateSupplier, canReinviteSupplier, canInviteHistoricalSupplier } from './mobile-rules.js';
 import { mockSupplierUser } from './mock-supplier-access.js';
@@ -449,7 +450,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
             {batch ? '取消批量操作' : '批量操作'}
           </button>
         } />
-        <SupplierList filtered={!!search || supplierFilterCount > 0} suppliers={visibleSuppliers} mine={mine} batch={batch && canBatchOperate} checked={checked} setChecked={setChecked} admin={adminScene} currentInviter={currentInviter} copyFeedback={shot ? undefined : notify} onDetail={s => pick(s, 'detail')} onBank={s => pick(s, 'bank')} onMore={(s, approval) => { listReturn.current = mine ? 'mine' : 'query'; select(s.id); approval === 'permissions' ? go('permissions') : approval ? go('detail-approval') : setSheet('more'); }} onInviter={s => pick(s, 'inviter')} onScore={startScore} onReinvite={s => { if (canReinviteSupplier(s)) pick(s, 'invite-again'); }} onEdit={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).editDraft) pick(s, 'register-edit'); }} onEditAll={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).editAll) pick(s, 'register-edit-all'); }} onDelete={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).delete) setConfirm({ type: 'delete', ids: [s.id], text: '确认删除供应商「' + s.name + '」？删除后原有信息全部作废。' }); }} />
+        <SupplierList filtered={!!search || supplierFilterCount > 0} suppliers={visibleSuppliers} mine={mine} batch={batch && canBatchOperate} checked={checked} setChecked={setChecked} currentInviter={currentInviter} historical={!!shot} copyFeedback={shot ? undefined : notify} onDetail={s => pick(s, 'detail')} onBank={s => pick(s, 'bank')} onMore={(s, approval) => { listReturn.current = mine ? 'mine' : 'query'; select(s.id); approval === 'permissions' ? go('permissions') : approval ? go('detail-approval') : setSheet('more'); }} onInviter={s => pick(s, 'inviter')} onScore={startScore} onReinvite={s => { if (canReinviteSupplier(s)) pick(s, 'invite-again'); }} onEdit={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).editDraft) pick(s, 'register-edit'); }} onEditAll={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).editAll) pick(s, 'register-edit-all'); }} onDelete={s => { if (supplierListActions(s, { mine, inviter: currentInviter }).delete) setConfirm({ type: 'delete', ids: [s.id], text: '确认删除供应商「' + s.name + '」？删除后原有信息全部作废。' }); }} />
         {shot && showRegistrationActions && <div className="m-fab-group">
           <div id={addMenuId} className="m-fab-menu" data-open={expanded} inert={!expanded} aria-hidden={!expanded || undefined}>
             <button type="button" onClick={() => go('invite')}><span className="m-invite-entry-icon"><Send aria-hidden="true" /></span>邀请注册</button>
@@ -472,7 +473,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
         active={changePreviewTab} onTabChange={setChangePreviewTab} onPreview={preview} />
       <Actions items={[{ label: '查看审批', onClick: () => go('approval') }]} />
     </> : <Section title="资料变更对比" collapsible={false}><Empty text="暂无待查看的资料变更" /></Section>)}
-    {scene.startsWith('detail') && <SupplierDetail supplier={supplier} approvalActions={approvalActions} historicalDemo={historicalDemo} onHistoricalInvite={historicalDemo && canInviteHistoricalSupplier(supplier, currentInviter) ? () => go('invite-historical') : undefined} initialTab={/^[0-8]$/.test(mapParams.tab) ? Number(mapParams.tab) : scene === 'detail-bank' ? 3 : ['detail-approval', 'detail-approval-empty'].includes(scene) ? 7 : scene === 'detail-ratings' ? 8 : 0} approvalEmpty={scene === 'detail-approval-empty'} onPreview={preview} ratings={ratings} onScore={addDetailRating} onRatingOpen={openDetailRating} />}
+    {scene.startsWith('detail') && <SupplierDetail supplier={supplier} approvalActions={approvalActions} historicalDemo={historicalDemo} onHistoricalInvite={historicalDemo && canInviteHistoricalSupplier(supplier, currentInviter) ? () => go('invite-historical') : undefined} initialTab={/^[0-8]$/.test(mapParams.tab) ? Number(mapParams.tab) : scene === 'detail-bank' ? 3 : ['detail-approval', 'detail-approval-empty'].includes(scene) ? 7 : scene === 'detail-ratings' ? 8 : 0} approvalEmpty={scene === 'detail-approval-empty'} onPreview={preview} ratings={ratings} currentUser={mockSupplierUser} onScore={addDetailRating} onRatingOpen={openDetailRating} />}
     {scene === 'registration-approval-demo' && mapParams.map && <RegistrationApprovalDemo api={api.management.registrationApproval} sampleId={mapParams.record} onPreview={preview} />}
     {scene.startsWith('approval') && <Approval actions={approvalActions} type={supplier.pendingInformation ? '资料变更' : '注册'} supplier={shot ? { ...supplier, name: '北京初然文化传媒有限公司827583' } : supplier} history={scene === 'approval-history'} number={shot?.time === '194516' ? 'SUP202610140006' : 'SUP202610140004'} showSupplier={!shot || shot.time !== '194516'} onPreview={preview} />}
     {['bank', 'bank-tip'].includes(scene) && <>
@@ -529,7 +530,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     {['address', 'region'].includes(scene) && <AddressForm regions={regionData} initial={shot ? '云南省/保山市/龙陵县 个哈哈哈哈' : basic.address} startRegion={scene === 'region'} onConfirm={v => { setBasic({ ...basic, address: v }); go('register'); }} />}
     {registerBankPicker && <div className="m-fullscreen-panel"><Header title={portalRegistration ? (editingBank < 0 ? '添加银行账户' : '修改银行账户') : '供应商管理平台'} onBack={() => window.dispatchEvent(new CustomEvent('mobile-close-register-bank'))} /><BankFields layout="stacked" onCancel={() => setRegisterBankPicker(false)} bank={registerBankForm} setBank={setRegisterBankForm} company={basic.type === supplierTypes[0]} /><Actions items={[{ label: '添加', onClick: saveRegisterBank }]} /></div>}
     {['ratings', 'my-ratings'].includes(scene) && <RatingWorkspace queryRatings={management.queryRatings} savedView={views[scene]} listView={views[scene].list ??= {}} onViewChange={value => { views[scene] = { ...views[scene], ...value }; }} historical={!!shot} mine={scene === 'my-ratings'} filters={filters} go={go} onOpen={(record, readOnly) => openRating(record, readOnly, scene)} onAdd={() => addRating(scene)} />}
-    {['rating-edit', 'rating-detail'].includes(scene) && (scene === 'rating-detail' && !activeRating ? <><Empty text="未选择评分记录，请返回列表重新选择" /></> : <RatingEditor record={activeRating} supplier={activeRating ? suppliers.find(x => x.name === activeRating.name) || { name: activeRating.name, type: '', status: '', inviter: '', date: '', mode: '' } : supplier} readOnly={scene === 'rating-detail'} notify={notify} onSave={saveRating} />)}
+    {['rating-edit', 'rating-detail'].includes(scene) && (scene === 'rating-detail' && !activeRating ? <><Empty text="未选择评分记录，请返回列表重新选择" /></> : <RatingEditor record={activeRating} supplier={activeRating ? suppliers.find(x => x.name === activeRating.name) || { name: activeRating.name, type: '', status: '', inviter: '', date: '', mode: '' } : supplier} readOnly={scene === 'rating-detail'} notify={notify} currentUser={mockSupplierUser} onSave={saveRating} />)}
     {['rating-filter', 'department'].includes(scene) && <FilterView rating mine={filters.return === 'my-ratings'} initial={filters} onApply={returnFromRatingFilter} />}
     {scene === 'rating-ops' && <RatingOperations queryRecords={management.queryRatingOperations} historical={!!shot} />}
     {scene === 'bank-application' && <div className="m-bank-notice-stage"><BankApplication onApply={() => { management.clearBankApplication(); go('bank-application-form'); }} />{bankApplication && <button className="m-preview-edit" onClick={() => go('bank-application-form')}>查看本次申请</button>}</div>}

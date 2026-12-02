@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createMockManagement } from '../src/api/mobile/mock-management.js';
+import { createMockManagement, ratingDetailDemo } from '../src/api/mobile/mock-management.js';
 import { mockSupplierUser, mockSupplierViewer } from '../src/pages/mock-supplier-access.js';
 import { canViewSupplier } from '../src/pages/supplier-list-access.js';
 
@@ -122,4 +122,29 @@ test('受邀人完成账户注册和资料提交后可查看结果', () => {
   assert.equal(api.getSnapshot().registrationResult.account, 'mock-user');
   assert.equal(api.getSnapshot().registrationDraft, null);
   assert.equal(api.getSupplier(target.id).status, '审批中');
+});
+
+
+test('评分 API 允许本人修改已评分记录，更新评分时间并保留评分人身份', () => {
+  const api = createMockManagement();
+  const original = api.getSnapshot().ratings.find(record => record.id === ratingDetailDemo.id);
+  const result = api.saveRating({ ...original, content: '本人修改后的合作事项' });
+  assert.deepEqual(result, { id: original.id });
+  const updated = api.getSnapshot().ratings.find(record => record.id === original.id);
+  assert.equal(updated.content, '本人修改后的合作事项');
+  assert.equal(updated.person, mockSupplierUser.name);
+  assert.equal(updated.personCode, mockSupplierUser.userCode);
+  assert.notEqual(updated.rated, original.rated);
+  const tampered = api.saveRating({ ...updated, person: '李雨思', personCode: 'OTHER-CODE' });
+  assert.equal(tampered.error, '评分人信息不可修改');
+  assert.equal(api.getSnapshot().ratings.find(record => record.id === original.id).person, mockSupplierUser.name);
+});
+
+test('评分 API 拒绝修改其他评分人已提交的记录', () => {
+  const otherRecord = { ...ratingDetailDemo, id: 'other-rated-demo', person: '李雨思', personCode: 'OTHER-CODE' };
+  const api = createMockManagement({ ratingRecords: [otherRecord] });
+  const before = api.getSnapshot();
+  const result = api.saveRating({ ...otherRecord, comment: '不应保存的修改' });
+  assert.equal(result.error, '仅评分人本人可修改已提交的评分');
+  assert.equal(api.getSnapshot(), before);
 });

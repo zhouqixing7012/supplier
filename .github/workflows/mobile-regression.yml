@@ -45,6 +45,9 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
+      - name: Run mobile rules and management unit tests
+        run: node --test tests/mobile-rules.test.mjs tests/mobile-mock-management.test.mjs
+
       - name: Run mobile interaction suite
         run: npm run test:mobile
 

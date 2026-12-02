@@ -1,10 +1,11 @@
 import { usePanelState } from './mobile-motion.jsx';
-import { Actions, AttachmentLink, BusinessCard, BusinessCardBody, PickerHeading, ReferencePicker, CardActions, RecordCard, RecordCollection, Confirm, DateSheet, FullscreenPanel, OptionSheet, Overlay, Row, Section, UploadField } from '../components/mobile/index.js';
+import { Actions, AttachmentLink, BusinessCard, BusinessCardBody, PickerHeading, ReferencePicker, CardActions, RecordCard, RecordCollection, Confirm, DateSheet, FullscreenPanel, Overlay, Row, Section, UploadField } from '../components/mobile/index.js';
 import React, { useEffect, useRef, useState } from 'react';
 import { QualificationInfo } from './mobile-qualifications.jsx';
-import { ChangeTag, Field } from './mobile-ui.jsx';
+import { ChangeTag } from '../components/mobile/supplier-primitives.jsx';
+import { Field } from './mobile-ui.jsx';
 import { bankNames, bankDirectory, branches, people, permissionGroups, supplierTypes } from './mobile-data.js';
-import { createSessionId, useDirtyForm, useBackLayer, attachmentFiles, attachmentName } from './mobile-interaction.jsx';
+import { createSessionId, useDirtyForm, useBackLayer } from './mobile-interaction.jsx';
 import { fieldIssue, focusFormError } from '../components/mobile/validation.js';
 import {
   defaultSupplierCountry, withAccountBank, restoreBankDirectoryFields,

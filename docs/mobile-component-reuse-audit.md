@@ -1,6 +1,6 @@
 # 移动端页面组件复用审计
 
-> 本报告基于 PR #14～#16 所在的连续工作分支，对代表性移动端业务页面的实际 JSX 调用进行只读核对。检查重点是页面是否真正复用公共组件，而不是组件是否仅出现在组件库展示页。本文不代表对仓库所有页面、所有历史截图状态和所有 CSS 选择器完成了穷举。
+> 原始审计基于 PR #14～#16 的连续工作分支。本次复核以 `main@d854b842e2f476b80a6dd9187becbe3380b4a8be` 为基线，重新检查真实 JSX 调用，并补看门户任务列表、组件入口和示例。检查重点是页面是否真正复用公共组件，而不是组件是否仅出现在组件库展示页。本文仍不是对仓库所有页面、所有历史截图状态和所有 CSS 选择器的穷举。
 
 ## 1. 审计范围与判断标准
 
@@ -13,6 +13,9 @@
 - `src/pages/mobile-bank-change-view.jsx`：银行变更对比。
 - `src/pages/mobile-approval-view.jsx`：审批进度和审批历史。
 - `src/pages/mobile-portal.jsx`：门户工作台、资料维护、旅行单据上传和账户设置。
+- `src/pages/mobile-portal-tasks.jsx`：门户询价与价税任务列表、筛选和卡片操作。
+- `src/components/mobile/supplier-summary.jsx`、`supplier-primitives.jsx`、`supplier.js`：供应商业务组件的实际实现与统一出口。
+- `src/components/mobile/catalog.jsx`、`supplier-examples.jsx`：组件库示例与业务组件示例。
 - `src/pages/mobile-portal-pricing.jsx`：询价与采购订单详情。
 - `src/pages/mobile-views.jsx`：筛选视图适配。
 
@@ -66,8 +69,8 @@
 
 | 事项 | 当前依据 | 建议 | 优先级 |
 | --- | --- | --- | --- |
-| `RatingList` 的修改入口存在人员字段判断 | `mobile-supplier-detail.jsx` | 核实这是演示条件还是业务权限；若为真实规则，迁入领域规则层，不要成为评分卡片变体 | 中 |
-| `SupplierSummary` 历史模式从路由读取 | `supplier-summary.jsx` | 当前保留兼容；若未来需要跨页面独立预览，再考虑显式传入历史模式 | 低 |
+| `RatingList` 的修改入口按评分人身份控制 | `mobile-supplier-detail.jsx`、`mobile-rules.js` | 已改为注入当前用户并通过 `canEditRating` 判断；工号优先，兼容旧记录姓名，管理 API 同时校验修改权限 | 已处理 |
+| `SupplierSummary` 历史模式隐式依赖路由 | `supplier-summary.jsx` | 已在本次复核中改为显式 `historical` prop，由页面传入，并增加普通/历史模式回归 | 已处理 |
 | 门户旅行上传组件仅在门户流程内使用 | `mobile-portal.jsx` | 保持本地业务组件；跨页面复用出现后再提升 | 低 |
 | 询价 / 订单摘要结构相似 | `mobile-portal-pricing.jsx` | 先维持当前组合，不为单一页面提前抽象 | 低 |
 | `Field`、`UploadField` 没有通用 `disabled` 参数 | [组件状态契约](./mobile-component-contracts.md) | 有真实禁用场景时单独设计 API、视觉和测试，不要传入未知属性 | 中 |
@@ -80,4 +83,60 @@
 4. 当前最值得治理的是业务规则边界和少数历史模式，而不是再增加大量基础组件。
 5. 下一轮应优先验证公共组件的实际页面行为和自动化测试，而不是为了减少 JSX 行数继续拆分。
 
-**本轮审计没有修改业务代码。** 组件复用的判断以实际页面调用为准，组件展示页仅用于辅助验证；后续新增页面应先查找本审计中已确认的组件，再决定是否创建新实现。
+组件复用的判断以实际页面调用为准，组件展示页仅用于辅助验证；后续新增页面应先查找本审计中已确认的组件，再决定是否创建新实现。
+
+
+## 6. main 复核补充（2026-11-30）
+
+### 6.1 真实页面调用复核
+
+本次沿实际调用链再次确认：
+
+| 调用位置 | 实际复用 | 复核判断 |
+| --- | --- | --- |
+| `mobile-supplier.jsx` → `mobile-views.jsx` → `SupplierSummary` | `QueryList`、`SearchBox`、`FilterButton`、`AppliedFilters`、`FilterSummary`、`BatchActions`、`SupplierSummary` | 查询和我的邀请复用同一业务卡片；批量选择和权限仍由页面/规则层控制 |
+| `mobile-supplier-detail.jsx` | `Tabs`、`SwipeArea`、`Section`、`Row`、`RecordCollection`、`RecordCard`、`BusinessCard`、`BankCard`、`Approval` | 九个页签按信息类型组合；没有把所有详情记录强行收敛为同一种卡片 |
+| `mobile-forms.jsx` | `Field`、`Section`、`Row`、`UploadField`、`BusinessCard`、`CardActions`、`ReferencePicker` | 表单字段、只读行、上传、目录选择及卡片外壳均调用公共实现 |
+| `mobile-workflows.jsx` | `QueryList`、`BusinessCard`、`BusinessCardBody`、`Row`、`Field`、`Actions`、`CountTabs` | 评分和银行申请复用基础组件，星级评分保留领域交互 |
+| `mobile-bank-change-view.jsx`、`mobile-changes.jsx` | `ComparisonField`、`BusinessCard`、`AttachmentLink` | 前后值对比共享字段组件，分组和变更语义仍由各业务模块组织 |
+| `mobile-approval-view.jsx` | `Section`、`Row`、`Empty`、`StatusTag`、`MotionDetails` | 审批时间线和按单号聚合的历史折叠保留专属结构，未发现用普通记录卡替换的必要 |
+| `mobile-portal-tasks.jsx` | `QueryList`、`SearchBox`、`FilterButton`、`AppliedFilters`、`FilterSummary`、`Section`、`Row`、`CardActions` | 任务卡片虽使用页面修饰类，但字段、状态和操作容器已复用；目前只有该任务列表场景，不新增专用卡片组件 |
+| `mobile-portal-pricing.jsx` | `Section`、`Row`、`Field`、`AttachmentLink`、`MultiAttachmentField`、`Actions` | 询价/订单摘要继续使用基础组合；单页摘要不值得提前抽象 |
+| `mobile-portal.jsx` | `Section`、`Row`、`Tabs`、`RecordCollection`、`BankCard`、`RegistrationPreview`、`Overlay`、`Confirm` | 门户身份、入口网格和账户区保持页面语义；旅行上传保留独立异步状态机 |
+
+复核结论：在上述范围内，没有发现第二套完整复制的通用组件实现。页面中重复出现 `Row`、`Section`、`CardActions` 等属于有意组合，不应仅为了减少 JSX 标签数量再包一层组件。
+
+### 6.2 本次已处理的结构问题
+
+- `SupplierSummary` 原先直接调用 `readMobileRoute()` 判断历史截图模式，导致可复用业务组件隐式依赖全局路由。现改为显式接收 `historical` prop，由 `SupplierList` 从页面的 `shot` 状态传入；普通页面和组件库示例默认关闭。这样组件展示行为由调用方明确决定，历史截图表现保持不变。
+- 清理了本轮复核文件中确认未使用的导入：供应商入口、表单模块和门户模块。没有删除仍被页面调用的导出或业务逻辑。
+- 新增回归断言：历史截图模式下供应商卡片标题行不显示状态标签，普通「我的邀请」页面仍显示状态标签。
+- 评分修改权限改为统一的 `canEditRating` 规则：优先比较评分人和当前用户工号，兼容尚未保存工号的旧评分记录；详情卡片仅向本人显示「修改评分」，管理 API 拒绝修改他人已提交的评分并保护评分人身份。
+- `RatingList` 已从 `mobile-supplier-detail.jsx` 拆至 `components/mobile/supplier-rating.jsx`，展示层不再导入 `mobile-data.js` 或 `mobile-rules.js`；当前用户权限由详情页通过 `canEditRecord` 回调注入。评分列表 CSS 一并迁入 `supplier-rating.css`，并在评分示例中覆盖本人可修改、他人只读两种情况。
+- `PermissionCard` 已迁至 `components/mobile/supplier-permission-card.jsx`；纯展示的 `ChangeTag` 归入 `supplier-primitives.jsx`，银行卡片与旧页面继续通过兼容出口使用同一实现。
+
+### 6.3 仍需业务确认的事项
+
+| 事项 | 当前源码证据 | 需要确认的边界 | 本次处理 |
+| --- | --- | --- | --- |
+| 评分记录修改入口 | `RatingList` 通过注入的 `currentUser` 调用 `canEditRating`；管理 API 对已评分记录执行同一权限校验，并保护评分人身份字段 | 用户已确认供应商详情中本人已评分记录允许修改；其他评分人的记录只读。PRD 4.8.1 已补充详情页入口规则 | 已处理 |
+| 供应商业务组件出口 | `supplier.js` 统一导出业务组件；`RatingList` 与 `PermissionCard` 现由 `components/mobile` 实现，`SupplierDetail` 仍由页面模块实现 | 两个独立卡片组件已归位，页面与组件库预览复用同一实现；旧页面导出继续兼容。其余业务组件尚未全部物理迁入目录 | 逐个迁移、保持单一实现；先选依赖简单且职责稳定的组件，不做目录级搬迁 |
+
+### 6.4 暂不继续抽象的结构
+
+- `TravelBillUploadEntry` 负责多文件选择、API 上传中状态、成功/失败反馈和文件名列表，与本地附件字段不是同一职责。
+- `ApprovalTimeline` / `ApprovalHistory` 具有审批节点、审批单号分组和独立折叠语义。
+- `mobile-portal-tasks.jsx` 的任务卡片和 `mobile-portal-pricing.jsx` 的摘要目前都由已有基础组件组合，尚无第二个同职责场景支撑新的业务组件。
+- `SupplierSummary` 保留独立的 `.m-supplier-card`，其查询/邀请字段差异、批量选择、长按复制和更多操作并不等于普通 `BusinessCard`。
+
+### 6.5 本轮结论
+
+本轮优先治理了可确认的隐藏路由依赖、死导入、评分编辑权限和两个业务卡片组件的物理归位；`RatingList` 保持纯展示，权限由调用方注入，`PermissionCard` 只负责展示与回调，不持有流程草稿。后续继续按职责稳定、依赖清晰的组件逐个迁移，不以减少文件行数或目录整齐作为目标。
+
+
+## 7. 本轮继续迁移：评分工作台与编辑器
+
+- 将 `RatingWorkspace`、`RatingEditor`、评分维度与半星交互实现从 `pages/mobile-workflows.jsx` 迁入 `components/mobile/rating-workspace.jsx`，使供应商详情评分列表、评分工作台和评分编辑器集中在组件目录。
+- 生产页面改为直接从组件实现模块导入评分工作台与编辑器；`mobile-workflows.jsx` 保留兼容性再导出，`supplier.js` 统一出口同步指向组件目录。
+- 评分运维记录和银行信息申请继续留在 `mobile-workflows.jsx`，因为它们是页面流程，不与评分卡片/评分编辑器共享职责。
+- 组件模块仍复用现有表单字段、供应商身份卡、页面交互钩子和管理 API；本次只移动实现，不改变评分业务规则、权限、数据结构和视觉样式。

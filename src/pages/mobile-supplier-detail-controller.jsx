@@ -92,7 +92,8 @@ export function useSupplierDetailController({
   }
 
   function saveRating(record) {
-    management.saveRating(record);
+    const result = management.saveRating(record);
+    if (result.error) return notify(result.error);
     notify('演示评分已保存');
     go(ratingReturn);
   }

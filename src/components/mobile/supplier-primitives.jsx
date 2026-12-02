@@ -19,6 +19,12 @@ const statusTone = {
   '驳回': 'danger',
 };
 
+export function ChangeTag({ value }) {
+  if (!value) return null;
+  const tone = value.includes('删除') ? 'danger' : /修改|变更/.test(value) ? 'warning' : 'info';
+  return <StatusBadge tone={tone} label={'变更状态：' + value}>{value}</StatusBadge>;
+}
+
 export function StatusTag({ value }) {
   return value ? <StatusBadge tone={statusTone[value]}>{value}</StatusBadge> : <span>—</span>;
 }

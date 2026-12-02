@@ -24,7 +24,7 @@
 | 地址、目录 | `AddressForm`、`ReferencePicker` | 地址读取调用方的省、市、区县目录 `regions`，通过 `sheet` 以半屏形式打开，保留分级搜索、详细地址、旧草稿回显及离开确认。目录支持卡片字段、搜索前空态、即时选择和选中后确认。 |
 | 前后值对比 | `ComparisonField` | 调用方传入字段名、当前值、上一值和变更标记。当前值在上，原值在下。银行维护与供应商资料变更共用。 |
 
-页面适配集中在 [mobile-ui.jsx](../src/pages/mobile-ui.jsx)，负责注册步骤、筛选字段名称及原型字段的键盘配置。供应商状态映射与供应商身份卡片由 [supplier-primitives.jsx](../src/components/mobile/supplier-primitives.jsx) 管理，并通过 [supplier.js](../src/components/mobile/supplier.js) 作为业务组件出口；`mobile-ui.jsx` 保留兼容导出，避免改动现有页面调用。
+页面适配集中在 [mobile-ui.jsx](../src/pages/mobile-ui.jsx)，负责注册步骤、筛选字段名称及原型字段的键盘配置。供应商状态映射、变更标签与供应商身份卡片由 [supplier-primitives.jsx](../src/components/mobile/supplier-primitives.jsx) 管理，并通过 [supplier.js](../src/components/mobile/supplier.js) 作为业务组件出口；`mobile-ui.jsx` 保留兼容导出，避免改动现有页面调用。
 
 ## 表单模块边界
 
@@ -46,15 +46,15 @@
 
 ## 供应商业务组件
 
-业务组件通过 [supplier.js](../src/components/mobile/supplier.js) 引用，预览复用原型页面中的实现。字段、审批和账户处理规则继续由各业务模块维护。
+业务组件通过 [supplier.js](../src/components/mobile/supplier.js) 引用，预览复用原型页面中的实现。字段、审批和账户处理规则继续由各业务模块维护。`RatingList` 已作为首个逐步归位的评分展示组件迁入 [supplier-rating.jsx](../src/components/mobile/supplier-rating.jsx)，页面通过 `canEditRecord` 注入编辑权限；`SupplierDetail` 仍由页面模块实现；`PermissionCard` 也已迁入 `supplier-permission-card.jsx`，并由 `supplier-primitives.jsx` 提供 `ChangeTag`。旧页面导出继续兼容，后续按实际调用逐个迁移。
 
 | 预览分组 | 已接入的组件 | 原型复用场景 |
 | --- | --- | --- |
-| 供应商列表 | `SupplierSummary` | 接收供应商 `s`、`mine`、`batch`、`checked`、`setChecked` 及操作回调；查询与我的邀请共用，保留状态驱动的操作权限、批量选择和长按复制。操作可见性由 `mobile-rules.js` 决定。 |
-| 供应商详情 | `SupplierDetail`、`SupplierIdentityCard`、`StatusTag`、`BasicFields`、`ContactFields`、`QualificationInfo` | `SupplierDetail` 独立维护于 `mobile-supplier-detail.jsx`；`SupplierIdentityCard` 与 `StatusTag` 由 `supplier-primitives.jsx` 提供，按注册、基本资料、联系人、银行、权限、财务 OU、黑名单、审批和评分拆分页签内容；保留个人供应商页签规则及左右滑动切换 |
-| 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | 注册、银行账户维护、权限回看与编辑 |
+| 供应商列表 | `SupplierSummary` | 接收供应商 `s`、`mine`、`batch`、`checked`、`setChecked`、显式 `historical` 及操作回调；查询与我的邀请共用，保留状态驱动的操作权限、批量选择和长按复制。历史截图模式由页面传入，不读取全局路由。操作可见性由 `mobile-rules.js` 决定。 |
+| 供应商详情 | `SupplierDetail`、`SupplierIdentityCard`、`StatusTag`、`ChangeTag`、`BasicFields`、`ContactFields`、`QualificationInfo` | `SupplierDetail` 独立维护于 `mobile-supplier-detail.jsx`；`SupplierIdentityCard` 与 `StatusTag` 由 `supplier-primitives.jsx` 提供，按注册、基本资料、联系人、银行、权限、财务 OU、黑名单、审批和评分拆分页签内容；保留个人供应商页签规则及左右滑动切换 |
+| 供应商资料 | `BankCard`、`BankFields`、`PermissionCard`、`PermissionForm` | `PermissionCard` 位于 `components/mobile/supplier-permission-card.jsx`；注册、银行账户维护、权限回看与编辑 |
 | 审批与预览 | `Approval`、`ChangeComparison`、`RegistrationPreview`、`AccountSecurityForm` | `Approval` 独立维护于 `src/pages/mobile-approval-view.jsx`；资料变更、审批、注册预览及门户修改密码或邮箱复用对应业务组件 |
-| 评分 | `RatingWorkspace`、`RatingEditor`、`FilterView` | 可切换状态、搜索和筛选，填写整星或半星、取消未保存修改，并查看只读评分。 |
+| 评分 | `RatingList`、`RatingWorkspace`、`RatingEditor`、`FilterView` | `RatingList` 位于 `components/mobile/supplier-rating.jsx`，通过 `entries`、`onOpen`、`onEdit` 和 `canEditRecord` 接收数据与回调；页面负责按当前评分人注入编辑权限。工作台可切换状态、搜索和筛选，编辑器支持整星或半星、取消未保存修改及只读查看。 |
 | 采购明细 | `QuoteRateField`、`PricingLineEditor` | 可操作询价资料的税率回填、报价附件与单条保存，以及价税拆分计算。 |
 | 批量操作 | `BatchActions`、`Checkbox`、`Confirm` | 可比较未选、单选、混选和全选，验证批量删除与变更邀请人的条件。 |
 
@@ -84,4 +84,9 @@ import { Field, Section } from '../components/mobile/index.js';
 
 `BankCard`、`PermissionCard`、`RatingList`、`RatingWorkspace`、`RatingOperations` 和 `BankChangeCard` 共用 `BusinessCard`。其中银行和权限卡片使用 `.m-record-heading`；评分卡片根据页面场景保留 `.m-record-heading` 或直接标题；银行变更对比卡片保留自己的对比内容结构，不强行添加普通字段容器。标题和业务内容由各自组件负责，外壳复用不意味着字段布局或业务状态需要统一。
 
-卡片内操作统一使用 `CardActions`。其 `split` 只控制首项操作的位置，不改变字重或主次层级；普通操作统一使用 14px、500 字重和至少 44px 的触控高度，危险操作通过 `m-action-danger` 表达。供应商列表的 `SupplierSummary` 保留独立的 `.m-supplier-card`，因为它包含查询/邀请字段差异、历史模式、批量选择、长按复制和更多操作菜单；它仍然复用 `CardActions`，不应为了外壳统一而改成普通业务卡片。
+卡片内操作统一使用 `CardActions`。其 `split` 只控制首项操作的位置，不改变字重或主次层级；普通操作统一使用 14px、500 字重和至少 44px 的触控高度，危险操作通过 `m-action-danger` 表达。供应商列表的 `SupplierSummary` 保留独立的 `.m-supplier-card`，因为它包含查询/邀请字段差异、历史模式、批量选择、长按复制和更多操作菜单；它仍然复用 `CardActions`，历史截图模式由调用方通过 `historical` 明确传入，不应为了外壳统一而改成普通业务卡片。
+
+
+### 评分业务组件实现位置
+
+`RatingList` 位于 `src/components/mobile/supplier-rating.jsx`；`RatingWorkspace` 与 `RatingEditor` 位于 `src/components/mobile/rating-workspace.jsx`。生产页面直接引用组件实现，`supplier.js` 保留统一兼容出口。评分运维记录仍属于页面工作流。

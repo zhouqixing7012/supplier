@@ -1,13 +1,17 @@
 import React, { useState } from 'react';
-import { AttachmentLink, BusinessCard, BusinessCardBody, CardActions, Empty, RecordCard, RecordCollection, Row, Section, Tabs } from '../components/mobile/index.js';
+import { AttachmentLink, RecordCard, RecordCollection, Row, Section, Tabs } from '../components/mobile/index.js';
 import { QualificationInfo } from './mobile-qualifications.jsx';
-import { ChangeTag, StatusTag, SupplierIdentityCard } from './mobile-ui.jsx';
+import { StatusTag, SupplierIdentityCard } from './mobile-ui.jsx';
 import { BankCard } from './mobile-forms.jsx';
 import { fieldsFor } from './mobile-form-schema.js';
-import { cooperation, supplierTypes } from './mobile-data.js';
+import { supplierTypes } from './mobile-data.js';
 import { SwipeArea } from './mobile-interaction.jsx';
-import { canRateSupplier, displayCertificateNumber, supplierAccount } from './mobile-rules.js';
+import { canEditRating, canRateSupplier, displayCertificateNumber, supplierAccount } from './mobile-rules.js';
+import { PermissionCard } from '../components/mobile/supplier-permission-card.jsx';
+import { RatingList } from '../components/mobile/supplier-rating.jsx';
 import { Approval } from './mobile-approval-view.jsx';
+
+export { PermissionCard, RatingList };
 
 function SupplierRegistrationTab({ supplier, registration, historicalAccount, onHistoricalInvite }) {
   return <Section title="注册信息" collapsible={false}>{registration.map(([label, value]) => <Row key={label} label={label}>{value || '—'}</Row>)}{historicalAccount && <><p className="m-input-note">历史手工导入供应商，如需生成供应商账号请先变更邀请人，由邀请人重新邀请注册。</p>{onHistoricalInvite && <div className="m-record-actions"><button type="button" onClick={onHistoricalInvite}>重新邀请注册账号</button></div>}{onHistoricalInvite && supplier.historicalInvite && <p className="m-input-note"><a href={'#/mobile/historical-account?map=1&historyDemo=1&invitation=' + encodeURIComponent(supplier.historicalInvite.token)}>打开本次演示注册链接</a></p>}</>}</Section>;
@@ -41,11 +45,11 @@ function SupplierApprovalTab({ supplier, approvalEmpty, approvalActions, onPrevi
   return <Approval supplier={supplier} actions={approvalActions} populated={!approvalEmpty} showSupplier={false} onPreview={onPreview} />;
 }
 
-function SupplierRatingsTab({ supplier, ratings, onScore, onRatingOpen }) {
-  return <>{canRateSupplier(supplier) && <div className="m-record-actions"><button onClick={onScore}>新增评分</button></div>}<RatingList entries={ratings.filter(x => x.name === supplier.name)} onOpen={record => onRatingOpen(record, true)} onEdit={record => onRatingOpen(record, false)} /></>;
+function SupplierRatingsTab({ supplier, ratings, onScore, onRatingOpen, currentUser }) {
+  return <>{canRateSupplier(supplier) && <div className="m-record-actions"><button onClick={onScore}>新增评分</button></div>}<RatingList entries={ratings.filter(x => x.name === supplier.name)} canEditRecord={record => canEditRating(record, currentUser)} onOpen={record => onRatingOpen(record, true)} onEdit={record => onRatingOpen(record, false)} /></>;
 }
 
-export function SupplierDetail({ supplier, initialTab = 0, approvalEmpty = false, approvalActions, onPreview, ratings = [], onScore, onRatingOpen, onHistoricalInvite, historicalDemo = false }) {
+export function SupplierDetail({ supplier, initialTab = 0, approvalEmpty = false, approvalActions, onPreview, ratings = [], onScore, onRatingOpen, onHistoricalInvite, historicalDemo = false, currentUser = null }) {
   const personal = supplier.type === supplierTypes[1];
   const [requestedTab, setTab] = useState(initialTab);
   const tab = personal && requestedTab === 2 ? 1 : requestedTab;
@@ -68,14 +72,7 @@ export function SupplierDetail({ supplier, initialTab = 0, approvalEmpty = false
     {tab === 5 && <SupplierFinanceOuTab supplier={supplier} />}
     {tab === 6 && <SupplierBlacklistTab supplier={supplier} />}
     {tab === 7 && <SupplierApprovalTab supplier={supplier} approvalEmpty={approvalEmpty} approvalActions={approvalActions} onPreview={onPreview} />}
-    {tab === 8 && <SupplierRatingsTab supplier={supplier} ratings={ratings} onScore={onScore} onRatingOpen={onRatingOpen} />}
+    {tab === 8 && <SupplierRatingsTab supplier={supplier} ratings={ratings} onScore={onScore} onRatingOpen={onRatingOpen} currentUser={currentUser} />}
   </SwipeArea></div>;
 }
 
-export function RatingList({ entries = cooperation, onOpen, onEdit }) {
-  return <div className="m-rating-list">{entries.length ? entries.map(x => <BusinessCard className="m-rating-card" key={x.id}><h3>{x.name}</h3><BusinessCardBody>{[['记录编号', x.id], ['供应商名称', x.name], ['合作类型', x.type], ['合作内容', x.content], ['业务线联系人', x.person], ['所属部门', x.department], ['合作时间', x.date], ['评分时间', x.rated], ['评分', x.score]].map(([label, value]) => <Row compact key={label} label={label}>{value}</Row>)}{onOpen && <CardActions>{x.status === '未评分' ? <button onClick={() => onEdit(x)}>评分</button> : <><button onClick={() => onOpen(x)}>评分详情</button>{x.person === '陈才慧' && <button onClick={() => onEdit(x)}>修改评分</button>}</>}</CardActions>}</BusinessCardBody></BusinessCard>) : <Empty />}</div>;
-}
-
-export function PermissionCard({ data, onEdit, onDelete }) {
-  return <BusinessCard className="m-permission-card" change={data.change}><div className="m-record-heading"><h3>{data.group || '供应商权限'}</h3><ChangeTag value={data.change} /></div><BusinessCardBody><Row compact label="权限分类">{data.category}</Row><Row compact label="备注">{data.note}</Row>{(onEdit || onDelete) && <CardActions>{onEdit && <button type="button" onClick={onEdit}>修改</button>}{onDelete && <button className="m-action-danger" onClick={onDelete}>删除</button>}</CardActions>}</BusinessCardBody></BusinessCard>;
-}

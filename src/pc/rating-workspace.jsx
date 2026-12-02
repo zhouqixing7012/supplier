@@ -4,7 +4,7 @@ import QueryBar, { QueryItem } from '../erp/QueryBar.jsx';
 import { DetailGrid, DetailItem } from '../erp/DetailGrid.jsx';
 import { EmptyContent, PcTable, QueryResults, StatusTag } from '../erp/components.jsx';
 import { canRateSupplier } from '../pages/mobile-rules.js';
-import { dimensionsFor, ratingTypes } from '../pages/mobile-workflows.jsx';
+import { dimensionsFor, ratingTypes } from '../components/mobile/rating-workspace.jsx';
 
 const cooperationFields = [
   ['name', '供应商名称', 216],

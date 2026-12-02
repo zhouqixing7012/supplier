@@ -3,9 +3,10 @@ import {
   BatchActions, CardActions, Checkbox, Confirm, FullscreenPanel, OptionSheet, Overlay,
   RecordCard, RecordCollection, Row, Section, StatusBadge, Tabs,
 } from './index.js';
-import { FilterView, PricingLineEditor, QuoteRateField, RatingEditor, RatingWorkspace } from './supplier.js';
+import { FilterView, PricingLineEditor, QuoteRateField, RatingEditor, RatingList, RatingWorkspace } from './supplier.js';
 import { useBackLayer, useInteraction } from '../../pages/mobile-interaction.jsx';
-import { canChangeSupplier, canDeleteSupplier, canSelectSupplierForBatch } from '../../pages/mobile-rules.js';
+import { canChangeSupplier, canDeleteSupplier, canEditRating, canSelectSupplierForBatch } from '../../pages/mobile-rules.js';
+import { mockSupplierUser } from '../../pages/mock-supplier-access.js';
 
 const ratingSupplier = {
   name: '示例技术服务供应商', type: '企业供应商', mode: '邀请注册',
@@ -19,8 +20,18 @@ const ratingSamples = [
     dimensions: [4.5, 4, 3.5, 5, 4], score: '84', status: '已评分', comment: '按时完成安装' },
 ];
 
+const ratingListSamples = [
+  { id: 'detail-own-rated', name: ratingSupplier.name, type: '技术服务', content: '本人负责的设备安装',
+    person: mockSupplierUser.name, personCode: mockSupplierUser.userCode, department: '', date: '2026-11-10',
+    rated: '2026-11-15 14:00:00', dimensions: [4.5, 4, 3.5, 5, 4], score: '84', status: '已评分', comment: '按时完成安装' },
+  { id: 'detail-other-rated', name: ratingSupplier.name, type: '技术服务', content: '其他员工负责的设备巡检',
+    person: '李雨思', personCode: 'OTHER-CODE', department: '', date: '2026-11-09',
+    rated: '2026-11-14 16:20:00', dimensions: [5, 4.5, 4, 4.5, 5], score: '92', status: '已评分', comment: '服务质量良好' },
+];
+
 export function RatingExamples() {
   const [records, setRecords] = useState(ratingSamples);
+  const [listRecords, setListRecords] = useState(ratingListSamples);
   const [editor, setEditor] = useState(null);
   const [view, setView] = useState({});
   const [filters, setFilters] = useState({});
@@ -33,10 +44,16 @@ export function RatingExamples() {
   useBackLayer(filterOpen, closeFilter);
   const save = record => {
     setRecords(current => current.map(item => item.id === record.id ? record : item));
+    setListRecords(current => current.map(item => item.id === record.id ? record : item));
     setEditor(null);
     setMessage('评分示例已保存');
   };
   return <>
+    <Section title="供应商详情评分记录" collapsible={false}>
+      <RatingList entries={listRecords} canEditRecord={record => canEditRating(record, mockSupplierUser)}
+        onOpen={record => { setMessage(''); setEditor({ record, readOnly: true }); }}
+        onEdit={record => { setMessage(''); setEditor({ record, readOnly: false }); }} />
+    </Section>
     <RatingWorkspace mine records={records} filters={filters} savedView={view} onViewChange={setView}
       go={route => route.startsWith('rating-filter') ? setFilterOpen(true) : setFilters({})}
       onOpen={(record, readOnly) => { setMessage(''); setEditor({ record, readOnly }); }} />

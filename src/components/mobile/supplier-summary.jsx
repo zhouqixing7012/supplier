@@ -3,7 +3,6 @@ import { ActionSheet } from './dialogs.jsx';
 import { Checkbox } from './fields.jsx';
 import { CardActions } from './layout.jsx';
 import { MotionPresence } from '../../pages/mobile-motion.jsx';
-import { readMobileRoute } from '../../pages/mobile-prototype-runtime.js';
 import { StatusTag } from './supplier-primitives.jsx';
 import { canSelectSupplierForBatch, displayCertificateNumber, supplierListActions } from '../../pages/mobile-rules.js';
 
@@ -61,9 +60,8 @@ function CopyableSupplierName({ name, notify }) {
   </span>;
 }
 
-export function SupplierSummary({ s, mine, batch, checked, setChecked, onDetail, onBank, onMore, onInviter, onReinvite, onEdit, onEditAll, onDelete, onScore, admin, currentInviter, copyFeedback }) {
+export function SupplierSummary({ s, mine, batch, checked, setChecked, onDetail, onBank, onMore, onInviter, onReinvite, onEdit, onEditAll, onDelete, onScore, currentInviter, copyFeedback, historical = false }) {
   const [menu, setMenu] = useState(false);
-  const historical = readMobileRoute().startsWith('shot/');
   const allowed = supplierListActions(s, { mine, inviter: currentInviter });
   const extraActions = [
     [mine && allowed.bank, '修改银行', onBank],
