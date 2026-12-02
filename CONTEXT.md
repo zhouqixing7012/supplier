@@ -1,3 +1,14 @@
+# 当前：账户安全表单组件归位（2026-11-30）
+
+- PR #21 基于 PR #20 分支 `refactor/mobile-component-usage-audit-20261130`，独立分支为 `refactor/mobile-account-security-component`；最新提交 `6730d106`。PR 保持 Open / Draft，未合并，`main` 未修改。
+- `AccountSecurityForm` 已拆为组件库受控展示组件 `src/components/mobile/account-security-form.jsx`；页面流程由 `src/pages/mobile-account.jsx` 的 `useAccountSecurityController` 管理。
+- Controller 负责原邮箱/新邮箱两段验证、验证码和倒计时、密码规则、邮箱版本、API 提交及未保存保护；生产门户和组件库预览共用同一份表单 UI，预览 Controller 通过入口 prop 注入。
+- GitHub Actions 第 61 轮通过：生产构建通过、Chromium 安装通过、规则/API 单测通过、移动端 Playwright **198/198 通过、0 失败**；测试证据已上传。
+- 验收记录：[GitHub Actions #61](https://github.com/zhouqixing7012/supplier/actions/runs/46453855998)；[测试证据包](https://github.com/zhouqixing7012/supplier/actions/runs/46453855998/artifacts/15395721375)；[Vercel Preview](https://vercel.com/zhouqixing7012s-projects/supplier/FNS7x5H3fPtVmLZCTSGGfkADP2Bm)。
+- 本轮经验已加入 `AGENTS.md` 与 `docs/ai-assisted-development-playbook.md`：生产业务组件不依赖页面 Controller；复杂表单拆为受控 UI 与页面 Controller，组件库预览由入口显式注入流程。
+
+## 以下为此前记录
+
 # 当前：AI 协作规则与移动端组件化验收经验沉淀（2026-11-30）
 
 - 新增 [AI 辅助开发与组件化重构手册](docs/ai-assisted-development-playbook.md)，沉淀需求核实、组件边界、CSS 风险、测试定位、异步等待、失败分类、PR 审查和交付检查清单。

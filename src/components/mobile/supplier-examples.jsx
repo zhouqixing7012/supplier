@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Actions, AddressForm, FullscreenPanel, Section, Tabs } from './index.js';
 import {
-  AccountSecurityForm, Approval, BankCard, BankFields, BasicFields, ChangeComparison, ContactFields,
+  Approval, BankCard, BankFields, BasicFields, ChangeComparison, ContactFields,
   PermissionCard, PermissionForm, QualificationInfo, RegistrationPreview, SupplierIdentityCard, SupplierSummary,
 } from './supplier.js';
 import { bankError } from '../../pages/mobile-form-rules.js';
@@ -144,7 +144,7 @@ export function SupplierExamples() {
   </>;
 }
 
-export function WorkflowExamples() {
+export function WorkflowExamples({ AccountSecurityExample }) {
   const [active, setActive] = useState(0);
   const [preview, setPreview] = useState(0);
   const [result, setResult] = useState('');
@@ -158,7 +158,7 @@ export function WorkflowExamples() {
       after={{ ...exampleSupplier, basic: { ...exampleBasic, address: '北京市/北京市/海淀区 示例路 2 号' } }} />}
     {active === 2 && <RegistrationPreview basic={exampleBasic} contacts={[]} banks={[exampleBank]}
       mode={exampleSupplier.mode} active={preview} onTabChange={setPreview} />}
-    {active === 3 && <AccountSecurityForm api={portalApi} kind="password" email={exampleBasic.registerEmail}
+    {active === 3 && <AccountSecurityExample api={portalApi} kind="password" email={exampleBasic.registerEmail}
       onCancel={() => setActive(0)} onComplete={() => setResult('已完成密码修改示例')} />}
     {result && <p role="status" className="m-catalog-note">{result}</p>}
   </>;

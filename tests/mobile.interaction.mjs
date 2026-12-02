@@ -216,6 +216,16 @@ try {
     assert.equal(await approval.locator('.m-approval-timeline > li').count(), 2);
     assert.ok(await approval.getByText('审批历史', { exact: true }).isVisible());
   });
+  await check('组件库账户安全示例复用独立表单并完成密码修改', async () => {
+    await goto('mobile/components');
+    await page.getByRole('navigation', { name: '组件分类' }).getByRole('button', { name: '审批与预览', exact: true }).click();
+    await page.getByRole('navigation', { name: '业务组件示例' }).getByRole('button', { name: '账户安全', exact: true }).click();
+    await page.locator('#root').getByLabel('新密码', { exact: true }).fill('Demo-Password-A1');
+    await page.locator('#root').getByLabel('确认新密码', { exact: true }).fill('Demo-Password-A1');
+    await button('获取验证码').click();
+    await button('保存').click();
+    await page.getByRole('status').filter({ hasText: '已完成密码修改示例' }).waitFor();
+  });
   await check('组件库地址逐级搜索并回填，取消编辑保留原值', async () => {
     await goto('mobile/components');
     await button('地址与目录').click();
