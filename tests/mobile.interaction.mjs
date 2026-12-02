@@ -13,6 +13,8 @@ import * as mobileMotionHelpers from '../src/runtime/mobile-motion.js';
 import * as pageMotionHelpers from '../src/pages/mobile-motion.js';
 import * as mobileInteractionContext from '../src/runtime/mobile-interaction-context.js';
 import * as pageContextFacade from '../src/pages/mobile-context.js';
+import * as supplierDomain from '../src/domain/mobile-supplier-domain.js';
+import * as pageSupplierRules from '../src/pages/mobile-rules.js';
 
 // 运行时适配器保持在中立 runtime 层；pages 路径只作为兼容出口。
 assert.deepEqual(Object.keys(pageRuntime).sort(), Object.keys(mobileRuntime).sort());
@@ -20,6 +22,7 @@ assert.equal(pageRuntime.mobileAsset('mobile-assets/workbench/search.svg'), mobi
 for (const name of Object.keys(mobileMotionHelpers)) assert.equal(pageMotionHelpers[name], mobileMotionHelpers[name]);
 assert.equal(pageContextFacade.InteractionContext, mobileInteractionContext.InteractionContext);
 assert.equal(pageContextFacade.useBackLayer, mobileInteractionContext.useBackLayer);
+for (const [name, value] of Object.entries(supplierDomain)) assert.equal(pageSupplierRules[name], value);
 const interactionFacadeSource = await fs.readFile(path.resolve('src/pages/mobile-interaction.jsx'), 'utf8');
 assert.ok(interactionFacadeSource.includes("import { InteractionContext } from '../runtime/mobile-interaction-context.js'"));
 assert.ok(interactionFacadeSource.includes("export { useDirtyForm, useInteraction } from '../runtime/mobile-interaction-context.js'"));
@@ -32,6 +35,7 @@ const catalogPreviewSource = await fs.readFile(path.resolve('src/components/mobi
 assert.ok(catalogPreviewSource.includes("import { usePageIsolation } from '../../pages/mobile-interaction.jsx'"));
 const transactionPreviewSource = await fs.readFile(path.resolve('src/components/mobile/transaction-examples.jsx'), 'utf8');
 assert.ok(transactionPreviewSource.includes("import { useBackLayer, useInteraction } from '../../pages/mobile-interaction.jsx'"));
+assert.ok(transactionPreviewSource.includes("import { canChangeSupplier, canDeleteSupplier, canEditRating, canSelectSupplierForBatch } from '../../pages/mobile-rules.js'"));
 const motionFacadeSource = await fs.readFile(path.resolve('src/pages/mobile-motion.jsx'), 'utf8');
 const motionRuntimeSource = await fs.readFile(path.resolve('src/runtime/mobile-motion.jsx'), 'utf8');
 assert.ok(motionFacadeSource.includes("from '../runtime/mobile-motion.jsx'"));
@@ -52,6 +56,8 @@ await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-motion.jsx');
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-motion.js');
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-context.js');
+// transaction-examples.jsx is a component-library preview host and intentionally imports page rules for its interactive examples.
+await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-rules.js', ['transaction-examples.jsx']);
 // catalog.jsx and transaction-examples.jsx are preview hosts with intentional page-level adapters; production components remain page-neutral.
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-interaction.jsx', ['catalog.jsx', 'transaction-examples.jsx']);
 
@@ -1088,7 +1094,7 @@ try {
     assert.equal(await page.locator('#root .m-rating-card').filter({ hasText: '详情页本人修改评分测试' }).count(), 1);
   });
   await check('银行编辑取消保护、保存暂存、省市保留、提交不改原详情', async () => {
-    await goto('mobile/bank'); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '修改', exact: true }).click(); await field('备注').fill('待提交备注'); await page.locator('#root .m-fullscreen-panel > .m-header').getByRole('button', { name: '返回', exact: true }).click(); await button('继续编辑').click(); assert.equal(await field('备注').inputValue(), '待提交备注'); await button('保存此账户').click(); await page.locator('#root').getByLabel('变更状态：修改', { exact: true }).waitFor(); const changedBank = page.locator('#root .m-bank-change-card'); const changedBankField = changedBank.locator('.m-change-field-row').filter({ hasText: '备注' }); assert.equal(await changedBankField.count(), 1); assert.equal(await changedBankField.locator('.m-change-value-new').count(), 1); assert.equal(await changedBankField.locator('.m-change-value-old').count(), 1); const unchangedBankField = changedBank.locator('.m-change-field-row').filter({ hasText: '开户银行' }); assert.equal(await unchangedBankField.count(), 1); assert.equal(await unchangedBankField.locator('.m-change-value-normal').count(), 1); const actionRow = changedBank.locator('.m-card-actions'); const actionRowBox = await actionRow.boundingBox(), bankCardBox = await changedBank.boundingBox(); assert.equal(Math.round(actionRowBox.height), 51); assert.ok(bankCardBox.y + bankCardBox.height - actionRowBox.y - actionRowBox.height <= 1.1); assert.equal(await changedBank.evaluate(n => getComputedStyle(n).paddingBottom), '0px'); assert.equal(await actionRow.locator('button').evaluateAll(nodes => nodes.every(n => n.getBoundingClientRect().height >= 44)), true); assert.equal(await changedBank.locator('.m-change-badge').evaluate(n => getComputedStyle(n).color), 'rgb(242, 125, 12)'); await button('提交审批').click(); await page.locator('#root [data-scene="query"]').waitFor(); await card('北京初然').getByRole('button', { name: '查看详情', exact: true }).click(); await button('银行信息').click(); assert.ok(!(await page.locator('#root .m-detail').innerText()).includes('待提交备注'));
+    await goto('mobile/bank'); await page.locator('#root .m-bank-card').first().getByRole('button', { name: '修改', exact: true }).click(); await field('备注').fill('待提交备注'); await page.locator('#root .m-fullscreen-panel > .m-header').getByRole('button', { name: '返回', exact: true }).click(); await button('继续编辑').click(); assert.equal(await field('备注').inputValue(), '待提交备注'); await button('保存此账户').click(); await page.locator('#root').getByLabel('变更状态：修改', { exact: true }).waitFor(); const changedBank = page.locator('#root .m-bank-change-card'); const changedBankField = changedBank.locator('.m-change-field-row').filter({ hasText: '备注' }); assert.equal(await changedBankField.count(), 1); assert.equal(await changedBankField.locator('.m-change-value-new').count(), 1); assert.equal(await changedBankField.locator('.m-change-value-old').count(), 1); const unchangedBankField = changedBank.locator('.m-change-field-row').filter({ hasText: '开户银行' }); assert.equal(await unchangedBankField.count(), 1); assert.equal(await unchangedBankField.locator('.m-change-value-normal').count(), 1); const actionRow = changedBank.locator('.m-card-actions'); const actionRowBox = await actionRow.boundingBox(), bankCardBox = await changedBank.boundingBox(); assert.equal(Math.round(actionRowBox.height), 51); assert.ok(bankCardBox.y + bankCardBox.height - actionRowBox.y - actionRowBox.height <= 1.1); assert.equal(await changedBank.evaluate(n => getComputedStyle(n).paddingBottom), '0px'); assert.equal(await actionRow.locator('button').evaluateAll(nodes => nodes.every(n => n.getBoundingClientRect().height >= 44)), true); assert.equal(await changedBank.locator('.m-change-badge').evaluate(n => getComputedStyle(n).color), 'rgb(242, 125, 12)'); await button('提交审批').click(); await page.locator('#root [data-scene="query"]').waitFor(); const bankSubmitToast = page.locator('#root .m-toast'); await bankSubmitToast.getByText('原型演示：银行变更已提交，等待审批', { exact: true }).waitFor(); await bankSubmitToast.waitFor({ state: 'detached' }); await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await card('北京初然').getByRole('button', { name: '查看详情', exact: true }).click(); await button('银行信息').click(); assert.ok(!(await page.locator('#root .m-detail').innerText()).includes('待提交备注'));
   });
   await check('企业注册完整路径、单联系人编辑删除取消、银行编辑、预览后返回步骤修改', async () => {
     await goto('mobile/register');

@@ -58,6 +58,10 @@
 
 可跨页面组件复用的 Context 身份与 hooks 不应由组件反向依赖页面：`InteractionContext`、`useInteraction`、`useDirtyForm`、`useBackLayer` 放在 `src/runtime/mobile-interaction-context.js`。页面级 `InteractionProvider`、未保存确认 UI、beforeunload 处理和手势/焦点编排继续留在 `src/pages/mobile-interaction.jsx`。旧的 `src/pages/mobile-context.js` 与 `mobile-interaction.jsx` 导出保留兼容；生产组件直接从 runtime 导入 hooks。组件库预览宿主（如 `catalog.jsx`、`transaction-examples.jsx`）可以保留其页面级 Provider/交互适配，但自动化例外必须精确限定到预览文件，不能放宽生产组件边界。迁移时校验 Context 对象身份一致，并禁止组件目录重新导入旧 pages 路径。
 
+### 3.1.4 供应商领域规则
+
+供应商状态、操作权限、列表操作可见性和证件号码展示等纯领域规则不应由组件反向依赖 `src/pages/`。统一放在 `src/domain/mobile-supplier-domain.js`；页面旧路径 `src/pages/mobile-rules.js` 仅保留兼容 re-export。供应商类型枚举也由 domain 持有，演示数据模块可 re-export，但不能让 domain 反向依赖截图样本或页面数据。组件直接导入 domain，测试同时校验旧出口与新实现的函数身份一致。
+
 ### 3.2 组件复用判断
 
 只有在职责和交互确实稳定一致时才抽取组件。判断时至少回答：

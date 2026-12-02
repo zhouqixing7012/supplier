@@ -1,14 +1,14 @@
-# 当前：移动端交互上下文 hooks 归位（2026-12-01）
+# 当前：供应商纯领域规则归位（2026-12-01）
 
-- PR #24 最新文档提交 `7b4bff4` 已通过第 66 轮 CI：生产构建、Chromium、移动规则/API 单测、Playwright **199/199**、证据上传全部成功；artifact ID `15455764394`。记录：[CI run 46585188538](https://github.com/zhouqixing7012/supplier/actions/runs/46585188538)。
-- PR #25 最新代码提交 `4e918b9` 已通过第 68 轮 CI：生产构建、Chromium、移动规则/API 单测（16 项）、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15457771803`。Vercel Preview 部署成功。记录：[CI run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)。
-- 第 67 轮唯一失败来自筛选图标尺寸断言读取时机早于图片解码和退出动效完成；已在测试中等待 `img.decode()` 与动效副本退出后再断言，未修改筛选图标、动效参数或产品行为；第 68 轮回归通过。
-- 当前工作分支 `refactor/mobile-interaction-context` 基于 PR #25 分支 `refactor/mobile-motion-runtime`，依赖链为 PR #20 → #21 → #22 → #23 → #24 → #25 → 本轮 PR #26。
-- 新增 `src/runtime/mobile-interaction-context.js`，承载唯一 Context 对象及 `useInteraction`、`useDirtyForm`、`useBackLayer` hooks；`src/pages/mobile-context.js` 保留兼容 re-export。
-- `src/pages/mobile-interaction.jsx` 的 Provider 直接使用 runtime Context，继续负责未保存确认 UI、beforeunload、附件清理、手势、系统返回和焦点隔离；同时保留原页面 hooks 导出。
-- `address.jsx`、`dialogs.jsx` 改为直接依赖 runtime hooks；`rating-workspace.jsx` 同步移除 `mobile-interaction.jsx`、`mobile-ui.jsx` 页面依赖，直接使用 runtime 的 `useDirtyForm`、`attachment-session.js` 的 `createSessionId` 和组件库 `Field`/`SearchBox`。自动化回归增加 Context 身份、兼容出口和组件依赖边界检查。
-- 组件库预览宿主 `catalog.jsx`、`transaction-examples.jsx` 保留必要的页面交互适配；自动化边界检查仅对这两个预览文件设置明确例外，生产组件仍必须 page-neutral。
-- PR #26 最新提交 `72a1672` 已通过第 74 轮 CI：生产构建、Chromium、16 项规则/API 单测、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15465884349`，Vercel Preview 部署成功。记录：[CI run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)。PR #20～#26 均保持 Open / Draft，未合并 `main`。
+- PR #26 代码提交 `72a1672` 已通过第 74 轮 CI：生产构建、Chromium、16 项规则/API 单测、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15465884349`，Vercel Preview 部署成功。记录：[CI run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)。
+- 当前分支 `refactor/mobile-supplier-domain` 基于 PR #26 分支 `refactor/mobile-interaction-context`，依赖链为 PR #20 → #21 → #22 → #23 → #24 → #25 → #26 → 本轮 PR #27。
+- 新增 `src/domain/mobile-supplier-domain.js`，集中持有供应商类型枚举和纯供应商状态/权限/列表操作/证件号展示规则；`src/pages/mobile-rules.js` 保留兼容 re-export。
+- `src/pages/mobile-data.js` 从 domain 导入并 re-export `supplierTypes`，保持页面和演示数据的既有导入路径；`supplier-summary.jsx` 直接从 domain 导入列表规则，不再依赖 pages。
+- 规则单测直接覆盖 domain，并校验页面兼容出口和类型枚举一致；移动端架构回归增加组件目录禁止导入 `pages/mobile-rules.js` 的检查。
+- PR #26 文档同步提交 `deebe53` 通过第 75 轮 CI：Playwright **199/199**，artifact ID `15467134438`，记录：[run 46609215550](https://github.com/zhouqixing7012/supplier/actions/runs/46609215550)。
+- PR #27 最新代码提交 `3cd1d2b` 通过第 77 轮 CI：生产构建、Chromium、17 项规则/API 单测、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15468785699`，记录：[run 46610458286](https://github.com/zhouqixing7012/supplier/actions/runs/46610458286)。
+- PR #27 的 Vercel Preview 状态因项目 build-rate-limit 被平台限流，尚未部署；这与 GitHub Actions 的构建和测试结果分开记录，额度恢复后再验证 Preview。
+- 第 76 轮失败来自架构检查未识别 `transaction-examples.jsx` 是组件库预览宿主；已添加精确文件例外和导入断言，第 77 轮通过。PR #20～#27 均保持 Open / Draft，未合并 `main`。
 
 ## 以下为此前记录
 

@@ -175,7 +175,7 @@
 | 预览宿主 | `catalog.jsx`、`supplier-examples.jsx`、`transaction-examples.jsx` 使用页面数据、规则或交互上下文 | 属于组件库预览层，可显式注入；不得把这些依赖扩散到生产组件实现 |
 | 交互上下文 | `address.jsx`、`rating-workspace.jsx` 使用 `useDirtyForm`；`dialogs.jsx` 使用 `useBackLayer`；`mobile-interaction.jsx` 提供 Provider、未保存确认 UI、beforeunload 与手势/焦点编排 | `runMotion`、`useOverlayExit`、`MotionPresence`、滚动辅助及 `InteractionContext`、`useInteraction`、`useDirtyForm`、`useBackLayer` 已迁入中立 runtime；`rating-workspace.jsx` 直接使用 runtime hooks 和组件库字段；`catalog.jsx`、`transaction-examples.jsx` 保留预览宿主所需的页面交互适配 |
 | 资源与存储桥接 | `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 和 `attachment-session.js` | `mobileAsset`、`mobileStorage` 已迁入 `src/runtime/mobile-prototype-runtime.js`；页面旧路径只保留兼容 re-export |
-| 业务规则与页面适配 | `supplier-summary.jsx` 使用 `mobile-rules.js` 的供应商操作规则；`rating-workspace.jsx` 使用管理 API 和中立表单 Context | `rating-workspace.jsx` 已不再依赖页面会话、表单 hooks 或 `mobile-ui.jsx` 字段适配；`supplier-summary.jsx` 的业务规则仍留在领域规则层，不为组件目录统一而复制规则 |
+| 业务规则与页面适配 | `supplier-summary.jsx` 使用供应商状态、权限和列表操作规则；`rating-workspace.jsx` 使用管理 API 和中立表单 Context | 供应商纯领域规则已迁入 `src/domain/mobile-supplier-domain.js`；`mobile-rules.js` 仅保留页面兼容出口；组件直接导入 domain，不复制规则 |
 | 样式桥接 | `styles.js` 引入页面目录中的全局 CSS | 暂时保留全局样式入口，后续按组件样式归属逐步迁移 |
 
 这些是历史结构债务，不是新组件可以照搬的模式。`FilterView` 已迁为无页面依赖的受控数据组件；资源与存储桥接也已迁至中立 runtime。交互上下文、动效和业务适配仍按独立切片渐进治理，避免同时改变交互与视觉行为。
@@ -183,7 +183,7 @@
 ### 后续治理顺序
 
 1. 资源、存储、通用动效和交互 Context hooks 已迁到中立 runtime；剩余页面级 Provider、确认 UI、手势和焦点编排继续留在 pages，不为目录统一而强行抽象。
-2. 继续评估 `supplier-summary.jsx` 对 `mobile-rules.js` 的领域依赖，以及全局样式桥接；不要把领域规则复制进 UI 组件。
+2. 供应商规则已归位到 domain；后续评估 `styles.js` 的全局样式桥接及其他真正存在的页面适配依赖。
 3. 最后逐步迁移 `ChangeComparison`、`Approval`、`RegistrationPreview` 等页面组合；完整页面和表单流程继续留在 pages，直到其 Controller 与 UI 边界清晰。
 
 
@@ -218,4 +218,15 @@
 - `tests/mobile.interaction.mjs` 增加 Context 对象身份、页面兼容导出和组件依赖边界断言。
 - 组件依赖检查对 `catalog.jsx`、`transaction-examples.jsx` 两个组件库预览宿主保留明确例外：它们需要页面级隔离/交互上下文来运行示例；生产组件（包括 `rating-workspace.jsx`）不享有该例外。
 - PR #25 最新代码提交通过第 68 轮 CI：[run 46586813055](https://github.com/zhouqixing7012/supplier/actions/runs/46586813055)，Playwright 199/199、0 失败，artifact ID `15457771803`；文档同步提交又通过第 69 轮：[run 46606435916](https://github.com/zhouqixing7012/supplier/actions/runs/46606435916)，Playwright 199/199，artifact ID `15465842870`。PR #26 最新提交通过第 74 轮 CI：[run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)，生产构建、16 项规则/API 单测、Playwright 199/199、证据上传全部成功，artifact ID `15465884349`；Vercel Preview 部署成功。
+
+
+
+## 14. 供应商纯领域规则归位（2026-12-01）
+
+- 新增 `src/domain/mobile-supplier-domain.js`，集中维护供应商类型枚举，以及供应商状态、评分权限、变更/删除/重邀权限、历史供应商邀请资格、列表操作可见性和证件号码展示规则。
+- `src/pages/mobile-rules.js` 改为兼容 re-export；`src/pages/mobile-data.js` 从 domain 导入并 re-export `supplierTypes`，保持现有页面与演示样本导入路径不变。
+- `supplier-summary.jsx` 直接从 domain 导入 `canSelectSupplierForBatch`、`displayCertificateNumber`、`supplierListActions`，不再依赖 pages。
+- `tests/mobile-rules.test.mjs` 直接测试 domain 实现，并验证旧页面出口和页面数据枚举与 domain 的导出/对象一致；移动端架构回归禁止组件目录重新导入 `pages/mobile-rules.js`。
+- 不改变状态集合、权限判断、菜单可见性、证件号脱敏规则、页面操作或截图演示数据。
+- PR #26 第 74 轮代码验收通过 199/199：[run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)，artifact ID `15465884349`；文档同步提交第 75 轮也通过 199/199：[run 46609215550](https://github.com/zhouqixing7012/supplier/actions/runs/46609215550)，artifact ID `15467134438`。PR #27 最新代码提交第 77 轮通过：17 项规则/API 单测、Playwright 199/199、0 失败，artifact ID `15468785699`，记录：[run 46610458286](https://github.com/zhouqixing7012/supplier/actions/runs/46610458286)。PR #27 的 Vercel Preview 因 build-rate-limit 被平台限流，尚未部署，需额度恢复后复验。
 

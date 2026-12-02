@@ -14,6 +14,7 @@
 - 组件共享运行时适配（资源路径、嵌入实例存储及运行环境识别）放在 `src/runtime/` 等中立模块；`src/pages/` 只保留必要的兼容 re-export，组件实现必须直接依赖中立模块。
 - 通用动效 hooks、组件和滚动辅助放在 `src/runtime/mobile-motion.*`；页面专属的路由方向规则留在 `src/pages/`，组件不得反向导入页面动效模块。
 - `InteractionContext`、`useInteraction`、`useDirtyForm`、`useBackLayer` 放在 `src/runtime/mobile-interaction-context.js`；页面级 Provider、未保存确认 UI、系统返回协调和手势编排留在 `src/pages/mobile-interaction.jsx`，组件直接依赖 runtime。
+- 可跨页面复用的供应商状态、权限、列表操作等纯领域规则放在 `src/domain/`；`src/pages/` 可保留兼容 re-export，组件必须直接依赖 domain，不能从页面模块反向导入规则。
 - 公共组件改动时，按影响同步组件示例、组件库文档、状态契约、真实业务页面和自动化测试。
 - 涉及原型的改动，至少执行生产构建和相关移动端交互回归；检查失败截图、浏览器错误及结构化结果。
 - 组件/样式改动必须核对 DESIGN.md，并检查历史 CSS 选择器是否会因新增类名而被意外激活。
