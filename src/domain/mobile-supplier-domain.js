@@ -5,11 +5,15 @@ export const supplierTypes = ['企业供应商', '个人供应商', '政府机�
 export const canChangeSupplier = supplier => supplier.status === '已审批' && !supplier.blacklisted && Number(supplier.blackFlag || 0) !== 1;
 export const canRateSupplier = supplier => ['变更中', '已审批'].includes(supplier.status);
 
-// 已评分记录仅允许评分人本人修改；优先使用工号，兼容尚未回填工号的旧记录。
-export function canEditRating(record, user) {
-  if (!record || record.status !== '已评分' || !user) return false;
+// 评分记录归属统一按工号优先判断，兼容尚未回填工号的历史记录。
+export function isRatingOwner(record, user) {
+  if (!record || !user) return false;
   if (record.personCode && user.userCode) return record.personCode === user.userCode;
   return Boolean(user.name && record.person === user.name);
+}
+
+export function canEditRating(record, user) {
+  return Boolean(record?.status === '已评分' && isRatingOwner(record, user));
 }
 export const canReinviteSupplier = supplier => ['草稿', '邀请中'].includes(supplier.status);
 export const deleteStatuses = mine => mine ? ['邀请中', '注册中', '草稿', '注册驳回'] : ['草稿', '注册驳回'];

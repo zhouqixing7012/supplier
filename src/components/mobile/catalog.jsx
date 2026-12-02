@@ -9,7 +9,9 @@ import { usePageIsolation } from '../../pages/mobile-interaction.jsx';
 import { regionData } from '../../pages/registration-regions.js';
 import { SupplierExamples, WorkflowExamples } from './supplier-examples.jsx';
 import { BatchExamples, ProcurementExamples, RatingExamples } from './transaction-examples.jsx';
-import './styles.js';
+import '../../styles/mobile-supplier.css';
+import '../../styles/mobile-refinement.css';
+import '../../styles/mobile-motion.css';
 import './catalog.css';
 
 const stages = ['基本信息', '联系人信息', '预览提交'];

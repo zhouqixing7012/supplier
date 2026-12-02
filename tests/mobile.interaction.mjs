@@ -31,8 +31,28 @@ assert.ok(ratingWorkspaceSource.includes("from '../../runtime/mobile-interaction
 assert.ok(ratingWorkspaceSource.includes("from './attachment-session.js'"));
 assert.equal(ratingWorkspaceSource.includes('/pages/mobile-interaction.jsx'), false);
 assert.equal(ratingWorkspaceSource.includes('/pages/mobile-ui.jsx'), false);
+assert.ok(ratingWorkspaceSource.includes("from '../../domain/supplier-rating.js'"));
+assert.ok(ratingWorkspaceSource.includes('const saved = onSave('));
+assert.ok(ratingWorkspaceSource.includes('if (saved !== false) guard.accept();'));
+const pcAdminToolsSource = await fs.readFile(path.resolve('src/pc/admin-tools.jsx'), 'utf8');
+const pcRatingWorkspaceSource = await fs.readFile(path.resolve('src/pc/rating-workspace.jsx'), 'utf8');
+assert.ok(pcAdminToolsSource.includes("from '../domain/supplier-rating.js'"));
+assert.equal(pcAdminToolsSource.includes('../components/mobile/rating-workspace.jsx'), false);
+assert.ok(pcRatingWorkspaceSource.includes("from '../domain/supplier-rating.js'"));
+assert.ok(pcRatingWorkspaceSource.includes("from '../domain/mobile-supplier-domain.js'"));
+assert.equal(pcRatingWorkspaceSource.includes('../components/mobile/rating-workspace.jsx'), false);
+assert.equal(pcRatingWorkspaceSource.includes('../pages/mobile-rules.js'), false);
 const catalogPreviewSource = await fs.readFile(path.resolve('src/components/mobile/catalog.jsx'), 'utf8');
 assert.ok(catalogPreviewSource.includes("import { usePageIsolation } from '../../pages/mobile-interaction.jsx'"));
+const mobilePageSource = await fs.readFile(path.resolve('src/pages/mobile-supplier.jsx'), 'utf8');
+const catalogStyleSource = await fs.readFile(path.resolve('src/components/mobile/catalog.jsx'), 'utf8');
+for (const file of ['mobile-supplier.css', 'mobile-refinement.css', 'mobile-motion.css']) {
+  assert.ok(mobilePageSource.includes(`../styles/${file}`));
+  assert.ok(catalogStyleSource.includes(`../../styles/${file}`));
+  await fs.access(path.resolve('src/styles/' + file));
+  await assert.rejects(fs.access(path.resolve('src/pages/' + file)), { code: 'ENOENT' });
+}
+await assert.rejects(fs.access(path.resolve('src/components/mobile/styles.js')), { code: 'ENOENT' });
 const transactionPreviewSource = await fs.readFile(path.resolve('src/components/mobile/transaction-examples.jsx'), 'utf8');
 assert.ok(transactionPreviewSource.includes("import { useBackLayer, useInteraction } from '../../pages/mobile-interaction.jsx'"));
 assert.ok(transactionPreviewSource.includes("import { canChangeSupplier, canDeleteSupplier, canEditRating, canSelectSupplierForBatch } from '../../pages/mobile-rules.js'"));
@@ -58,6 +78,9 @@ await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-context.js');
 // transaction-examples.jsx is a component-library preview host and intentionally imports page rules for its interactive examples.
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-rules.js', ['transaction-examples.jsx']);
+await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-supplier.css');
+await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-refinement.css');
+await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-motion.css');
 // catalog.jsx and transaction-examples.jsx are preview hosts with intentional page-level adapters; production components remain page-neutral.
 await assertNoPageRuntimeImports(path.resolve('src/components/mobile'), '/pages/mobile-interaction.jsx', ['catalog.jsx', 'transaction-examples.jsx']);
 

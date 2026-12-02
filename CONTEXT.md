@@ -1,14 +1,15 @@
-# 当前：供应商纯领域规则归位（2026-12-01）
+# 当前：组件化收尾与跨端评分领域解耦（2026-12-01）
 
-- PR #26 代码提交 `72a1672` 已通过第 74 轮 CI：生产构建、Chromium、16 项规则/API 单测、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15465884349`，Vercel Preview 部署成功。记录：[CI run 46608153209](https://github.com/zhouqixing7012/supplier/actions/runs/46608153209)。
-- 当前分支 `refactor/mobile-supplier-domain` 基于 PR #26 分支 `refactor/mobile-interaction-context`，依赖链为 PR #20 → #21 → #22 → #23 → #24 → #25 → #26 → 本轮 PR #27。
-- 新增 `src/domain/mobile-supplier-domain.js`，集中持有供应商类型枚举和纯供应商状态/权限/列表操作/证件号展示规则；`src/pages/mobile-rules.js` 保留兼容 re-export。
-- `src/pages/mobile-data.js` 从 domain 导入并 re-export `supplierTypes`，保持页面和演示数据的既有导入路径；`supplier-summary.jsx` 直接从 domain 导入列表规则，不再依赖 pages。
-- 规则单测直接覆盖 domain，并校验页面兼容出口和类型枚举一致；移动端架构回归增加组件目录禁止导入 `pages/mobile-rules.js` 的检查。
-- PR #26 文档同步提交 `deebe53` 通过第 75 轮 CI：Playwright **199/199**，artifact ID `15467134438`，记录：[run 46609215550](https://github.com/zhouqixing7012/supplier/actions/runs/46609215550)。
-- PR #27 最新代码提交 `3cd1d2b` 通过第 77 轮 CI：生产构建、Chromium、17 项规则/API 单测、Playwright **199/199、0 失败**、证据上传全部成功；artifact ID `15468785699`，记录：[run 46610458286](https://github.com/zhouqixing7012/supplier/actions/runs/46610458286)。
-- PR #27 的 Vercel Preview 状态因项目 build-rate-limit 被平台限流，尚未部署；这与 GitHub Actions 的构建和测试结果分开记录，额度恢复后再验证 Preview。
-- 第 76 轮失败来自架构检查未识别 `transaction-examples.jsx` 是组件库预览宿主；已添加精确文件例外和导入断言，第 77 轮通过。PR #20～#27 均保持 Open / Draft，未合并 `main`。
+- PR #27 最新提交 `5d8e782` 修复银行变更提交后测试被 Toast 遮挡的问题：测试等待指定 Toast 消失并回到列表顶部后再点击；未修改银行业务逻辑。CI run [46622433753](https://github.com/zhouqixing7012/supplier/actions/runs/46622433753) 通过，生产构建、17/17 规则/API 单测、Playwright **199/199**、证据上传全部成功；该提交的 Vercel 检查为 success。
+- PR #27 先前失败 run [46611476248](https://github.com/zhouqixing7012/supplier/actions/runs/46611476248) 的原因已确认是 Toast 覆盖目标按钮，属于测试等待时序问题；新提交已复验通过。
+- PR #28 当前分支 `refactor/mobile-style-entry` 在全局样式入口归位基础上完成本轮收尾修正。CI run [46623054848](https://github.com/zhouqixing7012/supplier/actions/runs/46623054848) 通过：生产构建、**20/20** 规则/API 单测、Playwright **199/199**、证据上传全部成功。
+- 新增 `src/domain/supplier-rating.js`，集中维护 PC 与移动端共享的评分合作类型和维度；移动评分组件保留兼容 re-export，PC 页面直接依赖 domain，不再从移动端 UI 组件读取领域定义。
+- 新增 `isRatingOwner`，我的评分查询和已评分记录修改校验统一按工号优先判断；历史记录没有工号时兼容按姓名判断，避免同名员工看到或修改他人的评分。
+- `RatingEditor` 先调用保存回调，只有回调未返回失败时才解除未保存保护；详情控制器在 API 拒绝保存时返回失败标识，成功时返回成功标识。
+- `src/pc/rating-workspace.jsx` 直接从 domain 引用供应商评分权限；PC 两个评分模块均直接引用共享评分定义。
+- 已明确记录 `BankCard`、`BankFields`、`PermissionForm` 仍由 `src/pages/mobile-forms.jsx` 实现，`supplier.js` 仅提供兼容导出；未为了组件数量强行迁移。
+- PR #28 的 Vercel 检查在当前代码提交上仍因平台 build-rate-limit 失败；与 GitHub Actions 的构建和交互测试结果分开记录，额度恢复后再验证 Preview。
+- PR #20～#28 仍保持 Open / Draft，尚未合并 `main`；本轮未合并任何 PR。后续仍按依赖顺序逐个合并，并在 `main` 上重新执行完整 CI。
 
 ## 以下为此前记录
 

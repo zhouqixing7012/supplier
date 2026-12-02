@@ -47,6 +47,7 @@ export function RatingExamples() {
     setListRecords(current => current.map(item => item.id === record.id ? record : item));
     setEditor(null);
     setMessage('评分示例已保存');
+    return true;
   };
   return <>
     <Section title="供应商详情评分记录" collapsible={false}>
