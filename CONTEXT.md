@@ -1,12 +1,11 @@
-# 当前：采购明细组件归位（2026-11-30）
+# 当前：供应商筛选组件归位与全局依赖审计（2026-11-30）
 
-- PR #22 基于 PR #21 最新提交 `95d8e51b`，分支 `refactor/mobile-pricing-components`；依赖链为 PR #20 → #21 → #22。PR #20、#21、#22 均保持 Open / Draft，未合并，`main` 未修改。
-- `PricingLineEditor` 的展示面板迁入 `src/components/mobile/pricing-line-editor.jsx`，`QuoteRateField` 迁入 `src/components/mobile/quote-rate-field.jsx`。
-- `src/pages/mobile-portal-pricing.jsx` 保留 `usePricingLineEditorController`，管理明细草稿、价税计算、校验、保存、未保存退出和系统返回；生产页面与组件库预览复用同一份表单 UI。
-- 组件库预览通过 `mobile-components-entry.jsx` 注入页面 Controller；业务示例不直接导入页面流程。
-- GitHub Actions 第 62 轮通过：生产构建、Chromium 安装、规则/API 单测均通过；移动端 Playwright **198/198 通过、0 失败**，测试证据已上传。
-- 验收记录：[GitHub Actions #62](https://github.com/zhouqixing7012/supplier/actions/runs/46457171876)；[测试证据包](https://github.com/zhouqixing7012/supplier/actions/runs/46457171876/artifacts/15397537145)；[Vercel Preview](https://vercel.com/zhouqixing7012s-projects/supplier/7akSQjWwE4MrNy7iHEWaHvGZKUch)。
-- 现有 Playwright 用例覆盖税率回填、报价附件上传/预览、单条保存和价税拆分计算；本轮未修改 PRD、计算规则、API 或 CSS。
+- 当前分支 `refactor/mobile-supplier-export-audit` 基于 PR #22 最新提交；依赖链为 PR #20 → #21 → #22 → 本轮。PR #20、#21、#22 均保持 Open / Draft，未合并，`main` 未修改。
+- 本轮将 `FilterView` 从 `src/pages/mobile-views.jsx` 迁入 `src/components/mobile/supplier-filter-view.jsx`，生产供应商页和组件库评分示例共用同一实现；枚举数据由页面通过 props 提供。
+- `supplier.js` 明确作为兼容出口；生产页面直接导入组件实现。其余页面级表单和流程组件暂不批量搬迁。
+- 完成 32 个移动组件文件的跨层依赖扫描，发现既有交互上下文、资源/存储桥接、页面规则和全局 CSS 依赖，并将分类与渐进治理顺序写入复用审计。
+- 修订 AGENTS.md 与 AI 开发手册：禁止新增页面层反向依赖；现有依赖作为历史债务登记并渐进迁移。
+- 本轮新增组件库筛选交互回归；完整构建和 Playwright 验收待 CI。
 
 ## 以下为此前记录
 

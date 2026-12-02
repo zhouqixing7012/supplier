@@ -216,6 +216,14 @@ try {
     assert.equal(await approval.locator('.m-approval-timeline > li').count(), 2);
     assert.ok(await approval.getByText('审批历史', { exact: true }).isVisible());
   });
+  await check('组件库评分筛选示例复用独立筛选组件并可应用', async () => {
+    await goto('mobile/components');
+    await page.getByRole('navigation', { name: '组件分类' }).getByRole('button', { name: '评分', exact: true }).click();
+    await button('筛选评分').click();
+    const panel = page.getByRole('dialog', { name: '筛选评分', exact: true });
+    await panel.getByRole('button', { name: '应用筛选', exact: true }).click();
+    await panel.waitFor({ state: 'detached' });
+  });
   await check('组件库账户安全示例复用独立表单并完成密码修改', async () => {
     await goto('mobile/components');
     await page.getByRole('navigation', { name: '组件分类' }).getByRole('button', { name: '审批与预览', exact: true }).click();

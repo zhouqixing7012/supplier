@@ -17,7 +17,7 @@
 - `src/components/mobile/supplier-summary.jsx`、`supplier-primitives.jsx`、`supplier.js`：供应商业务组件的实际实现与统一出口。
 - `src/components/mobile/catalog.jsx`、`supplier-examples.jsx`：组件库示例与业务组件示例。
 - `src/pages/mobile-portal-pricing.jsx`：询价与采购订单详情。
-- `src/pages/mobile-views.jsx`：筛选视图适配。
+- `src/pages/mobile-views.jsx`：`SupplierList`、`BankApplication` 页面组合；筛选视图已迁入 `src/components/mobile/supplier-filter-view.jsx`。
 
 判断一段 UI 是否应该复用，主要看四点：
 
@@ -94,7 +94,7 @@
 
 | 调用位置 | 实际复用 | 复核判断 |
 | --- | --- | --- |
-| `mobile-supplier.jsx` → `mobile-views.jsx` → `SupplierSummary` | `QueryList`、`SearchBox`、`FilterButton`、`AppliedFilters`、`FilterSummary`、`BatchActions`、`SupplierSummary` | 查询和我的邀请复用同一业务卡片；批量选择和权限仍由页面/规则层控制 |
+| `mobile-supplier.jsx` → `supplier-filter-view.jsx` / `mobile-views.jsx` → `SupplierSummary` | `QueryList`、`SearchBox`、`FilterButton`、`AppliedFilters`、`FilterSummary`、`BatchActions`、`FilterView`、`SupplierSummary` | 查询和我的邀请复用同一业务卡片；供应商与评分筛选复用 `FilterView`，枚举由页面传入；批量选择和权限仍由页面/规则层控制 |
 | `mobile-supplier-detail.jsx` | `Tabs`、`SwipeArea`、`Section`、`Row`、`RecordCollection`、`RecordCard`、`BusinessCard`、`BankCard`、`Approval` | 九个页签按信息类型组合；没有把所有详情记录强行收敛为同一种卡片 |
 | `mobile-forms.jsx` | `Field`、`Section`、`Row`、`UploadField`、`BusinessCard`、`CardActions`、`ReferencePicker` | 表单字段、只读行、上传、目录选择及卡片外壳均调用公共实现 |
 | `mobile-workflows.jsx` | `QueryList`、`BusinessCard`、`BusinessCardBody`、`Row`、`Field`、`Actions`、`CountTabs` | 评分和银行申请复用基础组件，星级评分保留领域交互 |
@@ -120,7 +120,7 @@
 | 事项 | 当前源码证据 | 需要确认的边界 | 本次处理 |
 | --- | --- | --- | --- |
 | 评分记录修改入口 | `RatingList` 通过注入的 `currentUser` 调用 `canEditRating`；管理 API 对已评分记录执行同一权限校验，并保护评分人身份字段 | 用户已确认供应商详情中本人已评分记录允许修改；其他评分人的记录只读。PRD 4.8.1 已补充详情页入口规则 | 已处理 |
-| 供应商业务组件出口 | `supplier.js` 统一导出业务组件；`RatingList` 与 `PermissionCard` 现由 `components/mobile` 实现，`SupplierDetail` 仍由页面模块实现 | 两个独立卡片组件已归位，页面与组件库预览复用同一实现；旧页面导出继续兼容。其余业务组件尚未全部物理迁入目录 | 逐个迁移、保持单一实现；先选依赖简单且职责稳定的组件，不做目录级搬迁 |
+| 供应商业务组件出口 | `supplier.js` 保留兼容出口；`FilterView`、`AccountSecurityForm`、`PricingLineEditor`、`QuoteRateField`、`RatingList`、`PermissionCard` 等已有组件目录实现 | 新增组件优先从 `components/mobile` 导出；`ChangeComparison`、表单流程、`QualificationInfo`、`RegistrationPreview`、`Approval`、`SupplierDetail` 等仍由页面模块兼容导出，按职责逐步治理 | 不批量搬迁页面流程；生产页面直接导入组件实现，旧消费者继续通过 `supplier.js` 兼容 |
 
 ### 6.4 暂不继续抽象的结构
 
@@ -156,3 +156,32 @@
 - `src/pages/mobile-portal-pricing.jsx` 保留 `usePricingLineEditorController`，负责草稿状态、税率变更后的价税计算、报价校验、保存中状态、未保存离开保护和系统返回注册。
 - 生产门户通过页面路由宿主组合 Controller 与表单组件；组件库采购明细示例通过 `mobile-components-entry.jsx` 注入同一 Controller，避免示例组件直接依赖页面流程。
 - 现有 Playwright 用例 `组件库采购明细可带入税率并保存价税计算结果` 同时覆盖报价税率回填、附件上传/预览、单条保存和价税拆分计算；本轮不修改 PRD、计算规则、API 或 CSS。
+
+
+## 10. supplier.js 出口与组件依赖审计（2026-11-30）
+
+### supplier.js 的定位
+
+`supplier.js` 继续作为组件库示例与旧消费者的兼容出口；生产页面应直接导入真实组件实现。当前已归位的业务组件包括 `FilterView`、`AccountSecurityForm`、`PricingLineEditor`、`QuoteRateField`、`RatingList`、`RatingWorkspace`、`RatingEditor`、`BankCard`、`PermissionCard` 和 `SupplierSummary`。
+
+仍从页面模块兼容导出的 `ChangeComparison`、`BankFields`、`BasicFields`、`ContactFields`、`PermissionForm`、`QualificationInfo`、`RegistrationPreview`、`Approval` 和 `SupplierDetail`，包含业务规则、表单状态、未保存保护或页面级组合关系。它们暂时保留页面实现，不为目录统一而整体搬迁。
+
+### 组件目录中的跨层依赖
+
+全量扫描发现以下既有依赖需要逐步治理：
+
+| 依赖类型 | 当前文件/依赖 | 处理原则 |
+|---|---|---|
+| 预览宿主 | `catalog.jsx`、`supplier-examples.jsx`、`transaction-examples.jsx` 使用页面数据、规则或交互上下文 | 属于组件库预览层，可显式注入；不得把这些依赖扩散到生产组件实现 |
+| 交互上下文 | `address.jsx` 使用 `useDirtyForm`；`dialogs.jsx` 使用 `useBackLayer`、`runMotion`、`useOverlayExit`；`navigation.jsx`、`pickers.jsx` 使用 `runMotion` | 后续迁移到 page-neutral runtime/context，或由页面通过 props 注入 |
+| 资源与存储桥接 | `attachments.jsx`、`feedback.jsx`、`fields.jsx`、`search.jsx` 使用 `mobileAsset`；`attachment-session.js` 使用 `mobileStorage` | 从页面运行时抽到中立的 asset/storage adapter |
+| 业务规则与页面适配 | `rating-workspace.jsx` 依赖页面会话/表单上下文；`supplier-summary.jsx` 依赖 `MotionPresence` 和页面规则 | 先拆分纯业务规则与 UI adapter，再迁移组件 |
+| 样式桥接 | `styles.js` 引入页面目录中的全局 CSS | 暂时保留全局样式入口，后续按组件样式归属逐步迁移 |
+
+这些是历史结构债务，不是新组件可以照搬的模式。本轮将 `FilterView` 迁为无页面依赖的受控数据组件；其他依赖不做批量修改，以免同时改变交互上下文和视觉行为。
+
+### 后续治理顺序
+
+1. 把资源、存储、动效、弹层、未保存保护和系统返回等共享能力迁到中立 runtime/context 模块。
+2. 再处理 `rating-workspace.jsx`、`supplier-summary.jsx` 等仍有页面规则依赖的组件。
+3. 最后逐步迁移 `ChangeComparison`、`Approval`、`RegistrationPreview` 等页面组合；完整页面和表单流程继续留在 pages，直到其 Controller 与 UI 边界清晰。

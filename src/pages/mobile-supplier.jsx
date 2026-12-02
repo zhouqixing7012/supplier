@@ -14,8 +14,9 @@ import { filledBasic } from '../api/mobile/mock-registration-fixture.js';
 import { focusFormError } from '../components/mobile/validation.js';
 import { Approval } from './mobile-approval-view.jsx';
 import { SupplierDetail, PermissionCard } from './mobile-supplier-detail.jsx';
-import { BankApplication, FilterView, SupplierList } from './mobile-views.jsx';
-import { exampleBank, screenshotScenes, supplierTypes } from './mobile-data.js';
+import { BankApplication, SupplierList } from './mobile-views.jsx';
+import { FilterView } from '../components/mobile/supplier-filter-view.jsx';
+import { exampleBank, screenshotScenes, supplierIndustries, supplierStates, supplierTypes } from './mobile-data.js';
 import { BankApplicationForm, RatingOperations, ratingDetailDemo } from './mobile-workflows.jsx';
 import { RatingEditor, RatingWorkspace } from '../components/mobile/rating-workspace.jsx';
 import { InteractionProvider, SwipeArea, useInteraction, useBackLayer, usePageIsolation } from './mobile-interaction.jsx';
@@ -467,7 +468,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
           ]} />}
       </>}
     </QueryList>}
-    {(scene === 'filter' || filtering) && <div className={filtering ? 'm-fullscreen-panel' : ''}>{filtering && <Header title="筛选供应商" onBack={() => runMotion(() => setFiltering(false), 'back')} />}<FilterView listMine={filterMine} initial={filters} onApply={v => { setFilters(v); if (filtering) runMotion(() => setFiltering(false), 'back'); else { views[returnToList()] = { ...views[returnToList()], filters: v }; go(returnToList()); } }} /></div>}
+    {(scene === 'filter' || filtering) && <div className={filtering ? 'm-fullscreen-panel' : ''}>{filtering && <Header title="筛选供应商" onBack={() => runMotion(() => setFiltering(false), 'back')} />}<FilterView supplierTypes={supplierTypes} supplierStates={supplierStates} supplierIndustries={supplierIndustries} listMine={filterMine} initial={filters} onApply={v => { setFilters(v); if (filtering) runMotion(() => setFiltering(false), 'back'); else { views[returnToList()] = { ...views[returnToList()], filters: v }; go(returnToList()); } }} /></div>}
     {scene === 'information-change' && (supplier.pendingInformation && supplier.status === '变更中' ? <>
       <RegistrationPreview {...supplier.pendingInformation} mode={supplier.mode} before={supplier.profileChange?.before || supplier}
         active={changePreviewTab} onTabChange={setChangePreviewTab} onPreview={preview} />
@@ -531,7 +532,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     {registerBankPicker && <div className="m-fullscreen-panel"><Header title={portalRegistration ? (editingBank < 0 ? '添加银行账户' : '修改银行账户') : '供应商管理平台'} onBack={() => window.dispatchEvent(new CustomEvent('mobile-close-register-bank'))} /><BankFields layout="stacked" onCancel={() => setRegisterBankPicker(false)} bank={registerBankForm} setBank={setRegisterBankForm} company={basic.type === supplierTypes[0]} /><Actions items={[{ label: '添加', onClick: saveRegisterBank }]} /></div>}
     {['ratings', 'my-ratings'].includes(scene) && <RatingWorkspace queryRatings={management.queryRatings} savedView={views[scene]} listView={views[scene].list ??= {}} onViewChange={value => { views[scene] = { ...views[scene], ...value }; }} historical={!!shot} mine={scene === 'my-ratings'} filters={filters} go={go} onOpen={(record, readOnly) => openRating(record, readOnly, scene)} onAdd={() => addRating(scene)} />}
     {['rating-edit', 'rating-detail'].includes(scene) && (scene === 'rating-detail' && !activeRating ? <><Empty text="未选择评分记录，请返回列表重新选择" /></> : <RatingEditor record={activeRating} supplier={activeRating ? suppliers.find(x => x.name === activeRating.name) || { name: activeRating.name, type: '', status: '', inviter: '', date: '', mode: '' } : supplier} readOnly={scene === 'rating-detail'} notify={notify} currentUser={mockSupplierUser} onSave={saveRating} />)}
-    {['rating-filter', 'department'].includes(scene) && <FilterView rating mine={filters.return === 'my-ratings'} initial={filters} onApply={returnFromRatingFilter} />}
+    {['rating-filter', 'department'].includes(scene) && <FilterView supplierTypes={supplierTypes} supplierStates={supplierStates} supplierIndustries={supplierIndustries} rating mine={filters.return === 'my-ratings'} initial={filters} onApply={returnFromRatingFilter} />}
     {scene === 'rating-ops' && <RatingOperations queryRecords={management.queryRatingOperations} historical={!!shot} />}
     {scene === 'bank-application' && <div className="m-bank-notice-stage"><BankApplication onApply={() => { management.clearBankApplication(); go('bank-application-form'); }} />{bankApplication && <button className="m-preview-edit" onClick={() => go('bank-application-form')}>查看本次申请</button>}</div>}
     {['bank-application-form', 'application-empty'].includes(scene) && <BankApplicationForm savedApplication={applicationResult} onComplete={management.saveBankApplication} notify={notify} />}
