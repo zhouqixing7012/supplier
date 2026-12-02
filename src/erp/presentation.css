@@ -170,7 +170,8 @@
 .pc-table .ant-table-thead > tr > th,
 .pc-table .ant-table-tbody > tr:not(.ant-table-placeholder):not(.ant-table-measure-row) > td {
   height: var(--mmp-table-row-height, 40px);
-  padding: calc((var(--mmp-table-row-height, 40px) - 22px) / 2) 12px;
+  /* 24px 行内按钮与 1px 边线计入普通单行高度。 */
+  padding: calc((var(--mmp-table-row-height, 40px) - 25px) / 2) 12px;
   font-size: 14px;
   line-height: 20px;
 }
@@ -270,11 +271,19 @@
   white-space: nowrap;
 }
 .pc-query-batch-bar {
-  justify-content: flex-start;
+  justify-content: space-between;
   padding: 8px 12px;
   background: var(--ant-color-primary-bg, #e5f1ff);
   color: var(--ant-color-primary, #145cff);
   border-radius: 4px;
+}
+.pc-query-batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-inline-start: auto;
 }
 
 .pc-table .mmp-table-cell-right :is(input, .ant-input-number-input) { text-align: right; }

@@ -73,8 +73,10 @@ export function QueryBatchBar({ count, children, onCancel }) {
   if (!count) return null;
   return <div className="pc-query-batch-bar" role="region" aria-label="批量操作">
     <span>已选本页 {count} 条</span>
-    {children}
-    <Button type="link" onClick={onCancel}>取消选择</Button>
+    <div className="pc-query-batch-actions">
+      <Button type="link" onClick={onCancel}>取消选择</Button>
+      {children}
+    </div>
   </div>;
 }
 
