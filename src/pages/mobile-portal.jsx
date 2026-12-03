@@ -253,7 +253,7 @@ function PortalWorkspaceContent({ scene, go, notify, store, onPreview, accountMe
             else go(route);
           }}>
             <span className="m-portal-entry-icon" data-icon={icon}>
-              <img src={mobileAsset('mobile-assets/supplier-portal/' + icon + '.svg')} alt="" width="20" height="20" />
+              <img src={mobileAsset('mobile-assets/supplier-portal/' + icon + '.svg')} alt="" width="20" height="20" decoding="async" />
               {pendingCounts[task] > 0 && <span className="m-portal-pending-count" aria-label={pendingCounts[task] + '项待处理'}>{pendingCounts[task]}</span>}
             </span>
             <span className="m-portal-entry-label">{lines.map(line => <span key={line}>{line}</span>)}</span>

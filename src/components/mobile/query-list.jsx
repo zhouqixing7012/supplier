@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LoaderCircle } from 'lucide-react';
+import { rubberBand } from '../../runtime/mobile-motion.js';
 
 const pageSize = 20;
 const pullThreshold = 64;
@@ -8,9 +9,11 @@ const interactive = 'input, textarea, select, button, a, label, [role="dialog"],
 export function QueryList({ records, queryKey, header, view, enabled = true, children }) {
   const [limit, setLimit] = useState(() => view?.queryKey === queryKey ? view?.limit ?? pageSize : pageSize);
   const [phase, setPhase] = useState('');
-  const [pull, setPull] = useState(0);
+  const [pullStage, setPullStage] = useState('');
   const list = useRef(null);
   const tail = useRef(null);
+  const refreshBar = useRef(null);
+  const pullOffset = useRef(0);
   const cancelUpdate = useRef(null);
   const lastQuery = useRef(queryKey);
   const currentLimit = lastQuery.current === queryKey ? limit : pageSize;
@@ -18,7 +21,8 @@ export function QueryList({ records, queryKey, header, view, enabled = true, chi
 
   useLayoutEffect(() => {
     setPhase('');
-    setPull(0);
+    setPullStage('');
+    pullOffset.current = 0;
     if (lastQuery.current !== queryKey) {
       lastQuery.current = queryKey;
       setLimit(pageSize);
@@ -29,6 +33,18 @@ export function QueryList({ records, queryKey, header, view, enabled = true, chi
       cancelUpdate.current = null;
     };
   }, [queryKey, enabled]);
+
+  useLayoutEffect(() => {
+    const bar = refreshBar.current;
+    if (!bar) return;
+    if (phase === 'refresh') {
+      bar.style.height = '44px';
+      bar.style.opacity = '1';
+    } else if (pullStage) {
+      bar.style.height = `${pullOffset.current}px`;
+      bar.style.opacity = String(Math.min(1, pullOffset.current / 36));
+    }
+  }, [pullStage, phase]);
 
   useEffect(() => {
     if (enabled && view) Object.assign(view, { queryKey, limit: currentLimit });
@@ -68,8 +84,20 @@ export function QueryList({ records, queryKey, header, view, enabled = true, chi
     if (!enabled || !node) return;
     let start = null;
     let distance = 0;
+    let stage = '';
     const atTop = () => window.scrollY <= 1;
-    const cancel = () => { start = null; distance = 0; setPull(0); };
+    const setStage = next => {
+      if (stage !== next) {
+        stage = next;
+        setPullStage(next);
+      }
+    };
+    const cancel = () => {
+      start = null;
+      distance = 0;
+      pullOffset.current = 0;
+      setStage('');
+    };
     const begin = event => {
       if (event.touches.length !== 1) return cancel();
       if (cancelUpdate.current || !atTop()) return;
@@ -88,12 +116,22 @@ export function QueryList({ records, queryKey, header, view, enabled = true, chi
       const dy = point.clientY - start.y;
       if (dy < -8 || (dx > 10 && dx >= Math.abs(dy))) return cancel();
       if (dy < 8 || dy < dx * 1.25) {
-        if (distance) { distance = 0; setPull(0); }
+        if (distance) {
+          distance = 0;
+          pullOffset.current = 0;
+          setStage('');
+        }
         return;
       }
       if (event.cancelable) event.preventDefault();
       distance = dy;
-      setPull(Math.min(48, dy / 1.6));
+      const damped = rubberBand(dy, 64);
+      pullOffset.current = damped;
+      setStage(dy >= pullThreshold ? 'ready' : 'pulling');
+      if (refreshBar.current) {
+        refreshBar.current.style.height = `${damped}px`;
+        refreshBar.current.style.opacity = String(Math.min(1, damped / 36));
+      }
     };
     const end = () => {
       if (start && atTop() && distance >= pullThreshold) update('refresh');
@@ -113,12 +151,12 @@ export function QueryList({ records, queryKey, header, view, enabled = true, chi
 
   if (!enabled) return <>{header}{children(records)}</>;
   const refreshing = phase === 'refresh';
-  const refreshLabel = refreshing ? '正在刷新…' : pull >= pullThreshold / 1.6 ? '松开刷新' : '下拉刷新';
+  const refreshLabel = refreshing ? '正在刷新…' : pullStage === 'ready' ? '松开刷新' : '下拉刷新';
   return <>
     {header}
     <div className="m-query-list" ref={list}>
-      {(pull > 0 || refreshing) && <div className="m-list-refresh" role="status"
-        style={{ height: refreshing ? 44 : pull }}>
+      {(pullStage || refreshing) && <div ref={refreshBar} className="m-list-refresh" role="status"
+        style={{ height: refreshing ? 44 : pullOffset.current }}>
         {refreshing && <LoaderCircle className="m-list-refresh-spinner" size={16} aria-hidden="true" />}
         <span>{refreshLabel}</span>
       </div>}

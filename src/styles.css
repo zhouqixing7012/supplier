@@ -74,7 +74,7 @@ input {
   padding: clamp(42px, 6vw, 88px);
   overflow: hidden;
   background: linear-gradient(rgb(4 25 71 / 28%), rgb(4 25 71 / 40%)),
-    #0347c4 url('/mobile-assets/portal-city.png') center 39% / cover no-repeat;
+    #0347c4 url('/mobile-assets/portal-city.webp') center 39% / cover no-repeat;
   color: #ffffff;
 }
 
@@ -190,8 +190,10 @@ input {
   color: #8d98a8;
 }
 
-.auth-form input:hover {
-  border-color: #a8b6c8;
+@media (hover: hover) and (pointer: fine) {
+  .auth-form input:hover {
+    border-color: #a8b6c8;
+  }
 }
 
 .auth-form input:focus {
@@ -221,9 +223,11 @@ input {
   cursor: pointer;
 }
 
-.password-toggle:hover {
-  background: #f4f6f9;
-  color: #3d4a5f;
+@media (hover: hover) and (pointer: fine) {
+  .password-toggle:hover {
+    background: #f4f6f9;
+    color: #3d4a5f;
+  }
 }
 
 .password-toggle:focus-visible {
@@ -299,9 +303,11 @@ input {
   box-shadow: none !important;
 }
 
-.submit-button:hover {
-  border-color: #d98100 !important;
-  background: #e88f00 !important;
+@media (hover: hover) and (pointer: fine) {
+  .submit-button:hover {
+    border-color: #d98100 !important;
+    background: #e88f00 !important;
+  }
 }
 
 .submit-button:focus-visible {

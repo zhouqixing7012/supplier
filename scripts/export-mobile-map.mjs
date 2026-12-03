@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const mime = {
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
 const base64 = value => Buffer.from(value).toString('base64');
 
@@ -42,7 +42,8 @@ const assetRoot = join(root, 'public');
 const workbench = await readdir(join(assetRoot, 'mobile-assets/workbench'));
 const supplierPortal = await readdir(join(assetRoot, 'mobile-assets/supplier-portal'));
 const mobileFiles = [
-  'sohu-logo.png', 'mobile-assets/noto-sans-sc-400.woff2', 'mobile-assets/portal-city.png',
+  'sohu-logo.png', 'mobile-assets/portal-city.webp',
+  'mobile-assets/empty-application.webp', 'mobile-assets/capture-notice.webp',
   'mobile-assets/supplier-document-demo.png',
   ...workbench.map(name => 'mobile-assets/workbench/' + name),
   ...supplierPortal.map(name => 'mobile-assets/supplier-portal/' + name),

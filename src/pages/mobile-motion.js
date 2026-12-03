@@ -1,5 +1,6 @@
 // Route-specific direction rules remain in pages; shared helpers live in runtime.
 export {
+  rubberBand,
   swipeTarget,
   resolveMotion,
   captureScrollPositions,

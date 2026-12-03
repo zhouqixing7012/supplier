@@ -47,7 +47,7 @@
   color: var(--m-text-secondary); font-size: 14px;
 }
 .m-list-refresh { display: flex; align-items: center; justify-content: center; gap: 6px; overflow: hidden; }
-.m-list-refresh-spinner { flex: none; color: var(--m-action); animation: m-spinner-turn 800ms linear infinite; }
+.m-list-refresh-spinner { flex: none; color: var(--m-action); animation: m-spinner-turn 650ms linear infinite; }
 .m-list-more, .m-list-end { min-height: 44px; }
 .mobile-page .m-list-more button { min-height: 44px; padding-inline: 16px; color: var(--m-action); }
 html:has(.m-query-list) { overscroll-behavior-y: none; }
@@ -72,7 +72,9 @@ html:has(.m-query-list) { overscroll-behavior-y: none; }
 .mobile-page:not(.m-shot) .m-supplier-buttons { gap: 6px; margin: 0 -2px; padding: 3px 0; border-top: 1px solid #f0f3f7; }
 .mobile-page:not(.m-shot) .m-supplier-buttons button { font-size: 14px; color: var(--m-text-secondary); padding-inline: 9px; }
 .mobile-page:not(.m-shot) .m-supplier-buttons button:first-child { margin-right: auto; color: var(--m-action); font-weight: 600; }
-.mobile-page:not(.m-shot) .m-supplier-buttons button:hover { color: var(--m-action); }
+@media (hover: hover) and (pointer: fine) {
+  .mobile-page:not(.m-shot) .m-supplier-buttons button:hover { color: var(--m-action); }
+}
 .mobile-page:not(.m-shot) .m-detail-summary { margin: 16px; padding: 16px; border: 1px solid #e6edf3; border-radius: 12px; background: #fff; }
 .mobile-page:not(.m-shot) .m-detail-summary h2 { font-size: 17px; font-weight: 600; line-height: 1.6; color: #1f2e42; }
 .mobile-page:not(.m-shot) .m-detail-summary p { font-size: 14px; margin-top: 8px; }
@@ -354,7 +356,7 @@ html:has(.m-query-list) { overscroll-behavior-y: none; }
 .m-portal-task-grid span { display: block; margin-top: 4px; font-size: 14px; }
 
 /* 登录复用移动端语义色与输入组件，表单状态共用同一卡片。 */
-.m-portal-login { padding: 28px 16px 40px; min-height: calc(100dvh - 56px); background: #0347c4 url('/mobile-assets/portal-city.png') center top / 100% auto no-repeat; }
+.m-portal-login { padding: 28px 16px 40px; min-height: calc(100dvh - 56px); background: #0347c4 url('/mobile-assets/portal-city.webp') center top / 100% auto no-repeat; }
 .m-portal-brand { display: flex; align-items: center; gap: 10px; margin: 0 4px 24px; color: #fff; font-size: 16px; font-weight: 600; }
 .m-portal-brand-mark { display: block; flex: none; width: 52px; height: auto; }
 .m-portal-login-card { padding: 24px 20px; border: 1px solid var(--m-border); border-radius: 12px; background: rgba(255, 255, 255, .88); }

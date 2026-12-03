@@ -3,7 +3,7 @@ import { Confirm } from '../components/mobile/dialogs.jsx';
 import { attachmentFiles } from '../components/mobile/attachment-session.js';
 
 import { runMotion, reducedMotion } from './mobile-motion.jsx';
-import { swipeTarget, captureScrollPositions, restoreScrollPositions } from './mobile-motion.js';
+import { rubberBand, swipeTarget, captureScrollPositions, restoreScrollPositions } from './mobile-motion.js';
 
 import { InteractionContext } from '../runtime/mobile-interaction-context.js';
 export { useBackLayer } from './mobile-context.js';
@@ -77,8 +77,14 @@ export function SwipeArea({ active, count, onChange, children, className = '' })
   config.current = { active, count, onChange };
   useEffect(() => {
     const node = ref.current;
-    let start = null, visual = null, visualFrame = null, dragNode = null, nav = null, bounce = null;
-    const restore = () => { if (bounce) { bounce.onfinish = null; bounce.cancel(); bounce = null; } visualFrame?.remove(); visualFrame = null; visual = null; dragNode?.classList.remove('m-swipe-dragging'); dragNode = null; if (nav) { nav.style.removeProperty('--m-gesture-x'); nav.style.removeProperty('--m-gesture-width'); nav.classList.remove('m-gesture-tabs'); nav = null; } };
+    let start = null, visual = null, visualFrame = null, dragNode = null, nav = null, indicator = null, bounce = null;
+    const restore = () => {
+      if (bounce) { bounce.onfinish = null; bounce.cancel(); bounce = null; }
+      visualFrame?.remove(); visualFrame = null; visual = null;
+      dragNode?.classList.remove('m-swipe-dragging'); dragNode = null;
+      if (indicator) { indicator.style.transform = ''; indicator.style.width = ''; indicator = null; }
+      if (nav) { nav.classList.remove('m-gesture-tabs'); nav = null; }
+    };
     const begin = event => {
       restore(); start = null;
       const point = event.touches[0], box = node.closest('.mobile-page').getBoundingClientRect();
@@ -115,13 +121,26 @@ export function SwipeArea({ active, count, onChange, children, className = '' })
         node.closest('.mobile-page').appendChild(visualFrame); restoreScrollPositions(scrollPositions); dragNode = node; node.classList.add('m-swipe-dragging');
         nav = node.previousElementSibling?.querySelector('.m-tabs')
           || [...node.closest('.mobile-page').querySelectorAll('.m-tabs')].at(-1);
+        indicator = nav?.querySelector('.m-tab-indicator') || null;
       }
       const { active, count } = config.current;
       const edge = (dx > 0 && active === 0) || (dx < 0 && active === count - 1);
-      visual.style.transform = `translateX(${Math.max(-node.clientWidth * .6, Math.min(node.clientWidth * .6, dx * (edge ? .18 : 1)))}px)`;
-      if (nav) {
+      const offset = edge
+        ? rubberBand(dx, Math.max(48, node.clientWidth * 0.22))
+        : Math.max(-node.clientWidth * .6, Math.min(node.clientWidth * .6, dx));
+      visual.style.transform = `translateX(${offset}px)`;
+      if (nav && indicator) {
         const buttons = [...nav.querySelectorAll('button')], current = buttons[active], next = buttons[active + (dx < 0 ? 1 : -1)];
-        if (current && next) { const progress = Math.min(Math.abs(dx) / node.clientWidth, 1); nav.classList.add('m-gesture-tabs'); nav.style.setProperty('--m-gesture-x', current.offsetLeft + (next.offsetLeft - current.offsetLeft) * progress + 'px'); nav.style.setProperty('--m-gesture-width', current.offsetWidth + (next.offsetWidth - current.offsetWidth) * progress + 'px'); }
+        if (current && next) {
+          const progress = Math.min(Math.abs(dx) / node.clientWidth, 1);
+          const x = current.offsetLeft + (next.offsetLeft - current.offsetLeft) * progress;
+          const width = current.offsetWidth + (next.offsetWidth - current.offsetWidth) * progress;
+          const pill = !!nav.closest('.m-tab-bar-pill');
+          const lineWidth = pill ? width : indicator.offsetWidth || 24;
+          nav.classList.add('m-gesture-tabs');
+          if (pill) indicator.style.width = width + 'px';
+          indicator.style.transform = `translateX(${pill ? x : x + (width - lineWidth) / 2}px)`;
+        }
       }
     };
     const end = event => {
@@ -131,7 +150,7 @@ export function SwipeArea({ active, count, onChange, children, className = '' })
       const { active, count, onChange } = config.current;
       const next = point ? swipeTarget(active, count, point.clientX - origin.x, point.clientY - origin.y, Date.now() - origin.time) : active;
       if (next !== active) { event.stopPropagation(); restore(); runMotion(() => onChange(next), next > active ? 'swipe-next' : 'swipe-prev'); }
-      else if (visual && !reducedMotion() && visual.animate) { const current = visual; bounce = current.animate([{ transform: current.style.transform }, { transform: 'translateX(0)' }], { duration: 180, easing: 'ease-out' }); bounce.onfinish = () => { if (visual === current) restore(); }; }
+      else if (visual && !reducedMotion() && visual.animate) { const current = visual; bounce = current.animate([{ transform: current.style.transform }, { transform: 'translateX(0)' }], { duration: 180, easing: 'cubic-bezier(.23,1,.32,1)' }); bounce.onfinish = () => { if (visual === current) restore(); }; }
       else restore();
     };
     const cancel = () => { start = null; restore(); };

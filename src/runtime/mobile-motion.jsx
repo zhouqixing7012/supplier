@@ -6,8 +6,10 @@ let transaction = null;
 const scrollCopies = new WeakMap();
 const running = new Set();
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function play(node, frames, duration, cleanup = () => {}, onFinish = () => {}) {
-  const animation = node.animate(frames, { duration, easing: 'cubic-bezier(.23,1,.32,1)' });
+const EASE_OUT = 'cubic-bezier(.23,1,.32,1)';
+const EASE_DRAWER = 'cubic-bezier(.32,.72,0,1)';
+function play(node, frames, duration, cleanup = () => {}, onFinish = () => {}, easing = EASE_OUT) {
+  const animation = node.animate(frames, { duration, easing });
   const stop = () => { animation.onfinish = null; animation.cancel(); cleanup(); running.delete(stop); };
   running.add(stop); animation.onfinish = () => { stop(); onFinish(); };
   return stop;
@@ -103,7 +105,17 @@ export function useOverlayExit(ref) {
       if (!snapshot || !page?.isConnected) return;
       document.body.appendChild(shade); play(shade, [{ opacity: 1 }, { opacity: 0 }], 180, () => shade.remove());
       document.body.appendChild(snapshot); restoreScrollPositions(scrollCopies.get(snapshot) || []);
-      play(snapshot.firstElementChild, [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: `translateY(${snapshot.dataset.motionHeight}px)` }], 180, () => snapshot.remove());
+      const isDialog = node?.matches('.m-dialog');
+      play(
+        snapshot.firstElementChild,
+        isDialog
+          ? [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.97)' }]
+          : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(100%)' }],
+        180,
+        () => snapshot.remove(),
+        undefined,
+        isDialog ? EASE_OUT : EASE_DRAWER,
+      );
     });
   }, [ref]);
 }
@@ -159,15 +171,25 @@ export function runMotion(update, kind = 'fade', after) {
   kind = current.kind;
   document.documentElement.dataset.mobileMotion = kind;
   if (!enabled) { after?.(); return; }
-  const show = (node, frames, duration, onFinish) => {
+  const show = (node, frames, duration, onFinish, easing = EASE_OUT) => {
     if (!node) { onFinish?.(); return; }
     document.body.appendChild(node);
     restoreScrollPositions(scrollCopies.get(node) || []);
-    play(node.firstElementChild || node, frames, duration, () => node.remove(), onFinish);
+    play(node.firstElementChild || node, frames, duration, () => node.remove(), onFinish, easing);
   };
-  if (shade) show(shade, [{ opacity: 1 }, { opacity: 0 }], 180);
+  if (shade) show(shade, [{ opacity: 1 }, { opacity: 0 }], 160);
   if (kind === 'sheet-close') {
-    show(old, oldPanel?.matches('.m-dialog') ? [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.97)' }] : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: `translateY(${old?.dataset.motionHeight || 0}px)` }], 180); return;
+    const isDialog = oldPanel?.matches('.m-dialog');
+    show(
+      old,
+      isDialog
+        ? [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.97)' }]
+        : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(100%)' }],
+      180,
+      undefined,
+      isDialog ? EASE_OUT : EASE_DRAWER,
+    );
+    return;
   }
   if (kind === 'record') {
     moveRecords(before);

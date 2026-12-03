@@ -7,4 +7,5 @@ export {
   readMobileSearch,
   mobileStorage,
   mobileAsset,
+  preloadMobileIcons,
 } from '../runtime/mobile-prototype-runtime.js';

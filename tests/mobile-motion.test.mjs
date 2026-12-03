@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { routeMotion, swipeTarget, resolveMotion, captureScrollPositions, restoreScrollPositions } from '../src/pages/mobile-motion.js';
+import { routeMotion, rubberBand, swipeTarget, resolveMotion, captureScrollPositions, restoreScrollPositions } from '../src/pages/mobile-motion.js';
 
 test('层级前进返回与浏览器后退方向', () => {
   assert.equal(routeMotion('query', 'detail'), 'forward');
@@ -22,6 +22,14 @@ test('滑动阈值、纵向保护及边界回弹', () => {
   assert.equal(swipeTarget(1, 4, 100, 0, 1000), 1);
   assert.equal(swipeTarget(0, 4, 100, 0, 200), 0);
   assert.equal(swipeTarget(3, 4, -100, 0, 200), 3);
+  // 快速轻甩（动量 > 0.35 px/ms 且位移 >= 28px）触发切页
+  assert.equal(swipeTarget(1, 4, -40, 4, 90), 2);
+  assert.equal(swipeTarget(1, 4, 36, 4, 80), 0);
+  assert.equal(swipeTarget(1, 4, -20, 0, 40), 1);
+  // 边界阻尼单调递增且永不超过上限
+  assert.ok(rubberBand(32, 64) > 0 && rubberBand(32, 64) < 32);
+  assert.ok(rubberBand(200, 64) < 64 && rubberBand(200, 64) > rubberBand(32, 64));
+  assert.equal(rubberBand(-32, 64), -rubberBand(32, 64));
 });
 
 

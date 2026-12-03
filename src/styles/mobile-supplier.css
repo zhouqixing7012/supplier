@@ -4,7 +4,8 @@
 @font-face { font-family: 'Supplier Noto SC'; src: url('/mobile-assets/noto-sans-sc-400.woff2') format('woff2'); font-style: normal; font-weight: 400; font-display: swap; }
 :root { color-scheme: light; }
 html, body { margin: 0; background: #f1f3f8; }
-body { font-family: "Microsoft YaHei", "Supplier Noto SC", "PingFang SC", Arial, sans-serif; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Supplier Noto SC", Arial, sans-serif; }
+.mobile-page.m-shot { font-family: "Microsoft YaHei", "Supplier Noto SC", "PingFang SC", Arial, sans-serif; }
 .mobile-page { --m-blue: var(--m-action); --m-green: var(--m-positive); --m-muted: var(--m-placeholder); --m-bottom: 0px; position: relative; width: 100%; max-width: 430px; min-height: 100dvh; margin: auto; padding-bottom: calc(72px + var(--m-bottom)); background: var(--m-surface); color: var(--m-text); font-size: 16px; line-height: 1.55; overflow-wrap: anywhere; }
 .mobile-page *, .mobile-page *::before, .mobile-page *::after { box-sizing: border-box; }
 .mobile-page button, .mobile-page input, .mobile-page select, .mobile-page textarea { font: inherit; color: inherit; }
@@ -79,7 +80,7 @@ body { font-family: "Microsoft YaHei", "Supplier Noto SC", "PingFang SC", Arial,
 .m-empty-illustrated { padding-top: 55px; min-height: 310px; display: flex; flex-direction: column; align-items: center; gap: 25px; }
 .m-empty-plate { position: relative; overflow: hidden; display: block; width: 260px; height: 230px; }
 .m-empty-illustrated .m-empty-plate { height: 190px; }
-.m-empty-plate img { position: absolute; width: 430px; max-width: none; height: auto; left: -85px; top: -175px; }
+.m-empty-plate img { position: absolute; width: 260px; max-width: none; height: 230px; left: 0; top: 0; object-fit: cover; object-position: top center; }
 .m-field { background: var(--m-surface); display: flex; align-items: center; position: relative; padding: 12px 18px 12px 12px; min-height: 63px; border-bottom: 1px solid #f2f2f4; }
 .m-field > label { width: 124px; flex-shrink: 0; color: var(--m-text-secondary); display: flex; align-items: center; gap: 2px; line-height: 1.8; }
 .m-field > label em { margin-left: -4px; }
@@ -183,7 +184,7 @@ body { font-family: "Microsoft YaHei", "Supplier Noto SC", "PingFang SC", Arial,
 .m-capture-tip > p { font-size: 17px; margin: 13px -4px 21px; }
 .m-capture-tip > button { width: 100%; height: 45px; background: var(--m-action); color: var(--m-surface); border-radius: 8px; font-size: 18px; }
 .m-capture-plate { display: block; width: 260px; max-width: 100%; height: 185px; overflow: hidden; position: relative; margin: auto; }
-.m-capture-plate img { position: absolute; width: 435px; max-width: none; left: -83px; top: -336px; height: auto; }
+.m-capture-plate img { position: absolute; width: 100%; height: 100%; left: 0; top: 0; object-fit: cover; }
 .m-date-wheels { display: flex; justify-content: space-around; gap: 10px; min-height: 235px; align-items: center; padding: 15px 25px; }
 .m-inviter-note { color: #b0b1b5; margin: 18px 6px 12px; font-size: 15px; line-height: 1.9; }
 .m-approval > .m-row { padding: 14px 17px; }
@@ -224,7 +225,7 @@ body { font-family: "Microsoft YaHei", "Supplier Noto SC", "PingFang SC", Arial,
 .m-ops-card { margin: 10px 11px; border: 1px solid #dadce6; border-radius: 12px; padding: 16px 20px 8px; min-height: 38px; }
 .m-ops-card button { display: flex; align-items: center; justify-content: center; width: 17px; height: 17px; border: 1px solid var(--m-text); border-radius: 50%; }
 .m-ops-card svg { width: 15px; height: 15px; }
-.m-legacy-portal { position: relative; min-height: 930px; background: #0347c4 url('/mobile-assets/portal-city.png') center top / 100% auto no-repeat; padding: 8px 24px 25px; }
+.m-legacy-portal { position: relative; min-height: 930px; background: #0347c4 url('/mobile-assets/portal-city.webp') center top / 100% auto no-repeat; padding: 8px 24px 25px; }
 .m-sohu-logo { background: #ffcc00; color: var(--m-text); width: 116px; text-align: center; padding: 2px 4px; margin: 0 0 67px; }
 .m-sohu-logo { height: 58px; position: relative; overflow: hidden; padding: 0; }
 .m-sohu-logo > img { position: absolute; width: 390px; height: auto; max-width: none; left: -22px; top: -96px; }

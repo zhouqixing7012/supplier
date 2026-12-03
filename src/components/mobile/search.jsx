@@ -2,14 +2,14 @@ import { mobileAsset } from '../../runtime/mobile-prototype-runtime.js';
 import React from 'react';
 
 export function SearchBox({ value, onChange, placeholder = '搜索', label = placeholder || '搜索', children }) {
-  return <div className="m-search-row"><label className="m-search"><img src={mobileAsset('mobile-assets/workbench/search.svg')} alt="" /><input type="search" autoComplete="off" enterKeyHint="search" aria-label={label} placeholder={placeholder} value={value} onChange={e => onChange(e.target.value)} />{value && <button type="button" aria-label="清空搜索" onClick={() => onChange('')}><img src={mobileAsset('mobile-assets/workbench/search-clear.svg')} alt="" /></button>}</label>{children}</div>;
+  return <div className="m-search-row"><label className="m-search"><img src={mobileAsset('mobile-assets/workbench/search.svg')} decoding="async" alt="" /><input type="search" autoComplete="off" enterKeyHint="search" aria-label={label} placeholder={placeholder} value={value} onChange={e => onChange(e.target.value)} />{value && <button type="button" aria-label="清空搜索" onClick={() => onChange('')}><img src={mobileAsset('mobile-assets/workbench/search-clear.svg')} decoding="async" alt="" /></button>}</label>{children}</div>;
 }
 
 export function FilterButton({ onClick, label = '筛选', active = false }) {
   const icon = active ? 'filter-active.svg' : 'filter.svg';
   return <button type="button" className="m-icon-button" aria-label={label}
     title={label} aria-description={active ? '已应用筛选条件' : undefined} onClick={onClick}>
-    <img src={mobileAsset('mobile-assets/workbench/' + icon)} alt="" />
+    <img src={mobileAsset('mobile-assets/workbench/' + icon)} decoding="async" alt="" />
   </button>;
 }
 
