@@ -36,6 +36,7 @@ export function mobileAsset(path) {
 }
 
 const PRELOAD_ICON_ASSETS = [
+  'mobile-assets/portal-city.webp',
   'mobile-assets/workbench/search.svg',
   'mobile-assets/workbench/search-clear.svg',
   'mobile-assets/workbench/filter.svg',
@@ -46,12 +47,6 @@ const PRELOAD_ICON_ASSETS = [
   'mobile-assets/workbench/file.svg',
   'mobile-assets/workbench/date-range-expand.svg',
   'mobile-assets/workbench/date-range-separator.svg',
-  'mobile-assets/workbench/empty-clip.svg',
-  'mobile-assets/workbench/empty-decoration.svg',
-  'mobile-assets/workbench/empty-detail.png',
-  'mobile-assets/workbench/empty-dots.svg',
-  'mobile-assets/workbench/empty-mask.svg',
-  'mobile-assets/workbench/empty-warning.svg',
   'mobile-assets/supplier-portal/identity-building.svg',
   'mobile-assets/supplier-portal/identity-glow.svg',
   'mobile-assets/supplier-portal/information.svg',

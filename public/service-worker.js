@@ -1,10 +1,11 @@
-const CACHE_NAME = 'supplier-pwa-shell-v3';
+const CACHE_NAME = 'supplier-pwa-shell-v4';
 const STATIC_ASSET_PATTERN = /\.(?:css|js|png|svg|ico|webp|jpe?g|woff2?|ttf|otf)$/i;
 const HASHED_ASSET_PATTERN = /^\/assets\/.+-[a-z0-9_-]{8}\.(?:css|js|png|svg|webp|jpe?g|woff2?)$/i;
 
 const CORE_ICONS = [
   '/sohu-logo.png',
   '/supplier-icon.svg',
+  '/mobile-assets/portal-city.webp',
   '/mobile-assets/workbench/search.svg',
   '/mobile-assets/workbench/search-clear.svg',
   '/mobile-assets/workbench/filter.svg',

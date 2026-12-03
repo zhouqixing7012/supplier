@@ -1,4 +1,4 @@
-import { mobileAsset } from './mobile-prototype-runtime.js';
+import captureNoticeUrl from '../assets/mobile/capture-notice.webp';
 import React from 'react';
 import { Field as MobileField, Overlay, SearchBox as MobileSearchBox, Steps } from '../components/mobile/index.js';
 import { informationSteps } from './mobile-edit-rules.js';
@@ -37,7 +37,7 @@ export function SearchBox({ placeholder = '搜索供应商名称', ...props }) {
 }
 
 export function ScreenshotTip({ onClose }) {
-  return <Overlay label="截屏提示" onClose={onClose}><div className="m-capture-tip"><span className="m-capture-plate"><img src={mobileAsset('mobile-assets/capture-notice.webp')} width="260" height="185" decoding="async" alt="截屏分享提醒" /></span><p>截屏已生效，分享需谨慎</p><button onClick={onClose}>知道了</button></div></Overlay>;
+  return <Overlay label="截屏提示" onClose={onClose}><div className="m-capture-tip"><span className="m-capture-plate"><img src={captureNoticeUrl} width="260" height="185" alt="截屏分享提醒" /></span><p>截屏已生效，分享需谨慎</p><button onClick={onClose}>知道了</button></div></Overlay>;
 }
 
 export function RegistrationSteps({ personal, step, expanded, onExpandedChange }) {

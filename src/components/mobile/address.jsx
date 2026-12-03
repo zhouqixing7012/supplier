@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { useDirtyForm } from '../../runtime/mobile-interaction-context.js';
+import { runMotion } from '../../runtime/mobile-motion.jsx';
 import { Overlay } from './dialogs.jsx';
 import { Field } from './fields.jsx';
 import { Actions } from './layout.jsx';
@@ -53,7 +54,9 @@ export function AddressForm({
   };
   const save = () => {
     guard.accept();
-    onConfirm(region + ' ' + detail);
+    const next = region + ' ' + detail;
+    if (sheet) runMotion(() => onConfirm(next), 'sheet-close');
+    else onConfirm(next);
   };
   const form = <div className="m-address-form">
     <div className="m-address-fields m-supplier-form-fields">

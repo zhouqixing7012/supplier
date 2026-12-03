@@ -30,6 +30,7 @@ const result = await build({
   ],
   build: {
     write: false,
+    assetsInlineLimit: 10240,
     lib: { entry: join(root, 'src/mobile-entry.jsx'), name: 'SupplierMobilePrototype', formats: ['iife'] },
   },
 });

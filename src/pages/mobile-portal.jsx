@@ -153,7 +153,7 @@ function PortalWorkspaceContent({ scene, go, notify, store, onPreview, accountMe
     { label: '上一步', secondary: true, onClick: () => changeInformationStep(editSteps[stepIndex - 1]) },
   ] : [];
   const [taskTab, setTaskTab] = useState(() => portalTaskTabFor(mapParams.tab, store.portalTaskTab));
-  const [address, setAddress] = usePanelState(editing && mapParams.panel === 'address');
+  const [address, setAddress] = useState(editing && mapParams.panel === 'address');
   const [bankIndex, setBankIndex] = usePanelState(mapParams.panel === 'bank' ? -1 : null);
   const [bank, setBank] = useState(() => mapParams.panel === 'bank' ? blankBank(profile.name) : null);
   const [invalidContact, setInvalidContact] = useState(null);

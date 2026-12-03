@@ -225,7 +225,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino 
 .m-ops-card { margin: 10px 11px; border: 1px solid #dadce6; border-radius: 12px; padding: 16px 20px 8px; min-height: 38px; }
 .m-ops-card button { display: flex; align-items: center; justify-content: center; width: 17px; height: 17px; border: 1px solid var(--m-text); border-radius: 50%; }
 .m-ops-card svg { width: 15px; height: 15px; }
-.m-legacy-portal { position: relative; min-height: 930px; background: #0347c4 url('/mobile-assets/portal-city.webp') center top / 100% auto no-repeat; padding: 8px 24px 25px; }
+.m-legacy-portal { position: relative; min-height: 930px; background: url('/mobile-assets/portal-city.webp') center top / 100% auto no-repeat, linear-gradient(180deg, #023bb8 0%, #0549cb 45%, #072973 100%); background-color: #0347c4; padding: 8px 24px 25px; }
 .m-sohu-logo { background: #ffcc00; color: var(--m-text); width: 116px; text-align: center; padding: 2px 4px; margin: 0 0 67px; }
 .m-sohu-logo { height: 58px; position: relative; overflow: hidden; padding: 0; }
 .m-sohu-logo > img { position: absolute; width: 390px; height: auto; max-width: none; left: -22px; top: -96px; }

@@ -263,7 +263,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   } : null);
   const batchInviterIds = views.batchInviterIds?.length ? views.batchInviterIds : mapParams.map && scene === 'inviter-batch'
     ? suppliers.filter(s => s.inviter === currentInviter && canChangeSupplier(s)).slice(0, 2).map(item => item.id) : [];
-  const [portalAccountMenu, setPortalAccountMenu] = usePanelState(scene === 'workspace-account');
+  const [portalAccountMenu, setPortalAccountMenu] = useState(scene === 'workspace-account');
   const addMenuId = useId();
   const [sheet, setSheet] = useState(scene === 'query-more' ? 'more' : null);
   const [confirm, setConfirm] = useState(null);
@@ -314,7 +314,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
   const [tip, setTip] = useState(['bank-tip', 'approval-tip'].includes(scene));
   const [debug, setDebug] = useState(false);
   const registrationScene = scene.startsWith('register') || ['expiry', 'address', 'region'].includes(scene);
-  const [addressOpen, setAddressOpen] = usePanelState(registrationScene && mapParams.panel === 'address');
+  const [addressOpen, setAddressOpen] = useState(registrationScene && mapParams.panel === 'address');
   const [registerBankPicker, setRegisterBankPicker] = usePanelState(registrationScene && mapParams.panel === 'bank');
   const registration = useSupplierRegistrationController({
     scene, shot, mapParams, snapshot, supplier, selectedId, management, notify, go, select,
