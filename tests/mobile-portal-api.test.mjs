@@ -61,9 +61,12 @@ test('员工仅修改注册邮箱时比对原邮箱值，未改邮箱差量提�
   login(portal, 0);
   const before = portal.getProfile();
   assert.deepEqual(portal.updateEmail('new@example.com', before.email), {});
-  // 员工修改了注册邮箱但原邮箱已过期：提示刷新资料后再提交
+  // 员工修改了注册邮箱但原邮箱已过期：返回最新邮箱并弹窗提示其他资料已保留
   const withEmailChange = { ...before, basic: { ...before.basic, remark: '其他资料', registerEmail: 'requested@example.com' } };
-  assert.match(management.submitRegistration(withEmailChange, { id: before.id, editingAll: true, before }).error, /请刷新/);
+  const blocked = management.submitRegistration(withEmailChange, { id: before.id, editingAll: true, before });
+  assert.equal(blocked.latestEmail, 'new@example.com');
+  assert.equal(blocked.title, '注册邮箱已更新');
+  assert.equal(blocked.error, '供应商已将注册邮箱更新为 new@example.com，您修改的其他资料已保留');
   // 员工仅修改其他资料未改注册邮箱：正常提交，审批通过后保留供应商最新邮箱
   const withoutEmailChange = { ...before, basic: { ...before.basic, remark: '仅改备注' } };
   assert.deepEqual(management.submitRegistration(withoutEmailChange, { id: before.id, editingAll: true, before }), { id: before.id });

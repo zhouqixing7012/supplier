@@ -5,7 +5,9 @@ const isRecord = value => value && typeof value === 'object' && !Array.isArray(v
 const byId = entries => new Map(entries.map(entry => [entry.id, entry]));
 const isRecordList = value => Array.isArray(value) && value.every(entry => isRecord(entry) && entry.id);
 
-export const emailOriginChanged = '注册邮箱已变化，请刷新供应商资料后重新提交';
+export const emailOriginChanged = latestEmail => (latestEmail
+  ? `供应商已将注册邮箱更新为 ${latestEmail}，您修改的其他资料已保留`
+  : '供应商已更新注册邮箱，您修改的其他资料已保留');
 export const emailApprovalLocked = '当前注册邮箱正在变更中，待审批完成后方可再次修改';
 
 export function changesBetween(before, after) {

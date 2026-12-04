@@ -322,7 +322,8 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     editingBank, setRegisterBankPicker, setEditingBank,
   });
   const {
-    editingRegistration, editingAll, editBaseline, portalRegistration, registrationInvitation,
+    editingRegistration, editingAll, editBaseline, emailChangedNotice, dismissEmailChangedNotice,
+    portalRegistration, registrationInvitation,
     accountRegistered, setAccountRegistered, isRegistration,
     returnPreview, previewTab, setPreviewTab, step, stepsExpanded, setStepsExpanded, changeStep,
     basic, setBasic, editSteps, stepIndex, previousStepActions,
@@ -558,6 +559,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     {sheet === 'more' && <ActionSheet title="更多操作" onClose={() => setSheet(null)}>{canChangeSupplier(supplier) && [['分配权限', 'permissions'], ['变更邀请人', 'inviter']].map(([label, route]) => <button key={route} onClick={() => { setSheet(null); go(route); }}>{label}</button>)}{canRateSupplier(supplier) && <button onClick={() => { setSheet(null); startScore(supplier); }}>评分</button>}<button onClick={() => { setSheet(null); go('detail-approval'); }}>查看审批进度</button><button className="cancel" onClick={() => setSheet(null)}>取消</button></ActionSheet>}
     {sheet?.kind === 'attachment' && <AttachmentViewer value={sheet.name} onClose={() => setSheet(null)} />}
     {batchError && <Overlay label="批量操作校验" onClose={() => setBatchError(null)}><h2>{batchError.title}</h2><p>{batchError.text}</p><div className="m-dialog-actions"><button type="button" onClick={() => setBatchError(null)}>知道了</button></div></Overlay>}
+    {emailChangedNotice && <Overlay label={emailChangedNotice.title} onClose={dismissEmailChangedNotice}><h2>{emailChangedNotice.title}</h2><p>{emailChangedNotice.text}</p><div className="m-dialog-actions"><button type="button" onClick={dismissEmailChangedNotice}>我知道了</button></div></Overlay>}
     {confirm && <Confirm danger={confirm.type.startsWith('delete')} text={confirm.text} onCancel={() => setConfirm(null)} onConfirm={runConfirmation} />}
     {tip && <ScreenshotTip onClose={() => setTip(false)} />}
     {shot && <button className={'m-vconsole m-vconsole-' + scene} onClick={() => setDebug(!debug)}>vConsole</button>}

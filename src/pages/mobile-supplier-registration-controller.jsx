@@ -22,7 +22,8 @@ export function useSupplierRegistrationController({
   const mappedStep = /^[0-3]$/.test(mapParams.step) ? Number(mapParams.step) : undefined;
   const editingRegistration = ['register-edit', 'register-edit-all'].includes(scene);
   const editingAll = scene === 'register-edit-all';
-  const editBaseline = useRef(editingAll ? clone(supplier) : null).current;
+  const [editBaseline, setEditBaseline] = useState(() => (editingAll ? clone(supplier) : null));
+  const [emailChangedNotice, setEmailChangedNotice] = useState(null);
   const registrationDraftId = useRef(editingRegistration && !editingAll ? selectedId : null);
   const portalRegistration = scene === 'register-supplier';
   const registrationDraft = portalRegistration ? snapshot.registrationDraft : null;
@@ -183,6 +184,15 @@ export function useSupplierRegistrationController({
     });
     if (result.error) {
       setSaving(false);
+      if (result.latestEmail !== undefined) {
+        const latestEmail = result.latestEmail;
+        setEditBaseline(previous => (previous
+          ? { ...previous, email: latestEmail, basic: { ...(previous.basic || {}), registerEmail: latestEmail } }
+          : previous));
+        setBasic(previous => ({ ...previous, registerEmail: latestEmail }));
+        setEmailChangedNotice({ title: result.title || '注册邮箱已更新', text: result.error });
+        return;
+      }
       return notify(result.error);
     }
     if (portalRegistration) {
@@ -224,7 +234,9 @@ export function useSupplierRegistrationController({
   }
 
   return {
-    editingRegistration, editingAll, editBaseline, portalRegistration, registrationInvitation,
+    editingRegistration, editingAll, editBaseline, emailChangedNotice,
+    dismissEmailChangedNotice: () => setEmailChangedNotice(null),
+    portalRegistration, registrationInvitation,
     registerBankForm, setRegisterBankForm, editSteps,
     accountRegistered, setAccountRegistered, isRegistration,
     returnPreview, previewTab, setPreviewTab, step, stepsExpanded, setStepsExpanded, changeStep,

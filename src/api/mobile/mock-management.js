@@ -164,7 +164,8 @@ export function createMockManagement({ bankStorage, demoStorage, ratingRecords =
     if (!request) return reject('请先修改信息');
     // 仅在邀请人本次修改了注册邮箱时，比对当前正式邮箱与打开编辑时的原邮箱；未改邮箱时差量提交，不覆盖最新邮箱。
     if (source === 'management' && request.changesEmail && registerEmail(before) !== registerEmail(record)) {
-      return reject(emailOriginChanged);
+      const latestEmail = registerEmail(record);
+      return { ...reject(emailOriginChanged(latestEmail), '注册邮箱已更新'), latestEmail };
     }
     patchSupplier(record.id, {
       status: '变更中', pendingInformation: profile, profileChange: request,
