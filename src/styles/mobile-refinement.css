@@ -734,14 +734,32 @@ html:has(.m-query-list) { overscroll-behavior-y: none; }
 .mobile-page:not(.m-shot) .m-attachment-file .m-file-icon { display: grid; place-items: center; flex: 0 0 40px; width: 40px; height: 40px; border-radius: 8px; background: #fff; }
 
 
-/* 原邀请人与新邀请人各占一行，标签和值列共用对齐方式。 */
-.mobile-page:not(.m-shot) .m-inviter-applicants .m-section-content > :is(.m-row, .m-field.m-field-inline) {
+/* 原邀请人采用紧凑只读行配轻分隔线，与下方新邀请人选择区拉开自然层级。 */
+.mobile-page:not(.m-shot) .m-inviter-applicants .m-section-content > .m-row {
+  display: grid;
+  grid-template-columns: min(128px, 44%) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--m-border-subtle);
+}
+.mobile-page:not(.m-shot) .m-inviter-applicants .m-section-content > .m-field.m-field-inline {
   display: grid;
   grid-template-columns: min(128px, 44%) minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   min-height: 56px;
   padding: 5px 0;
+}
+.mobile-page:not(.m-shot) .m-inviter-applicants .m-section-content > .m-field.m-field-stacked {
+  min-height: 0;
+  padding: 12px 0 8px;
+  border-bottom: 0;
+}
+.mobile-page:not(.m-shot) .m-inviter-applicants .m-field.m-field-stacked > label {
+  line-height: 20px;
+  margin-bottom: 8px;
 }
 .mobile-page:not(.m-shot) .m-inviter-applicants :is(.m-row > .m-label, .m-field.m-field-inline > label) {
   width: auto;
@@ -937,6 +955,14 @@ html:has(.m-query-list) { overscroll-behavior-y: none; }
 .mobile-page .m-option-radio[data-selected=true] svg, .mobile-page .selected .m-option-radio svg { color: var(--m-action); stroke-width: 2.5; }
 .mobile-page .m-reference-card:has(> input:checked) .m-reference-heading h3 { color: var(--m-action); font-weight: 600; }
 .mobile-page .m-inviter-note { margin: 16px 0 12px; font-size: 14px; line-height: 1.7; color: var(--m-text-secondary); }
+.mobile-page:not(.m-shot) .m-inviter-note {
+  margin: 8px 0 8px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #f7f9fc;
+  font-size: 13px;
+  line-height: 1.65;
+}
 
 .m-decision-actions > .m-continue-button.m-action-danger { color: white !important; background: var(--m-danger-fill); border-color: var(--m-danger-fill); }
 
