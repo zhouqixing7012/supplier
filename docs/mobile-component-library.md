@@ -60,7 +60,7 @@
 
 附件分组可操作营业执照、开户证明、普通文件及报价附件。采购和评分的整页业务流程可在原型导图查看。
 
-账户安全表单只接收 `kind`、`step`、`data`、`errors`、`countdown` 和回调；验证码发放/校验、密码规则、邮箱版本及未保存保护由 `src/pages/mobile-account.jsx` 的 `useAccountSecurityController` 管理。生产门户路由与组件库示例共用同一份表单实现。
+账户安全表单只接收 `kind`、`step`、`data`、`errors`、`countdown` 和回调；验证码发放/校验、密码规则、原邮箱核对及未保存保护由 `src/pages/mobile-account.jsx` 的 `useAccountSecurityController` 管理。生产门户路由与组件库示例共用同一份表单实现。
 
 `PricingLineEditor` 是受控展示面板；页面的 `usePricingLineEditorController` 负责草稿、税额计算、校验、保存、未保存退出与系统返回。`QuoteRateField` 是受控内联税率字段。生产门户与采购明细示例通过组件库入口注入同一 Controller。
 

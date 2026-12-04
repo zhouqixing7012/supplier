@@ -24,8 +24,8 @@ test('资料审批期间供应商可自助修改邮箱，审批仅写入实际�
   assert.equal(before.status, '变更中');
   assert.equal(portal.isEmailChangeLocked(), false);
   assert.ok(portal.submitProfile(before).error);
-  assert.deepEqual(portal.updateEmail('updated@example.com', before.emailVersion), {});
-  assert.ok(portal.updateEmail('stale@example.com', before.emailVersion).error);
+  assert.deepEqual(portal.updateEmail('updated@example.com', before.email), {});
+  assert.ok(portal.updateEmail('stale@example.com', before.email).error);
   assert.equal(portal.getPendingProfile().basic.registerEmail, 'updated@example.com');
   assert.deepEqual(management.resolveInformation(before.id, true), {});
   assert.equal(portal.getProfile().basic.businessScope, '技术服务与项目交付');
@@ -49,7 +49,6 @@ test('邮箱变更审批拦截自助修改和重复提交，通过或驳回后�
   assert.deepEqual(management.submitRegistration({ ...before, basic }, { id: before.id, editingAll: true, before }), { id: before.id });
   assert.deepEqual(management.resolveInformation(before.id, true), {});
   assert.equal(portal.getAccount().email, 'pending@example.com');
-  assert.equal(portal.getProfile().emailVersion, before.emailVersion + 1);
   assert.deepEqual(portal.getProfile().approvalHistory.map(entry => entry.status), ['审批通过', '审批驳回']);
   portal.logout();
   login(portal, 0);
@@ -57,24 +56,28 @@ test('邮箱变更审批拦截自助修改和重复提交，通过或驳回后�
   assert.equal(portal.getProcurementNotice({ task: 'quote', record: 'MOCK-INQ-001' })?.number, 'MOCK-INQ-001');
 });
 
-test('员工提交时校验所打开的邮箱版本，审批写入前再次核对', () => {
-  const entries = new Map();
-  const demoStorage = { getItem: key => entries.get(key), setItem: (key, value) => entries.set(key, value) };
-  const { management, portal } = createMobileMockApi({ demoStorage });
+test('员工仅修改注册邮箱时比对原邮箱值，未改邮箱差量提交且不覆盖最新邮箱', () => {
+  const { management, portal } = createMobileMockApi();
   login(portal, 0);
   const before = portal.getProfile();
-  portal.updateEmail('new@example.com');
-  const profile = { ...before, basic: { ...before.basic, remark: '其他资料', registerEmail: 'requested@example.com' } };
-  assert.match(management.submitRegistration(profile, { id: before.id, editingAll: true, before }).error, /请刷新/);
+  assert.deepEqual(portal.updateEmail('new@example.com', before.email), {});
+  // 员工修改了注册邮箱但原邮箱已过期：提示刷新资料后再提交
+  const withEmailChange = { ...before, basic: { ...before.basic, remark: '其他资料', registerEmail: 'requested@example.com' } };
+  assert.match(management.submitRegistration(withEmailChange, { id: before.id, editingAll: true, before }).error, /请刷新/);
+  // 员工仅修改其他资料未改注册邮箱：正常提交，审批通过后保留供应商最新邮箱
+  const withoutEmailChange = { ...before, basic: { ...before.basic, remark: '仅改备注' } };
+  assert.deepEqual(management.submitRegistration(withoutEmailChange, { id: before.id, editingAll: true, before }), { id: before.id });
+  assert.deepEqual(management.resolveInformation(before.id, true), {});
+  assert.equal(portal.getProfile().basic.remark, '仅改备注');
+  assert.equal(portal.getProfile().email, 'new@example.com');
+  // 刷新后基于最新原邮箱提交邮箱变更，审批通过直接写入生效
   const refreshed = portal.getProfile();
   const requested = { ...refreshed, basic: { ...refreshed.basic, registerEmail: 'requested@example.com' } };
   assert.deepEqual(management.submitRegistration(requested, { id: refreshed.id, editingAll: true, before: refreshed }), { id: refreshed.id });
-  const key = 'supplier:shared-mobile-demo:' + refreshed.id;
-  const record = JSON.parse(entries.get(key));
-  entries.set(key, JSON.stringify({ ...record, emailVersion: record.emailVersion + 1 }));
-  assert.match(management.resolveInformation(refreshed.id, true).error, /请刷新/);
-  assert.equal(portal.getAccount().email, 'new@example.com');
-  assert.equal(portal.getProfile().status, '变更中');
+  assert.equal(portal.isEmailChangeLocked(), true);
+  assert.deepEqual(management.resolveInformation(refreshed.id, true), {});
+  assert.equal(portal.getAccount().email, 'requested@example.com');
+  assert.equal(portal.getProfile().status, '已审批');
 });
 
 test('门户安全验证码绑邮箱、校验错误与有效期保留原型行为', () => {

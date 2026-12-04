@@ -145,7 +145,7 @@
 ## 8. 账户安全表单归位（2026-11-30）
 
 - `AccountSecurityForm` 的展示实现迁入 `src/components/mobile/account-security-form.jsx`，组件只接收表单状态、错误、验证码倒计时及交互回调，不再依赖页面模块。
-- `src/pages/mobile-account.jsx` 改为提供 `useAccountSecurityController`，集中维护原邮箱/新邮箱验证步骤、验证码发放与校验、60 秒重发倒计时、密码规则、邮箱版本、API 提交和未保存离开保护。
+- `src/pages/mobile-account.jsx` 改为提供 `useAccountSecurityController`，集中维护原邮箱/新邮箱验证步骤、验证码发放与校验、60 秒重发倒计时、密码规则、原邮箱核对、API 提交和未保存离开保护。
 - `mobile-portal.jsx` 作为页面路由宿主调用 Controller 并渲染组件；组件库入口通过 `mobile-components-entry.jsx` 将 Controller 包装器注入 `WorkflowExamples`，预览示例和生产页面使用同一份表单实现。
 - 新邮箱字段继续保留首尾空白自动清理、邮箱键盘、自动填充、填写说明和原有字段布局；本轮不修改 CSS、业务规则或 API 契约。
 

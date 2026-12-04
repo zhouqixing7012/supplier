@@ -267,9 +267,9 @@ function PortalWorkspaceContent({ scene, go, notify, store, onPreview, accountMe
       (scene.endsWith('email') && api.isEmailChangeLocked()
         ? <Section title="注册邮箱正在变更中" collapsible={false}><p>{emailApprovalLocked}</p></Section>
         : <AccountSecurityRoute api={api} initialStep={mapParams.step === '1' ? 1 : 0} kind={scene.endsWith('email') ? 'email' : 'password'}
-          email={profile.email} onComplete={(value, version) => {
+          email={profile.email} onComplete={(value, originEmail) => {
             if (scene.endsWith('email')) {
-              const result = api.updateEmail(value, version);
+              const result = api.updateEmail(value, originEmail);
               if (result.error) {
                 if (api.isEmailChangeLocked()) setEmailLocked(true);
                 return result.error;

@@ -49,7 +49,6 @@ export function createPortalMockApi(management = createMockManagement()) {
 
   return {
     getAccount: () => store.portalAccount && { ...store.portalAccount, email: getProfile().email },
-    getEmailVersion: () => getProfile().emailVersion ?? 0,
     isEmailChangeLocked: () => {
       const change = getProfile().profileChange;
       return change?.source === 'management' && change.changesEmail;
@@ -111,10 +110,10 @@ export function createPortalMockApi(management = createMockManagement()) {
       if (!result.error) profileDrafts.delete(id);
       return result;
     },
-    updateEmail(email, version = getProfile().emailVersion ?? 0) {
+    updateEmail(email, originEmail = getProfile().email) {
       const account = findAccount(email);
       if (account && supplierId(account) !== getProfile().id) return { error: '该邮箱已用于其他演示账号' };
-      return management.updatePortalEmail(getProfile().id, email, version);
+      return management.updatePortalEmail(getProfile().id, email, originEmail);
     },
     markPasswordChanged(password) {
       if (store.portalAccount) demoPasswords.set(store.portalAccount.account, password);

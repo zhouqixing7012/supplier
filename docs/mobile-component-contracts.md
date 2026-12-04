@@ -62,7 +62,7 @@
 | `RatingList` | `entries`、`onOpen`、`onEdit`、`canEditRecord` | 已评分、未评分、空列表；本人可修改入口由调用方回调控制 | 只负责评分记录卡片展示，不读取当前用户或导入权限规则；业务页面通过 `canEditRecord(record)` 注入是否显示「修改评分」 |
 | `RatingWorkspace` | `mine`、`historical`、`filters`、`savedView`、`listView` | 搜索、状态筛选、已评分/未评分、历史只读列表 | 查询数据由调用方或查询函数提供；关键词和状态视图由工作台维护 |
 | `RatingEditor` | `readOnly` | 编辑、只读、校验错误、切换评分类型待确认 | 评分草稿和评分维度由编辑器维护；提交由调用方处理 |
-| `AccountSecurityForm` | `kind`、`email`、`step`、`data`、`errors`、`countdown`、`onChange(key, value)`、`onSendCode`、`onSubmit`、`onCancel` | 原邮箱验证、新邮箱设置、密码修改、错误提示、验证码倒计时 | 受控展示表单；页面 Controller 管理验证码、邮箱版本、密码校验、API 和未保存保护 |
+| `AccountSecurityForm` | `kind`、`email`、`step`、`data`、`errors`、`countdown`、`onChange(key, value)`、`onSendCode`、`onSubmit`、`onCancel` | 原邮箱验证、新邮箱设置、密码修改、错误提示、验证码倒计时 | 受控展示表单；页面 Controller 管理验证码、原邮箱核对、密码校验、API 和未保存保护 |
 | `Approval` | `populated`、`history`、`showSupplier`、`compare`、`actions` | 有/无当前审批节点、有/无审批历史、显示/隐藏供应商信息 | 审批节点与历史记录来自业务数据；操作入口由调用方传入 |
 | `QuoteRateField` | `value`、`onChange` | 税率输入、内联布局 | 受控字段；值与业务校验由调用方管理 |
 | `PricingLineEditor` | `draft`、`quote`、`summaryFields`、`editFields`、`calculationError`、`saving`、`onChange`、`onSave`、`onBack`、`onPreview`、`children` | 编辑报价、编辑价税、计算错误、保存中、附件预览 | 受控展示面板；草稿、税额计算、校验、保存、未保存保护和系统返回由页面 `usePricingLineEditorController` 管理 |

@@ -1,5 +1,5 @@
 import { createPortalDemoSuppliers } from './mock-portal-accounts.js';
-import { applyProfileChange, emailApprovalLocked, emailVersionChanged, prepareProfileChange } from './profile-change.js';
+import { applyProfileChange, emailApprovalLocked, emailOriginChanged, prepareProfileChange, registerEmail } from './profile-change.js';
 import { createSessionId } from '../../components/mobile/attachment-session.js';
 import { bankChangeCounts, normalizeBankChanges, readBankDraft, writeBankDraft } from '../../pages/mobile-bank-changes.js';
 import { cooperation, initialSuppliers, supplierTypes } from '../../pages/mobile-data.js';
@@ -160,9 +160,12 @@ export function createMockManagement({ bankStorage, demoStorage, ratingRecords =
   };
   const submitInformation = (record, profile, before, source) => {
     if (record.status !== '已审批') return reject('供应商资料正在变更中，请等待审批完成');
-    if (source === 'management' && (before.emailVersion ?? 0) !== (record.emailVersion ?? 0)) return reject(emailVersionChanged);
     const request = prepareProfileChange(before, profile, { source, number: 'DEMO-CHANGE-' + createSessionId() });
     if (!request) return reject('请先修改信息');
+    // 仅在邀请人本次修改了注册邮箱时，比对当前正式邮箱与打开编辑时的原邮箱；未改邮箱时差量提交，不覆盖最新邮箱。
+    if (source === 'management' && request.changesEmail && registerEmail(before) !== registerEmail(record)) {
+      return reject(emailOriginChanged);
+    }
     patchSupplier(record.id, {
       status: '变更中', pendingInformation: profile, profileChange: request,
       currentApprovalType: '资料变更', approvalNumber: request.number,
@@ -202,20 +205,20 @@ export function createMockManagement({ bankStorage, demoStorage, ratingRecords =
       return submitInformation(record, { ...profile, email, basic: { ...profile.basic, registerEmail: email } },
         { ...before, email, basic: { ...before.basic, registerEmail: email } }, 'portal');
     },
-    updatePortalEmail(id, email, version) {
+    updatePortalEmail(id, email, originEmail) {
       const record = getSupplier(id);
       if (!record) return reject('未找到供应商');
       if (record.profileChange?.source === 'management' && record.profileChange.changesEmail) return reject(emailApprovalLocked);
-      if ((record.emailVersion ?? 0) !== version) return reject('注册邮箱已变化，请重新验证');
-      if (email === record.email) return reject('新邮箱不能与原邮箱相同');
-      patchSupplier(id, { email, basic: { ...record.basic, registerEmail: email }, emailVersion: version + 1 });
+      const currentEmail = registerEmail(record);
+      if (originEmail !== undefined && originEmail !== currentEmail) return reject('注册邮箱已变化，请重新验证');
+      if (email === currentEmail) return reject('新邮箱不能与原邮箱相同');
+      patchSupplier(id, { email, basic: { ...record.basic, registerEmail: email } });
       return {};
     },
     resolveInformation(id, approved, number) {
       const record = getSupplier(id);
       const request = record?.profileChange;
       if (!request || record.status !== '变更中' || (number && request.number !== number)) return reject('此变更已处理，请刷新资料');
-      if (approved && request.changesEmail && request.emailVersion !== (record.emailVersion ?? 0)) return reject(emailVersionChanged);
       const status = approved ? '审批通过' : '审批驳回';
       const approval = { number: request.number, type: '资料变更', status, before: request.before, after: request.after, startedAt: record.updated, initiator: request.source === 'portal' ? record.name : record.inviter };
       patchSupplier(id, {

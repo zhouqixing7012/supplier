@@ -14,7 +14,7 @@ export function useAccountSecurityController({ kind, email, onCancel, onComplete
   const [countdown, setCountdown] = useState(0);
   const issued = useRef(null);
   const oldVerified = useRef(false);
-  const emailVersion = useRef(api.getEmailVersion?.()).current;
+  const verifiedEmail = useRef((email || '').trim());
   const guard = useDirtyForm(data);
   const target = changingEmail && step === 1 ? data.newEmail.trim() : (email || '').trim();
 
@@ -69,6 +69,7 @@ export function useAccountSecurityController({ kind, email, onCancel, onComplete
 
     if (changingEmail && step === 0) {
       oldVerified.current = true;
+      verifiedEmail.current = target;
       issued.current = null;
       setCountdown(0);
       setData(old => ({ ...old, code: '' }));
@@ -80,7 +81,7 @@ export function useAccountSecurityController({ kind, email, onCancel, onComplete
       return focusFormError();
     }
     if (onSuccess) {
-      const error = onComplete(changingEmail ? target : data.password, emailVersion);
+      const error = onComplete(changingEmail ? target : data.password, verifiedEmail.current);
       if (error) { setErrors({ code: error }); return focusFormError(); }
       guard.accept();
       onSuccess();

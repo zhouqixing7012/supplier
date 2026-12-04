@@ -22,7 +22,7 @@ export function createPortalDemoSuppliers(inviter) {
       businessAdvantage: '技术服务与项目交付经验',
     };
     return {
-      id, account, inviter, name, type: basic.type, email, emailVersion: 0, code, basic,
+      id, account, inviter, name, type: basic.type, email, code, basic,
       status: '已审批', mode: '邀请注册', date: '2026-10-13', score: '未评分', permissions: [],
       contacts: [{ id: id + '-contact', name: '演示联系人', phone: '13800000000', email: 'contact@example.com', department: '', job: '', wechat: '', note: '' }],
       banks: [{ ...structuredClone(exampleBank), id: id + '-bank', name }],

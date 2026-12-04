@@ -1,11 +1,11 @@
-const registerEmail = record => record.basic?.registerEmail ?? record.email ?? '';
+export const registerEmail = record => record.basic?.registerEmail ?? record.email ?? '';
 const clone = value => structuredClone(value);
 const same = (left, right) => JSON.stringify(left) === JSON.stringify(right);
 const isRecord = value => value && typeof value === 'object' && !Array.isArray(value);
 const byId = entries => new Map(entries.map(entry => [entry.id, entry]));
 const isRecordList = value => Array.isArray(value) && value.every(entry => isRecord(entry) && entry.id);
 
-export const emailVersionChanged = '注册邮箱已变化，请刷新供应商资料后重新提交';
+export const emailOriginChanged = '注册邮箱已变化，请刷新供应商资料后重新提交';
 export const emailApprovalLocked = '当前注册邮箱正在变更中，待审批完成后方可再次修改';
 
 export function changesBetween(before, after) {
@@ -50,7 +50,7 @@ export function prepareProfileChange(before, after, { source, number }) {
     number, source, changes,
     before: clone({ ...editable(before), name: before.name, type: before.type, code: before.code }),
     after: clone(editable(after)),
-    emailVersion: before.emailVersion ?? 0, changesEmail: registerEmail(before) !== registerEmail(after),
+    changesEmail: registerEmail(before) !== registerEmail(after),
   };
 }
 
@@ -64,6 +64,5 @@ export function applyProfileChange(current, request) {
     type: result.basic.type || result.type, code: result.basic.creditCode ?? result.code,
     contact: Array.isArray(result.contacts) ? result.contacts[0]?.name || '' : result.contact,
     phone: Array.isArray(result.contacts) ? result.contacts[0]?.phone || '' : result.phone,
-    emailVersion: (current.emailVersion ?? 0) + (request.changesEmail ? 1 : 0),
   };
 }
