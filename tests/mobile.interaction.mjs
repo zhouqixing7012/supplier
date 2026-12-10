@@ -2603,6 +2603,33 @@ try {
     await page.locator('#root .m-registration-steps-horizontal').waitFor();
     assert.equal(await page.locator('#root .m-supplier-account-registration').count(), 0);
   });
+  await check('PC 和 H5 受邀注册演示接受 123456，正式注册保留密码要求', async () => {
+    for (const [width, route, desktop] of [
+      [1440, 'mobile/register-supplier?map=1', true],
+      [390, 'mobile/register-supplier?map=1&view=mobile', false],
+      [390, 'mobile/register-supplier', false],
+    ]) {
+      await page.setViewportSize({ width, height: 845 });
+      await goto(route);
+      const form = page.locator('#root .m-supplier-account-registration');
+      await form.waitFor();
+      assert.equal(await form.getByRole('button', { name: '账号填写说明' }).count(), 0);
+      assert.equal(await form.evaluate(node => getComputedStyle(node).display), desktop ? 'grid' : 'flex');
+      await field('账号').fill('注册密码演示');
+      await page.getByLabel('密码', { exact: true }).fill('123456');
+      await page.getByLabel('确认密码', { exact: true }).fill('654321');
+      await field('验证码').fill('cbvs');
+      await button('提交').click();
+      await form.getByText('两次输入的密码不一致', { exact: true }).waitFor();
+      await page.getByLabel('确认密码', { exact: true }).fill('123456');
+      await button('提交').click();
+      if (route.includes('map=1')) {
+        await page.getByRole('navigation', { name: '注册步骤' }).first().waitFor();
+      } else {
+        await form.getByText('密码须为8–20位，同时包含数字、大写字母和小写字母', { exact: true }).waitFor();
+      }
+    }
+  });
   await check('评分数量随搜索和筛选更新，状态切换维持同一统计范围', async () => {
     await goto('mobile/my-ratings');
     const counts = () => page.locator('#root .m-count-tabs strong').allTextContents();
