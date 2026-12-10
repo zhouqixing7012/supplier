@@ -286,7 +286,10 @@ function LoginScreen({ go, onVerified }) {
         <div className="auth-email-divider" aria-hidden="true" />
         <DesktopEmailFields form={form} errors={errors} change={change} onSend={sendCode} countdown={countdown} />
 
-        <div className="form-tools">
+        <div className="form-tools portal-login-links">
+          <a className="portal-register-link" href="#/mobile/register-supplier?map=1" target="_blank" rel="noopener">
+            受邀注册演示
+          </a>
           <Button type="button" variant="link" className="password-link" onClick={() => go('forgot')}>
             修改密码
           </Button>

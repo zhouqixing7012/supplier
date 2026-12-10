@@ -7,7 +7,7 @@ import { ChangeTag, StatusTag, SupplierIdentityCard } from '../components/mobile
 export { ChangeTag, StatusTag, SupplierIdentityCard };
 
 // 保留供应商字段已有的键盘类型及自动填充规则。
-export function Field({ label, type = 'text', inputMode, autoComplete, value, onChange, error, help, ...props }) {
+export function Field({ label, type = 'text', inputMode, autoComplete, value, onChange, error, help, showWhitespaceHelp = true, ...props }) {
   const numeric = /邮箱验证码|注册资金|QQ/.test(label);
   const keyboard = numeric ? 'numeric' : /电话|手机/.test(label) ? 'tel' : /邮箱/.test(label) ? 'email' : undefined;
   const completion = type === 'password'
@@ -18,7 +18,7 @@ export function Field({ label, type = 'text', inputMode, autoComplete, value, on
     const trimmed = (value || '').trim();
     if (trimmed !== value) onChange(trimmed);
   } : undefined;
-  const whitespaceHelp = trimWhitespace ? '填完后自动去除首尾空格。' : '';
+  const whitespaceHelp = trimWhitespace && showWhitespaceHelp ? '填完后自动去除首尾空格。' : '';
   return <MobileField {...props} label={label} type={type} value={value} onChange={onChange} onBlur={trimField}
     help={[help, whitespaceHelp].filter(Boolean).join('。').replace('。。', '。')}
     error={error}

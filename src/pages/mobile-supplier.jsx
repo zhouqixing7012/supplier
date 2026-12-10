@@ -430,10 +430,15 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
       <Empty text="供应商记录不存在或超出查询范围" /></div>;
   }
 
+  const portalAuthScene = scene.startsWith('portal');
+  const standalonePortalLogin = portalAuthScene && !shot && !passwordScreen;
+
   return <div className={'mobile-page ' + (shot ? 'm-shot ' : '') + (shot?.sourceHeight > 2340 ? 'm-long-shot ' : '') + (listScene ? 'm-list-page' : '')} data-scene={scene}>
     {shot && <div className="m-watermark" aria-hidden="true">{Array.from({ length: 60 }, (_, i) => <span key={i}>{shot.index < 25 ? '孙志强213852' : '陈才慧208660'}</span>)}</div>}
     {shot && <div className="m-status-bar"><span>{shot.time.slice(0, 2)}:{shot.time.slice(2, 4)}</span><div><Signal /><Wifi /><Battery /><small>67</small></div></div>}
-    <Header hideBack={(portalRegistration && !accountRegistered) || (!shot && scene.startsWith('portal') && passwordScreen)} onBack={back} title={shot ? (scene.startsWith('portal') ? '协同门户-登录' : '供应商管理平台') : scene === 'workspace-tasks' ? portalTaskTabFor(mapParams.tab, views.portalTaskTab) < 2 ? '采购报价' : '价税拆分' : mobileTitle(scene)} close={scene.startsWith('portal') ? () => go('query') : undefined} />
+    {!standalonePortalLogin && <Header hideBack={(portalRegistration && !accountRegistered) || (!shot && portalAuthScene && passwordScreen)}
+      onBack={back} title={shot ? (portalAuthScene ? '协同门户-登录' : '供应商管理平台') : scene === 'workspace-tasks' ? portalTaskTabFor(mapParams.tab, views.portalTaskTab) < 2 ? '采购报价' : '价税拆分' : mobileTitle(scene)}
+      close={portalAuthScene ? () => go('query') : undefined} />}
     {tab >= 0 && <Tabs active={tab} items={menus.map(menu => menu.label)} onChange={selectMenu} showDirectory={false} stretch />}
     <SwipeArea active={Math.max(0, tab)} count={tab >= 0 ? menus.length : 1} onChange={selectMenu}
       className={!shot && isManagementList(scene) ? 'm-management-swipe' : undefined}>
@@ -507,7 +512,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
       accounts={management.listAccounts({ historical: true })} onComplete={registerHistoricalAccount} />
       : <Empty text="该地址已失效，请联系邀请人重新邀请！" />)}
     {['invite', 'invite-again'].includes(scene) && <InviteForm historical={!!shot} initial={scene === 'invite-again' ? { type: supplier.type, name: supplier.name, contact: supplier.contact, email: supplier.email, phone: supplier.phone } : undefined} notify={notify} onSave={submitNewInvitation} />}
-    {portalRegistration && !accountRegistered && (registrationInvitation ? <SupplierAccountRegistration planC={!shot} invitation={registrationInvitation} accounts={management.listAccounts()} onComplete={account => {
+    {portalRegistration && !accountRegistered && (registrationInvitation ? <SupplierAccountRegistration planC={!shot} desktop={mapParams.view !== 'mobile'} invitation={registrationInvitation} accounts={management.listAccounts()} onComplete={account => {
       const result = management.registerInvitedAccount(registrationInvitation, account);
       if (result.error) return notify(result.error);
       select(result.id);
@@ -540,7 +545,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     {scene === 'bank-application' && <div className="m-bank-notice-stage"><BankApplication onApply={() => { management.clearBankApplication(); go('bank-application-form'); }} />{bankApplication && <button className="m-preview-edit" onClick={() => go('bank-application-form')}>查看本次申请</button>}</div>}
     {['bank-application-form', 'application-empty'].includes(scene) && <BankApplicationForm savedApplication={applicationResult} onComplete={management.saveBankApplication} notify={notify} />}
     {scene === 'supplier-registration-result' && <section className="m-registration-result" aria-label="注册结果">{registrationResult ? <><div className="m-registration-success"><Check aria-hidden="true" /><h2>注册已提交</h2><p>供应商资料已提交，等待审批</p></div><Section title="注册信息"><Row label="供应商名称">{registrationResult.name}</Row><Row label="供应商账号">{registrationResult.account}</Row><Row label="注册邮箱">{registrationResult.email}</Row><Row label="状态">{registrationResult.status}</Row><Row label="提交时间">{registrationResult.submittedAt}</Row></Section></> : <Empty text="暂无注册提交记录" />}</section>}
-    {scene.startsWith('portal') && <MobilePortalLogin auth={portalAuth} planC={!shot} />}
+    {portalAuthScene && <MobilePortalLogin auth={portalAuth} planC={!shot} go={go} />}
     {scene.startsWith('workspace') && <PortalWorkspace api={portalApi} mapParams={mapParams} accountMenu={portalAccountMenu} setAccountMenu={setPortalAccountMenu} scene={scene} go={go} notify={notify} store={views} onPreview={preview} />}
     </SwipeArea>
     {!shot && showRegistrationActions && <Actions
