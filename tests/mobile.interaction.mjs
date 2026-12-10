@@ -1188,13 +1188,14 @@ try {
     await button('显示密码').click();
     assert.equal(await password.getAttribute('type'), 'text');
     await field('验证码').fill('cbvs');
-    await button('下一步').click();
+    assert.equal(await button('下一步').count(), 0);
     assert.equal(await field('邮箱验证码').getAttribute('inputmode'), 'numeric');
     await field('注册邮箱').fill('supplier@example.com');
     await button('发送验证码').click();
     await field('邮箱验证码').fill('123456');
     assert.equal(await page.locator('[aria-invalid="true"]').count(), 0);
-    await shot('portal-email');
+    assert.ok(page.url().endsWith('#/mobile/portal'));
+    await shot('portal-login-email');
     await button('登录').click();
     const workspace = page.locator('#root [data-scene="workspace-home"]');
     await workspace.getByText('协同门户演示供应商', { exact: true }).waitFor();
@@ -1213,6 +1214,31 @@ try {
     assert.equal(await input.inputValue(), '');
     await button('换一张').click();
     assert.equal(await image.innerText(), first);
+  });
+  await check('门户登录前修改密码独立校验，成功后回到同页登录', async () => {
+    await goto('mobile/portal');
+    await button('修改密码').click();
+    await page.getByRole('heading', { name: '修改密码', exact: true }).waitFor();
+    await field('账号').fill('supplier-demo');
+    await field('注册邮箱').fill('supplier@example.com');
+    await button('发送验证码').click();
+    assert.ok(await page.getByRole('button', { name: /后可重发/ }).isDisabled());
+    await field('验证码').fill('123456');
+    await page.getByLabel('新密码', { exact: true }).fill('Updated123');
+    await page.getByLabel('密码确认', { exact: true }).fill('Mismatch123');
+    await button('提交').click();
+    await page.getByText('两次输入的密码不一致', { exact: true }).waitFor();
+    await page.getByLabel('密码确认', { exact: true }).fill('Updated123');
+    await button('提交').click();
+    await page.getByRole('heading', { name: '用户登录', exact: true }).waitFor();
+    await field('账号').fill('supplier-demo');
+    await page.getByLabel('密码', { exact: true }).fill('Updated123');
+    await field('验证码').fill('cbvs');
+    await field('注册邮箱').fill('supplier@example.com');
+    await button('发送验证码').click();
+    await field('邮箱验证码').fill('123456');
+    await button('登录').click();
+    await page.locator('#root [data-scene="workspace-home"]').waitFor();
   });
   await check('四类供应商表单及个人注册跳过联系人', async () => {
     for (const type of ['企业供应商', '个人供应商', '政府机构', '国外供应商']) {
@@ -2469,10 +2495,9 @@ try {
     assert.equal(await field('账号').inputValue(), 'supplier-demo');
     await page.getByLabel('密码', { exact: true }).fill(' 123456');
     await field('验证码').fill('cbvs');
-    await button('下一步').click();
+    await button('登录').click();
     await page.getByText('密码错误', { exact: true }).waitFor();
     await page.getByLabel('密码', { exact: true }).fill('123456');
-    await button('下一步').click();
     await field('注册邮箱').fill('　 supplier@example.com  '); await field('注册邮箱').blur();
     assert.equal(await field('注册邮箱').inputValue(), 'supplier@example.com');
     await button('发送验证码').click();

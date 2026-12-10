@@ -34,7 +34,7 @@ web
 - 注册模块：Ant Design。
 - 登录模块：现有 shadcn/ui + Sonner，除非明确要求，不因注册页设计优化而整体迁移。
 - 全局页面导航：`src/components/app-navigation.jsx`，用于协同门户与四类代注册页面切换。
-- 协同门户路由：`#/login`、`#/email`、`#/upgrade`、`#/forgot`。
+- 协同门户认证路由：`#/login`、`#/upgrade`、`#/forgot`。历史 `#/email` 地址打开同页登录表单。
 - 注册路由：`#/register/company`、`#/register/personal`、`#/register/government`、`#/register/foreign`。
 
 ## Constraints

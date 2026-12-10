@@ -2,13 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { toast } from 'sonner';
 import {
-  ArrowLeft,
   Eye,
   EyeOff,
   LockKeyhole,
-  Mail,
   RefreshCw,
-  ShieldCheck,
   UserRound,
 } from 'lucide-react';
 
@@ -19,8 +16,9 @@ import { PortalAuthBrand } from './components/portal-auth-brand.jsx';
 import './styles.css';
 import './styles/portal-auth-plan-c.css';
 import { savePortalAccount } from './pc/portal-session.js';
+import { registrationPasswordError, registrationPasswordRequirement } from './pages/mobile-registration-password.js';
 
-const screens = ['login', 'email', 'upgrade', 'forgot'];
+const screens = ['login', 'upgrade', 'forgot'];
 const captchaSamples = ['YHJV', 'KR7M', 'NB4T'];
 
 function useHashScreen() {
@@ -82,19 +80,21 @@ function AuthShell({ title, subtitle, icon, planC = false, children }) {
   );
 }
 
-function FormField({ label, required = false, children }) {
+function FormField({ label, required = false, children, error, errorId, hint }) {
   return (
     <label className="form-field">
       <span className="field-title">
         {required && <em>*</em>}
         {label}
+        {hint && <small className="auth-field-hint">{hint}</small>}
       </span>
       {children}
+      {error && <span className="auth-field-error" id={errorId}>{error}</span>}
     </label>
   );
 }
 
-function PasswordField({ value, onChange, placeholder = '请输入密码' }) {
+function PasswordField({ value, onChange, placeholder = '请输入密码', errorId, autoComplete = 'current-password' }) {
   const [visible, setVisible] = useState(false);
 
   return (
@@ -104,7 +104,9 @@ function PasswordField({ value, onChange, placeholder = '请输入密码' }) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        autoComplete="current-password"
+        autoComplete={autoComplete}
+        aria-invalid={errorId ? true : undefined}
+        aria-describedby={errorId}
       />
       <button
         className="password-toggle"
@@ -118,36 +120,123 @@ function PasswordField({ value, onChange, placeholder = '请输入密码' }) {
   );
 }
 
-function LoginScreen({ go, onAccount }) {
-  const [account, setAccount] = useState('');
-  const [password, setPassword] = useState('');
-  const [captcha, setCaptcha] = useState('');
+function useDesktopEmailCode() {
+  const [countdown, setCountdown] = useState(0);
+  const [challenge, setChallenge] = useState(null);
+
+  useEffect(() => {
+    if (!countdown) return undefined;
+    const timer = window.setTimeout(() => setCountdown(countdown - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [countdown]);
+
+  const issue = (account, email) => {
+    setChallenge({ account, email: email.trim(), expiresAt: Date.now() + 5 * 60 * 1000 });
+    setCountdown(60);
+    toast.success('验证码已发送', { description: '演示验证码为 1234' });
+  };
+
+  return { countdown, challenge, issue };
+}
+
+function emailIsValid(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+}
+
+function DesktopEmailFields({ form, errors, change, onSend, countdown, reset = false }) {
+  const emailErrorId = errors.email ? 'portal-email-error' : undefined;
+  const codeErrorId = errors.code ? 'portal-email-code-error' : undefined;
+  return <>
+    <FormField label="注册邮箱" required error={errors.email} errorId={emailErrorId}>
+      <div className="verify-row">
+        <Input value={form.email} onChange={event => change('email', event.target.value)}
+          placeholder={reset ? '请输入注册时邮箱' : '请输入注册邮箱'} type="email" autoComplete="email"
+          aria-invalid={emailErrorId ? true : undefined} aria-describedby={emailErrorId} />
+        <Button type="button" variant="secondary" className="auth-send-code" disabled={countdown > 0} onClick={onSend}>
+          {countdown > 0 ? `${countdown}s 后重发` : '发送验证码'}
+        </Button>
+      </div>
+    </FormField>
+    <FormField label={reset ? '验证码' : '邮箱验证码'} required error={errors.code} errorId={codeErrorId}
+      hint={reset ? '有效期 5 分钟' : undefined}>
+      <Input value={form.code} onChange={event => change('code', event.target.value)}
+        placeholder="请输入邮箱验证码" inputMode="numeric" autoComplete="one-time-code" maxLength={6}
+        aria-invalid={codeErrorId ? true : undefined} aria-describedby={codeErrorId} />
+    </FormField>
+  </>;
+}
+
+function LoginScreen({ go, onVerified }) {
+  const [form, setForm] = useState({ account: '', password: '', captcha: '', email: '', code: '' });
   const [captchaIndex, setCaptchaIndex] = useState(0);
   const captchaCode = captchaSamples[captchaIndex];
+  const [errors, setErrors] = useState({});
+  const { countdown, challenge, issue } = useDesktopEmailCode();
+  const change = (field, value) => {
+    setForm(current => ({ ...current, [field]: value }));
+    setErrors(current => ({ ...current, [field]: undefined }));
+  };
+  const accountErrorId = errors.account ? 'login-account-error' : undefined;
+  const passwordErrorId = errors.password ? 'login-password-error' : undefined;
+  const captchaErrorId = errors.captcha ? 'login-captcha-error' : undefined;
 
-  const onSubmit = (event) => {
-    event.preventDefault();
-    const name = account.trim();
+  const validateCredentials = () => {
+    const name = form.account.trim();
+    if (!name || !form.password || !form.captcha) {
+      setErrors({
+        account: !name ? '请输入登录账号' : undefined,
+        password: !form.password ? '请输入登录密码' : undefined,
+        captcha: !form.captcha ? '请输入图形验证码' : undefined,
+      });
+      toast.warning('请输入账号、密码和验证码。');
+      return null;
+    }
+    if (form.captcha.trim().toUpperCase() !== captchaCode) {
+      setErrors({ captcha: '图形验证码不正确' });
+      toast.warning('验证码不正确，请重新输入。');
+      return null;
+    }
     const key = name.toLowerCase();
-    if (!name || !password || !captcha) return toast.warning('请输入账号、密码和验证码。');
-    if (captcha.trim().toUpperCase() !== captchaCode) return toast.warning('验证码不正确，请重新输入。');
-
     if (key === 'noemail') {
+      setErrors({ account: '当前账号未维护注册邮箱' });
       toast.warning('当前账号未维护注册邮箱，暂时无法登录。', {
         description: '为保障账号安全，请联系搜狐业务对接人补充注册邮箱后重新登录。',
         duration: 5000,
       });
-      return;
+      return null;
     }
-
-    onAccount(name);
     if (key === 'oldpwd') {
       toast.warning('为保障账号安全，请先修改密码。');
       go('upgrade');
+      return null;
+    }
+    return name;
+  };
+
+  const sendCode = () => {
+    const name = validateCredentials();
+    if (!name) return;
+    if (!emailIsValid(form.email)) {
+      setErrors({ email: '请输入正确的注册邮箱' });
+      return toast.warning('请输入正确的注册邮箱。');
+    }
+    setErrors({});
+    issue(name, form.email);
+  };
+
+  const onSubmit = (event) => {
+    event.preventDefault();
+    const name = validateCredentials();
+    if (!name) return;
+    if (!emailIsValid(form.email)) {
+      setErrors({ email: '请输入正确的注册邮箱' });
       return;
     }
-
-    go('email');
+    if (challenge?.account !== name || challenge.email !== form.email.trim() || form.code.trim() !== '1234') {
+      setErrors({ code: '请获取并填写正确的邮箱验证码' });
+      return toast.warning('请获取并填写正确的邮箱验证码。');
+    }
+    onVerified(name);
   };
 
   return (
@@ -157,37 +246,45 @@ function LoginScreen({ go, onAccount }) {
       planC
       icon={<UserRound size={20} />}
     >
-      <form className="auth-form" onSubmit={onSubmit}>
-        <FormField label="账号" required>
+      <form className="auth-form" onSubmit={onSubmit} noValidate>
+        <FormField label="账号" required error={errors.account} errorId={accountErrorId}>
           <Input
-            value={account}
-            onChange={(event) => setAccount(event.target.value)}
+            value={form.account}
+            onChange={event => change('account', event.target.value)}
             placeholder="请输入登录账号"
             autoComplete="username"
+            aria-invalid={accountErrorId ? true : undefined}
+            aria-describedby={accountErrorId}
           />
         </FormField>
 
-        <FormField label="密码" required>
-          <PasswordField value={password} onChange={setPassword} placeholder="请输入登录密码" />
+        <FormField label="密码" required error={errors.password} errorId={passwordErrorId}>
+          <PasswordField value={form.password} onChange={value => change('password', value)}
+            placeholder="请输入登录密码" errorId={passwordErrorId} />
         </FormField>
 
-        <FormField label="验证码" required>
+        <FormField label="验证码" required error={errors.captcha} errorId={captchaErrorId}>
           <div className="captcha-row">
             <Input
-              value={captcha}
-              onChange={(event) => setCaptcha(event.target.value)}
+              value={form.captcha}
+              onChange={event => change('captcha', event.target.value)}
               placeholder="请输入验证码"
+              aria-invalid={captchaErrorId ? true : undefined}
+              aria-describedby={captchaErrorId}
             />
             <div className="captcha-code">{captchaCode}</div>
             <Button type="button" variant="ghost" size="sm" className="captcha-refresh" onClick={() => {
               setCaptchaIndex((index) => (index + 1) % captchaSamples.length);
-              setCaptcha('');
+              change('captcha', '');
             }}>
               <RefreshCw size={14} />
               换一张
             </Button>
           </div>
         </FormField>
+
+        <div className="auth-email-divider" aria-hidden="true" />
+        <DesktopEmailFields form={form} errors={errors} change={change} onSend={sendCode} countdown={countdown} />
 
         <div className="form-tools">
           <Button type="button" variant="link" className="password-link" onClick={() => go('forgot')}>
@@ -203,251 +300,72 @@ function LoginScreen({ go, onAccount }) {
   );
 }
 
-function EmailScreen({ go, onVerified }) {
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [countdown, setCountdown] = useState(0);
+function PasswordResetScreen({ go, upgrade }) {
+  const [form, setForm] = useState({
+    account: upgrade ? 'oldpwd' : '', email: '', code: '', password: '', confirm: '',
+  });
+  const [errors, setErrors] = useState({});
+  const { countdown, challenge, issue } = useDesktopEmailCode();
 
-  useEffect(() => {
-    if (!countdown) return undefined;
-    const timer = window.setInterval(() => {
-      setCountdown((current) => Math.max(current - 1, 0));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [countdown]);
-
-  const [sentEmail, setSentEmail] = useState('');
+  const change = (field, value) => {
+    setForm(current => ({ ...current, [field]: value }));
+    setErrors(current => ({ ...current, [field]: undefined, ...(field === 'password' && { confirm: undefined }) }));
+  };
+  const errorId = field => errors[field] ? 'reset-' + field + '-error' : undefined;
+  const identityErrors = () => ({
+    ...(!form.account.trim() && { account: '请输入登录账号' }),
+    ...(!emailIsValid(form.email) && { email: '请输入正确的注册邮箱' }),
+  });
   const sendCode = () => {
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return toast.warning('请输入正确的注册邮箱。');
-    setSentEmail(email.trim());
-    setCountdown(60);
-    toast.success('验证码已发送', { description: '演示验证码为 1234' });
+    const next = identityErrors();
+    setErrors(next);
+    if (!Object.keys(next).length) issue(form.account.trim(), form.email);
   };
 
   const onSubmit = (event) => {
     event.preventDefault();
-    if (!sentEmail || sentEmail !== email.trim() || code.trim() !== '1234') return toast.warning('请获取并填写正确的邮箱验证码。');
-    onVerified();
-  };
-
-  return (
-    <AuthShell
-      title="安全验证"
-      subtitle="请输入注册邮箱及邮箱验证码"
-      planC
-      icon={<ShieldCheck size={20} />}
-    >
-      <form className="auth-form" onSubmit={onSubmit}>
-        <FormField label="注册邮箱" required>
-          <div className="verify-row">
-            <Input
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="请输入注册邮箱"
-              type="email"
-            />
-            <Button
-              type="button"
-              variant="link"
-              className="auth-send-code"
-              disabled={countdown > 0}
-              onClick={sendCode}
-            >
-              {countdown > 0 ? `${countdown}s 后重发` : '获取验证码'}
-            </Button>
-          </div>
-        </FormField>
-
-        <FormField label="邮箱验证码" required>
-          <Input
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            placeholder="请输入验证码"
-            maxLength={6}
-          />
-        </FormField>
-
-        <div className="action-row">
-          <Button type="button" variant="outline" size="lg" onClick={() => go('login')}>
-            <ArrowLeft size={16} />
-            返回
-          </Button>
-          <Button type="submit" size="lg" className="submit-button compact-submit">
-            确定
-          </Button>
-        </div>
-      </form>
-    </AuthShell>
-  );
-}
-
-function UpgradeScreen({ go }) {
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [countdown, setCountdown] = useState(0);
-
-  useEffect(() => {
-    if (!countdown) return undefined;
-    const timer = window.setInterval(() => {
-      setCountdown((current) => Math.max(current - 1, 0));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [countdown]);
-
-  const sendCode = () => {
-    setCountdown(60);
-    toast.success('验证码已发送');
-  };
-
-  const onSubmit = (event) => {
-    event.preventDefault();
+    const next = identityErrors();
+    if (challenge?.account !== form.account.trim() || challenge.email !== form.email.trim()) {
+      next.code = '请先获取邮箱验证码';
+    } else if (Date.now() > challenge.expiresAt) {
+      next.code = '验证码已过期，请重新获取';
+    } else if (form.code.trim() !== '1234') {
+      next.code = '邮箱验证码错误';
+    }
+    const passwordError = registrationPasswordError(form.password);
+    if (passwordError) next.password = passwordError;
+    if (!form.confirm) next.confirm = '请再次输入密码';
+    else if (form.confirm !== form.password) next.confirm = '两次输入的密码不一致';
+    setErrors(next);
+    if (Object.keys(next).length) return;
     toast.success('密码修改成功');
-    window.setTimeout(() => go('login'), 600);
+    if (upgrade) window.setTimeout(() => go('login'), 600);
   };
 
   return (
-    <AuthShell
-      title="修改密码"
-      subtitle="请完成密码修改后重新登录"
-      icon={<LockKeyhole size={20} />}
-    >
-      <form className="auth-form" onSubmit={onSubmit}>
-        <FormField label="账号" required>
-          <Input value="oldpwd" readOnly className="read-only-input" />
+    <AuthShell title="修改密码" subtitle="Reset your password" planC icon={<LockKeyhole size={20} />}>
+      <form className="auth-form auth-reset-form" onSubmit={onSubmit} noValidate>
+        <FormField label="账号" required error={errors.account} errorId={errorId('account')}>
+          <Input value={form.account} onChange={event => change('account', event.target.value)}
+            placeholder="请输入登录账号" readOnly={upgrade} autoComplete="username"
+            aria-invalid={errors.account ? true : undefined} aria-describedby={errorId('account')} />
         </FormField>
 
-        <FormField label="注册邮箱" required>
-          <Input
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="请输入注册邮箱"
-            type="email"
-          />
+        <DesktopEmailFields form={form} errors={errors} change={change} onSend={sendCode} countdown={countdown} reset />
+
+        <FormField label="新密码" required error={errors.password} errorId={errorId('password')}>
+          <PasswordField value={form.password} onChange={value => change('password', value)}
+            placeholder="请输入新密码" autoComplete="new-password" errorId={errorId('password')} />
+          {!errors.password && <small className="auth-password-hint">{registrationPasswordRequirement}</small>}
+        </FormField>
+        <FormField label="密码确认" required error={errors.confirm} errorId={errorId('confirm')}>
+          <PasswordField value={form.confirm} onChange={value => change('confirm', value)}
+            placeholder="请再次输入密码" autoComplete="new-password" errorId={errorId('confirm')} />
         </FormField>
 
-        <FormField label="邮箱验证码" required>
-          <div className="verify-row">
-            <Input
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              placeholder="请输入验证码"
-              maxLength={6}
-            />
-            <Button
-              type="button"
-              variant="outline"
-              disabled={countdown > 0}
-              onClick={sendCode}
-            >
-              {countdown > 0 ? `${countdown}s 后重发` : '发送验证码'}
-            </Button>
-          </div>
-        </FormField>
-
-        <FormField label="新密码" required>
-          <PasswordField value={password} onChange={setPassword} placeholder="请输入新密码" />
-        </FormField>
-
-        <FormField label="确认密码" required>
-          <PasswordField value={confirm} onChange={setConfirm} placeholder="请再次输入新密码" />
-        </FormField>
-
-        <div className="action-row">
-          <Button type="button" variant="outline" size="lg" onClick={() => go('login')}>
-            返回
-          </Button>
-          <Button type="submit" size="lg" className="submit-button compact-submit">
-            提交
-          </Button>
-        </div>
-      </form>
-    </AuthShell>
-  );
-}
-
-function ForgotScreen({ go }) {
-  const [account, setAccount] = useState('');
-  const [email, setEmail] = useState('');
-  const [code, setCode] = useState('');
-  const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
-  const [countdown, setCountdown] = useState(0);
-
-  useEffect(() => {
-    if (!countdown) return undefined;
-    const timer = window.setInterval(() => {
-      setCountdown((current) => Math.max(current - 1, 0));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [countdown]);
-
-  const onSubmit = (event) => {
-    event.preventDefault();
-    toast.success('密码修改成功');
-  };
-
-  return (
-    <AuthShell
-      title="修改密码"
-      subtitle="通过注册邮箱验证身份"
-      icon={<LockKeyhole size={20} />}
-    >
-      <form className="auth-form" onSubmit={onSubmit}>
-        <FormField label="账号" required>
-          <Input
-            value={account}
-            onChange={(event) => setAccount(event.target.value)}
-            placeholder="请输入登录账号"
-          />
-        </FormField>
-
-        <FormField label="注册邮箱" required>
-          <Input
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="请输入注册邮箱"
-            type="email"
-          />
-        </FormField>
-
-        <FormField label="邮箱验证码" required>
-          <div className="verify-row">
-            <Input
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              placeholder="请输入验证码"
-            />
-            <Button
-              type="button"
-              variant="outline"
-              disabled={countdown > 0}
-              onClick={() => {
-                setCountdown(60);
-                toast.success('验证码已发送');
-              }}
-            >
-              {countdown > 0 ? `${countdown}s 后重发` : '发送验证码'}
-            </Button>
-          </div>
-        </FormField>
-
-        <FormField label="新密码" required>
-          <PasswordField value={password} onChange={setPassword} placeholder="请输入新密码" />
-        </FormField>
-
-        <FormField label="确认密码" required>
-          <PasswordField value={confirm} onChange={setConfirm} placeholder="请再次输入新密码" />
-        </FormField>
-
-        <div className="action-row">
-          <Button type="button" variant="outline" size="lg" onClick={() => go('login')}>
-            返回
-          </Button>
-          <Button type="submit" size="lg" className="submit-button compact-submit">
-            提交
-          </Button>
+        <div className="action-row auth-reset-actions">
+          <Button type="button" variant="outline" size="lg" onClick={() => go('login')}>返回</Button>
+          <Button type="submit" size="lg" className="submit-button">提交</Button>
         </div>
       </form>
     </AuthShell>
@@ -456,22 +374,15 @@ function ForgotScreen({ go }) {
 
 function App() {
   const [screen, go] = useHashScreen();
-  const [account, setAccount] = useState('');
-  const verify = () => {
-    if (!account) {
-      go('login');
-      return;
-    }
+  const verify = (account) => {
     try { savePortalAccount(account); }
     catch { return toast.error('浏览器会话保存失败，请检查浏览器设置后重试。'); }
     go('portal/profile');
   };
 
-  let page;
-  if (screen === 'email') page = <EmailScreen go={go} onVerified={verify} />;
-  else if (screen === 'upgrade') page = <UpgradeScreen go={go} />;
-  else if (screen === 'forgot') page = <ForgotScreen go={go} />;
-  else page = <LoginScreen go={go} onAccount={setAccount} />;
+  const page = screen === 'login'
+    ? <LoginScreen go={go} onVerified={verify} />
+    : <PasswordResetScreen key={screen} go={go} upgrade={screen === 'upgrade'} />;
 
   return (
     <>
