@@ -93,7 +93,7 @@ export const pageMap = [
   ]),
   node('供应商协同门户', 'portal', [
     node('用户登录', 'portal', [
-      link('注册邮箱验证', 'portal-email', '登录页外壳'),
+      link('登录 · 验证码冷却状态', 'portal-email', '登录页外壳'),
       link('登录前修改密码', target('portal', { panel: 'password' }), '登录页外壳'),
       link('采购邮件入口演示', target('workspace-procurement', { task: 'quote', record: 'MOCK-INQ-001' })),
     ]),

@@ -444,6 +444,16 @@ input {
   display: none;
 }
 
+.auth-shell.portal-auth-plan-c .auth-field-error {
+  color: var(--portal-error);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.auth-shell.portal-auth-plan-c .auth-form input[aria-invalid="true"] {
+  border-color: var(--portal-error);
+}
+
 @media (min-width: 880px) {
   .auth-shell.portal-auth-desktop > .brand-panel,
   .auth-shell.portal-auth-desktop .auth-icon,
@@ -505,9 +515,19 @@ input {
     border-radius: var(--portal-radius);
   }
 
-  .auth-shell.portal-auth-desktop input:focus,
-  .auth-shell.portal-auth-desktop input:hover {
+  .auth-shell.portal-auth-desktop input:focus {
     border-color: var(--portal-blue);
+    box-shadow: none;
+  }
+
+  .auth-shell.portal-auth-desktop input::placeholder {
+    color: var(--portal-disabled-text);
+  }
+
+  .auth-shell.portal-auth-desktop input:disabled {
+    opacity: 1;
+    background: var(--portal-control-muted);
+    color: var(--portal-disabled-text);
   }
 
   .auth-shell.portal-auth-desktop .password-field input {
@@ -532,11 +552,10 @@ input {
     letter-spacing: 0.2em;
   }
 
-  .auth-shell.portal-auth-desktop .captcha-refresh,
-  .auth-shell.portal-auth-desktop .password-link,
-  .auth-shell.portal-auth-desktop .auth-send-code {
-    color: var(--portal-link) !important;
-    font-weight: 400 !important;
+  .auth-shell.portal-auth-desktop :is(.captcha-refresh, .password-link) {
+    background: transparent;
+    color: var(--portal-blue) !important;
+    text-decoration: none;
   }
 
   .auth-shell.portal-auth-desktop .captcha-refresh {
@@ -547,7 +566,11 @@ input {
   .auth-shell.portal-auth-desktop .auth-send-code {
     height: 40px;
     justify-self: end;
-    padding-inline: 0;
+    min-width: 110px;
+    padding-inline: 8px;
+    border-radius: var(--portal-radius);
+    background: var(--portal-control-secondary);
+    color: var(--portal-text);
   }
 
   .auth-shell.portal-auth-desktop .form-tools {
@@ -564,8 +587,103 @@ input {
     font-size: 16px;
   }
 
-  .auth-shell.portal-auth-desktop .submit-button:hover {
+  @media (hover: hover) and (pointer: fine) {
+    .auth-shell.portal-auth-desktop input:not(:focus, :disabled, [aria-invalid="true"]):hover {
+      border-color: transparent;
+      background: var(--portal-control-muted);
+    }
+
+    .auth-shell.portal-auth-desktop .auth-send-code:hover:not(:disabled) {
+      background: var(--portal-control-muted);
+    }
+
+    .auth-shell.portal-auth-desktop :is(.captcha-refresh, .password-link):hover:not(:disabled) {
+      color: var(--portal-blue-hover) !important;
+    }
+
+    .auth-shell.portal-auth-desktop .submit-button:hover:not(:disabled) {
+      border-color: var(--portal-blue-hover) !important;
+      background: var(--portal-blue-hover) !important;
+    }
+  }
+
+  .auth-shell.portal-auth-desktop .auth-send-code:active:not(:disabled) {
+    background: var(--portal-border);
+  }
+
+  .auth-shell.portal-auth-desktop .auth-send-code:disabled {
+    opacity: 1;
+    background: var(--portal-control-muted);
+    color: var(--portal-disabled-text);
+  }
+
+  .auth-shell.portal-auth-desktop :is(.captcha-refresh, .password-link):active:not(:disabled) {
+    color: var(--portal-link) !important;
+  }
+
+  .auth-shell.portal-auth-desktop :is(.captcha-refresh, .password-link):disabled {
+    opacity: 1;
+    color: var(--portal-border) !important;
+  }
+
+  .auth-shell.portal-auth-desktop .submit-button:active:not(:disabled) {
     border-color: var(--portal-link) !important;
     background: var(--portal-link) !important;
+  }
+
+  .auth-shell.portal-auth-desktop .submit-button:disabled {
+    opacity: 1;
+    border-color: var(--portal-blue-disabled) !important;
+    background: var(--portal-blue-disabled) !important;
+    color: var(--portal-disabled-text) !important;
+  }
+
+  .auth-shell.portal-auth-desktop .auth-form button:focus-visible {
+    outline: 2px solid var(--portal-blue);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+.auth-shell.portal-auth-plan-c .auth-field-hint,
+.auth-shell.portal-auth-plan-c .auth-password-hint {
+  color: var(--portal-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.auth-shell.portal-auth-plan-c .auth-field-hint {
+  margin-left: auto;
+  order: 2;
+}
+
+.auth-shell.portal-auth-plan-c .auth-reset-actions {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.auth-shell.portal-auth-plan-c .auth-reset-actions button:first-child {
+  height: 46px;
+  border-color: var(--portal-blue);
+  background: #fff;
+  color: var(--portal-blue);
+}
+
+@media (min-width: 880px) {
+  .auth-shell.portal-auth-desktop .auth-panel:has(.auth-reset-form) {
+    padding-top: 58px;
+  }
+
+  .auth-shell.portal-auth-desktop .auth-reset-form input[readonly] {
+    border-color: var(--portal-border);
+    background: var(--portal-control-secondary);
+    color: var(--portal-secondary);
+  }
+
+  .auth-shell.portal-auth-desktop .auth-email-divider {
+    background: rgb(255 255 255 / 80%);
   }
 }

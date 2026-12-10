@@ -1,9 +1,15 @@
 .portal-auth-plan-c {
   --portal-blue: #145cff;
+  --portal-blue-hover: #4d88ff;
+  --portal-blue-disabled: #c2dcff;
   --portal-link: #0d42d2;
   --portal-text: #1d2126;
   --portal-secondary: #545b66;
   --portal-border: #c5ccdb;
+  --portal-disabled-text: #848b99;
+  --portal-control-muted: #f2f5fa;
+  --portal-control-secondary: #e2e6f0;
+  --portal-error: #ec221f;
   --portal-radius: 6px;
   --portal-plaza: url('../assets/portal/sohu-plaza.webp');
   --portal-captcha-lines: url('../assets/portal/captcha-lines.svg');
@@ -81,4 +87,11 @@
     backdrop-filter: blur(16px);
     box-shadow: 0 24px 70px rgb(9 20 48 / 27%);
   }
+}
+
+.portal-auth-plan-c .auth-email-divider {
+  width: 100%;
+  height: 1px;
+  flex: none;
+  background: var(--portal-control-muted);
 }
