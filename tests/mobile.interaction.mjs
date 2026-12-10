@@ -1190,7 +1190,7 @@ try {
     await field('验证码').fill('cbvs');
     assert.equal(await button('下一步').count(), 0);
     assert.equal(await field('邮箱验证码').getAttribute('inputmode'), 'numeric');
-    await field('注册邮箱').fill('supplier@example.com');
+    await field('注册邮箱').fill('a@b.com');
     await button('发送验证码').click();
     await field('邮箱验证码').fill('123456');
     assert.equal(await page.locator('[aria-invalid="true"]').count(), 0);
@@ -1201,6 +1201,28 @@ try {
     await workspace.getByText('协同门户演示供应商', { exact: true }).waitFor();
     await workspace.getByRole('button', { name: '供应商信息管理', exact: true }).waitFor();
     await page.waitForFunction(() => !document.querySelector('#root .m-result-banner, #root .m-toast, #root .m-decision-confirm'));
+  });
+  await check('移动门户登录的辅助操作随表单滚动，可从登录演示受邀注册', async () => {
+    await goto('mobile/portal');
+    assert.equal(await page.locator('#root .mobile-page > .m-header').count(), 0);
+    assert.equal(await button('账号填写说明').count(), 0);
+    assert.equal(await button('注册邮箱填写说明').count(), 0);
+    const form = page.locator('#root .m-portal-form');
+    const links = form.locator('.portal-login-links');
+    assert.equal(await links.getByRole('button', { name: '修改密码' }).count(), 1);
+    assert.equal(await form.locator('.portal-auth-actions').getByRole('button', { name: '修改密码' }).count(), 0);
+    const [registration] = await Promise.all([
+      page.waitForEvent('popup'),
+      links.getByRole('link', { name: '受邀注册演示' }).click(),
+    ]);
+    try {
+      await registration.getByRole('heading', { name: '账号注册', exact: true }).waitFor();
+      await registration.setViewportSize({ width: 1200, height: 900 });
+      assert.equal(await registration.locator('.portal-auth-desktop').count(), 0);
+      assert.ok(await registration.locator('.portal-registration-identity dd').first().isVisible());
+    } finally {
+      await registration.close();
+    }
   });
   await check('门户登录验证码刷新会切换图形并清空旧输入', async () => {
     await goto('mobile/portal');

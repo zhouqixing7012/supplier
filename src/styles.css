@@ -574,7 +574,6 @@ input {
   }
 
   .auth-shell.portal-auth-desktop .form-tools {
-    justify-content: flex-end;
     margin: 0;
   }
 
@@ -686,4 +685,8 @@ input {
   .auth-shell.portal-auth-desktop .auth-email-divider {
     background: rgb(255 255 255 / 80%);
   }
+}
+
+.auth-shell.portal-auth-plan-c .form-tools.portal-login-links {
+  justify-content: space-between;
 }

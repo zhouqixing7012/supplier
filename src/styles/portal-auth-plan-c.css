@@ -95,3 +95,32 @@
   flex: none;
   background: var(--portal-control-muted);
 }
+
+.portal-auth-plan-c .portal-login-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.portal-auth-plan-c .portal-login-links .portal-register-link {
+  color: var(--portal-blue);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.portal-auth-plan-c .portal-register-link:focus-visible {
+  outline: 2px solid var(--portal-blue);
+  outline-offset: 2px;
+}
+
+.portal-auth-plan-c .portal-register-link:active {
+  color: var(--portal-link);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .portal-auth-desktop .portal-register-link:hover {
+    color: var(--portal-blue-hover);
+  }
+}

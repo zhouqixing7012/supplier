@@ -259,7 +259,6 @@
 }
 
 .mobile-page .portal-auth-plan-c .m-forgot-link {
-  align-self: flex-end;
   min-width: 60px;
   margin: 0;
   color: var(--portal-blue) !important;
@@ -399,25 +398,19 @@
   }
 }
 
-.portal-auth-plan-c .portal-auth-login-actions {
-  display: flex;
-  flex-direction: column;
-  position: sticky;
-  z-index: 1;
-  bottom: 0;
-  margin: auto calc(-1 * var(--portal-panel-inset)) 0;
-  padding-inline: var(--portal-panel-inset);
-  background: #fff;
+/* 两个文字入口随表单滚动，底栏只固定登录提交按钮。 */
+.mobile-page .portal-auth-plan-c .portal-login-links {
+  scroll-margin-bottom: 84px;
 }
 
-.portal-auth-plan-c .portal-auth-login-actions > .portal-auth-actions {
-  position: static;
+.mobile-page .portal-auth-plan-c .portal-login-links > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
-@media (max-width: 560px) and (max-height: 700px) {
-  .portal-auth-plan-c .portal-auth-login-actions {
-    position: static;
-  }
+.mobile-page .portal-auth-plan-c .m-forgot-link {
+  justify-content: flex-end;
 }
 
 .portal-auth-plan-c .portal-reset-code {

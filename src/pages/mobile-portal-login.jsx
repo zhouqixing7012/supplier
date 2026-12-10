@@ -1,10 +1,10 @@
 import React from 'react';
 import { PortalAuthBrand } from '../components/portal-auth-brand.jsx';
-import { mobileAsset } from '../runtime/mobile-prototype-runtime.js';
+import { embeddedPrototype, mobileAsset } from '../runtime/mobile-prototype-runtime.js';
 import { Field } from './mobile-ui.jsx';
 import { registrationPasswordRequirement } from './mobile-registration-password.js';
 
-export function MobilePortalLogin({ auth, planC }) {
+export function MobilePortalLogin({ auth, planC, go }) {
   const {
     portalErrors, portalEmail, portal, changePortal, countdown, captcha, passwordScreen, enterPassword, leavePassword,
     refreshCaptcha, sendPortalCode, submitPortalLogin, reset, changeReset, resetCountdown, sendResetCode, submitPassword,
@@ -18,7 +18,7 @@ export function MobilePortalLogin({ auth, planC }) {
     : historicalEmail ? '请使用注册邮箱完成身份验证'
     : planC ? 'Please login or register' : '使用供应商账号登录协同门户';
   const emailField = <Field label="注册邮箱" required type="email" error={portalErrors.email}
-    placeholder={passwordScreen ? '请输入注册时邮箱' : '请输入注册邮箱'}
+    placeholder={passwordScreen ? '请输入注册时邮箱' : '请输入注册邮箱'} showWhitespaceHelp={!planC || passwordScreen}
     value={form.email} onChange={value => change('email', value)} />;
   const codeField = <Field label={passwordScreen ? '验证码' : '邮箱验证码'} required inputMode="numeric"
     autoComplete="one-time-code" error={portalErrors.code} value={form.code}
@@ -45,7 +45,7 @@ export function MobilePortalLogin({ auth, planC }) {
       <p className="m-portal-intro">{intro}</p>
       <form className="m-portal-form" onSubmit={onSubmit} noValidate>
         {!historicalEmail && <Field label="账号" required value={form.account} error={portalErrors.account}
-          onChange={value => change('account', value)} placeholder="请输入登录账号" />}
+          showWhitespaceHelp={!planC || passwordScreen} onChange={value => change('account', value)} placeholder="请输入登录账号" />}
         {!passwordScreen && !historicalEmail && <>
           <Field label="密码" required type="password" value={portal.password} error={portalErrors.password}
             onChange={value => changePortal('password', value)} placeholder="请输入登录密码" />
@@ -75,15 +75,18 @@ export function MobilePortalLogin({ auth, planC }) {
           <Field label="密码确认" required type="password" autoComplete="new-password" value={reset.confirm}
             error={portalErrors.confirm} onChange={value => changeReset('confirm', value)} placeholder="请再次输入密码" />
         </>}
-        {planC ? <div className={passwordScreen ? 'portal-auth-actions portal-reset-actions' : 'portal-auth-login-actions'}>
-          {passwordScreen ? <>
-            <button type="button" className="portal-reset-back" onClick={leavePassword}>返回</button>
-            {submitButton}
-          </> : <>
+        {planC ? <>
+          {!passwordScreen && <div className="portal-login-links">
+            {embeddedPrototype
+              ? <button type="button" className="portal-register-link" onClick={() => go('register-supplier?map=1&view=mobile')}>受邀注册演示</button>
+              : <a className="portal-register-link" href="#/mobile/register-supplier?map=1&view=mobile" target="_blank" rel="noopener">受邀注册演示</a>}
             <button type="button" className="m-forgot-link" onClick={enterPassword}>修改密码</button>
-            <div className="portal-auth-actions">{submitButton}</div>
-          </>}
-        </div> : <>
+          </div>}
+          <div className={'portal-auth-actions' + (passwordScreen ? ' portal-reset-actions' : '')}>
+            {passwordScreen && <button type="button" className="portal-reset-back" onClick={leavePassword}>返回</button>}
+            {submitButton}
+          </div>
+        </> : <>
           {!historicalEmail && <button type="button" className="m-forgot-link" onClick={enterPassword}>修改密码</button>}
           {submitButton}
         </>}

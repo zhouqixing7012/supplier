@@ -8,7 +8,7 @@ import { useDirtyForm } from './mobile-interaction.jsx';
 import { registrationPasswordError, registrationPasswordRequirement } from './mobile-registration-password.js';
 
 // 账号注册只演示前端校验，不保存密码或创建真实账号。
-export function SupplierAccountRegistration({ invitation, accounts, onComplete, planC = false }) {
+export function SupplierAccountRegistration({ invitation, accounts, onComplete, planC = false, desktop = true }) {
   const [form, setForm] = useState({ account: '', password: '', confirmPassword: '', verification: '' });
   const [captcha, setCaptcha] = useState('cbvs');
   const [errors, setErrors] = useState({});
@@ -34,7 +34,7 @@ export function SupplierAccountRegistration({ invitation, accounts, onComplete, 
     guard.accept();
     onComplete({ account });
   };
-  const presentation = planC ? ' portal-auth-plan-c' + (embeddedPrototype ? '' : ' portal-auth-desktop') : '';
+  const presentation = planC ? ' portal-auth-plan-c' + (desktop && !embeddedPrototype ? ' portal-auth-desktop' : '') : '';
 
   const submitButton = <button type="submit" className="m-login-button">提交</button>;
 
