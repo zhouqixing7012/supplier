@@ -7,8 +7,10 @@ import { Field } from './mobile-ui.jsx';
 import { useDirtyForm } from './mobile-interaction.jsx';
 import { registrationPasswordError, registrationPasswordRequirement } from './mobile-registration-password.js';
 
+const demoPassword = '123456';
+
 // 账号注册只演示前端校验，不保存密码或创建真实账号。
-export function SupplierAccountRegistration({ invitation, accounts, onComplete, planC = false, desktop = true }) {
+export function SupplierAccountRegistration({ invitation, accounts, onComplete, planC = false, desktop = true, allowDemoPassword = false }) {
   const [form, setForm] = useState({ account: '', password: '', confirmPassword: '', verification: '' });
   const [captcha, setCaptcha] = useState('cbvs');
   const [errors, setErrors] = useState({});
@@ -23,7 +25,8 @@ export function SupplierAccountRegistration({ invitation, accounts, onComplete, 
     const account = form.account.trim();
     if (!account.trim()) next.account = '请输入账号';
     else if (accounts.some(value => value.trim() === account)) next.account = '该账号已存在，请更换账号';
-    const passwordError = registrationPasswordError(form.password);
+    const passwordError = allowDemoPassword && form.password === demoPassword
+      ? '' : registrationPasswordError(form.password);
     if (passwordError) next.password = passwordError;
     if (!form.confirmPassword) next.confirmPassword = '请再次输入密码';
     else if (form.password !== form.confirmPassword) next.confirmPassword = '两次输入的密码不一致';
@@ -52,9 +55,9 @@ export function SupplierAccountRegistration({ invitation, accounts, onComplete, 
       </> : <div className="m-form-summary"><Row label="供应商名称">{invitation.name}</Row></div>}
       <form className="m-portal-form" onSubmit={submit} noValidate>
         {planC && <h3 className="portal-auth-section-title portal-registration-account-title">账号信息</h3>}
-        <Field label="账号" required value={form.account} onChange={v => change('account', v)} error={errors.account} autoComplete="username" />
+        <Field label="账号" required value={form.account} onChange={v => change('account', v)} error={errors.account} autoComplete="username" showWhitespaceHelp={false} />
         <Field label="密码" required type="password" value={form.password} onChange={v => change('password', v)} error={errors.password} autoComplete="new-password" />
-        {!errors.password && <p className="m-password-requirement">{registrationPasswordRequirement}</p>}
+        {!errors.password && <p className="m-password-requirement">{allowDemoPassword ? `演示密码可填写 ${demoPassword}` : registrationPasswordRequirement}</p>}
         <Field label="确认密码" required type="password" value={form.confirmPassword} onChange={v => change('confirmPassword', v)} error={errors.confirmPassword} autoComplete="new-password" placeholder="请再次输入密码" />
         <div className="m-captcha-field"><Field label="验证码" required value={form.verification} onChange={v => change('verification', v)} error={errors.verification} autoComplete="off" /><span className="m-captcha" aria-label="图形验证码">{captcha}</span><button type="button" onClick={() => { setCaptcha(captcha === 'cbvs' ? '39qq' : 'cbvs'); change('verification', ''); }}>换一张</button></div>
         {planC ? <div className="portal-auth-actions">{submitButton}</div> : submitButton}

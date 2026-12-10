@@ -515,7 +515,8 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
       accounts={management.listAccounts({ historical: true })} onComplete={registerHistoricalAccount} />
       : <Empty text="该地址已失效，请联系邀请人重新邀请！" />)}
     {['invite', 'invite-again'].includes(scene) && <InviteForm historical={!!shot} initial={scene === 'invite-again' ? { type: supplier.type, name: supplier.name, contact: supplier.contact, email: supplier.email, phone: supplier.phone } : undefined} notify={notify} onSave={submitNewInvitation} />}
-    {portalRegistration && !accountRegistered && (registrationInvitation ? <SupplierAccountRegistration planC={!shot} desktop={mapParams.view !== 'mobile'} invitation={registrationInvitation} accounts={management.listAccounts()} onComplete={account => {
+    {portalRegistration && !accountRegistered && (registrationInvitation ? <SupplierAccountRegistration planC={!shot} desktop={mapParams.view !== 'mobile'}
+      allowDemoPassword={!shot && mapParams.map === '1'} invitation={registrationInvitation} accounts={management.listAccounts()} onComplete={account => {
       const result = management.registerInvitedAccount(registrationInvitation, account);
       if (result.error) return notify(result.error);
       select(result.id);
