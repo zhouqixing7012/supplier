@@ -126,6 +126,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  max-width: none;
   min-height: 20px;
   margin: 0 0 6px;
   padding-left: 0;
@@ -144,6 +145,7 @@
 
 .portal-auth-plan-c .m-field > label .m-help {
   order: 2;
+  margin-block: -12px;
 }
 
 .mobile-page .portal-auth-plan-c .m-portal-form .m-field input {
@@ -157,7 +159,7 @@
   color: var(--portal-text);
   font-size: 14px;
   text-align: left;
-  scroll-margin-bottom: 90px;
+  scroll-margin-bottom: 122px;
 }
 
 .mobile-page .portal-auth-plan-c .m-portal-form .m-field input::placeholder {
