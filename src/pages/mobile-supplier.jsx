@@ -28,12 +28,15 @@ import { PortalWorkspace } from './mobile-portal.jsx';
 import { RegistrationPreview } from './mobile-registration-preview.jsx';
 import { RegistrationApprovalDemo } from './mobile-registration-approval.jsx';
 import { SupplierAccountRegistration } from './mobile-account-registration.jsx';
+import { MobilePortalLogin } from './mobile-portal-login.jsx';
 import { PrototypeReview } from './mobile-review.jsx';
 import { MobilePageMap, readPageMapParams } from './mobile-page-map.jsx';
 import { ScreenshotCompare } from './mobile-screenshot-compare.jsx';
 import '../styles/mobile-supplier.css';
 import '../styles/mobile-refinement.css';
 import '../styles/mobile-motion.css';
+import '../styles/portal-auth-plan-c.css';
+import '../styles/mobile-portal-plan-c.css';
 import { runMotion, useMotionStructure, usePanelState, MotionPresence } from './mobile-motion.jsx';
 import { routeMotion } from './mobile-motion.js';
 import { useSupplierListController } from './mobile-supplier-list-controller.jsx';
@@ -332,11 +335,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     registerBankForm, setRegisterBankForm,
   } = registration;
   const portalAuth = usePortalAuthController({ scene, mapParams, portalApi, notify, go });
-  const {
-    portalErrors, portalEmail, setPortalEmail, portal, changePortal, countdown,
-    captcha, passwordScreen, setPasswordScreen, newPassword, setNewPassword,
-    leavePassword, refreshCaptcha, sendPortalCode, submitPortalLogin,
-  } = portalAuth;
+  const { portalEmail, setPortalEmail, passwordScreen, leavePassword } = portalAuth;
   const [ratingQuery, setRatingQuery] = useState(false);
   const [ratingRange, setRatingRange] = useState(['', '']);
   useBackLayer(peoplePicker, () => setPeoplePicker(false));
@@ -507,7 +506,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
       accounts={management.listAccounts({ historical: true })} onComplete={registerHistoricalAccount} />
       : <Empty text="该地址已失效，请联系邀请人重新邀请！" />)}
     {['invite', 'invite-again'].includes(scene) && <InviteForm historical={!!shot} initial={scene === 'invite-again' ? { type: supplier.type, name: supplier.name, contact: supplier.contact, email: supplier.email, phone: supplier.phone } : undefined} notify={notify} onSave={submitNewInvitation} />}
-    {portalRegistration && !accountRegistered && (registrationInvitation ? <SupplierAccountRegistration invitation={registrationInvitation} accounts={management.listAccounts()} onComplete={account => {
+    {portalRegistration && !accountRegistered && (registrationInvitation ? <SupplierAccountRegistration planC={!shot} invitation={registrationInvitation} accounts={management.listAccounts()} onComplete={account => {
       const result = management.registerInvitedAccount(registrationInvitation, account);
       if (result.error) return notify(result.error);
       select(result.id);
@@ -540,12 +539,7 @@ function MobileSurface({ onComparisonChange, scene, shot, api, snapshot, activeR
     {scene === 'bank-application' && <div className="m-bank-notice-stage"><BankApplication onApply={() => { management.clearBankApplication(); go('bank-application-form'); }} />{bankApplication && <button className="m-preview-edit" onClick={() => go('bank-application-form')}>查看本次申请</button>}</div>}
     {['bank-application-form', 'application-empty'].includes(scene) && <BankApplicationForm savedApplication={applicationResult} onComplete={management.saveBankApplication} notify={notify} />}
     {scene === 'supplier-registration-result' && <section className="m-registration-result" aria-label="注册结果">{registrationResult ? <><div className="m-registration-success"><Check aria-hidden="true" /><h2>注册已提交</h2><p>供应商资料已提交，等待审批</p></div><Section title="注册信息"><Row label="供应商名称">{registrationResult.name}</Row><Row label="供应商账号">{registrationResult.account}</Row><Row label="注册邮箱">{registrationResult.email}</Row><Row label="状态">{registrationResult.status}</Row><Row label="提交时间">{registrationResult.submittedAt}</Row></Section></> : <Empty text="暂无注册提交记录" />}</section>}
-    {scene.startsWith('portal') && <div className="m-portal-login"><div className="m-portal-brand"><img className="m-portal-brand-mark" src={mobileAsset('sohu-logo.png')} alt="搜狐" /><span>供应商协同门户</span></div><section className="m-portal-login-card" aria-labelledby="portal-login-heading"><h2 id="portal-login-heading">{passwordScreen ? '修改密码' : portalEmail ? '验证注册邮箱' : '用户登录'}</h2><p className="m-portal-intro">{passwordScreen ? '验证注册邮箱后，设置新的登录密码' : portalEmail ? '请使用注册邮箱完成身份验证' : '使用供应商账号登录协同门户'}</p><div className="m-portal-form">
-      {!passwordScreen && !portalEmail && <><Field label="账号" required value={portal.account} error={portalErrors.account} onChange={account => changePortal('account', account)} placeholder="请输入登录账号" /><Field label="密码" required type="password" value={portal.password} error={portalErrors.password} onChange={password => changePortal('password', password)} placeholder="请输入登录密码" /><div className="m-captcha-field"><Field label="验证码" required value={portal.captcha} error={portalErrors.captcha} onChange={v => changePortal('captcha', v)} placeholder="请输入验证码" /><span className="m-captcha">{captcha}</span><button onClick={refreshCaptcha}>换一张</button></div></>}
-      {(portalEmail || passwordScreen) && <><Field label="注册邮箱" required type="email" error={portalErrors.email} value={portal.email} onChange={email => changePortal('email', email)} /><div className="m-login-email-code"><Field label="邮箱验证码" required error={portalErrors.code} value={portal.code} onChange={code => changePortal('code', code)} /><button className="m-send-code" disabled={countdown > 0} onClick={sendPortalCode}>{countdown ? countdown + ' s 后可重发' : '发送验证码'}</button></div></>}
-      {passwordScreen && <Field label="新密码" required type="password" value={newPassword} onChange={setNewPassword} />}
-      {!portalEmail && !passwordScreen && <button className="m-forgot-link" onClick={() => setPasswordScreen(true)}>修改密码</button>}<button className="m-login-button" onClick={submitPortalLogin}>{passwordScreen ? '提交' : portalEmail ? '登录' : '下一步'}</button>
-    </div></section></div>}
+    {scene.startsWith('portal') && <MobilePortalLogin auth={portalAuth} planC={!shot && !passwordScreen} />}
     {scene.startsWith('workspace') && <PortalWorkspace api={portalApi} mapParams={mapParams} accountMenu={portalAccountMenu} setAccountMenu={setPortalAccountMenu} scene={scene} go={go} notify={notify} store={views} onPreview={preview} />}
     </SwipeArea>
     {!shot && showRegistrationActions && <Actions

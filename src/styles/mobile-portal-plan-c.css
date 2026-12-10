@@ -1,0 +1,332 @@
+.mobile-page:not(.m-shot):has(.portal-auth-plan-c) {
+  min-height: 100dvh;
+  padding-bottom: 0;
+}
+
+.mobile-page:has(.portal-auth-plan-c) > .m-header {
+  position: absolute;
+  inset: 0 12px auto auto;
+  display: flex;
+  height: 58px;
+  border: 0;
+  background: transparent;
+}
+
+.mobile-page:has(.portal-auth-plan-c) > .m-header h1,
+.mobile-page:has(.portal-auth-plan-c.m-supplier-account-registration) > .m-header {
+  display: none;
+}
+
+.mobile-page:has(.portal-auth-plan-c) > .m-header > button {
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  color: #fff;
+}
+
+.mobile-page:not(.m-shot) .m-portal-login.portal-auth-plan-c {
+  --portal-control-height: 44px;
+  --portal-panel-inset: 20px;
+  min-height: 100dvh;
+  padding: 0;
+  background: #fff;
+}
+
+.portal-auth-plan-c > .portal-auth-brand {
+  min-height: 296px;
+  background: linear-gradient(180deg, rgb(4 10 23 / 62%), rgb(4 10 23 / 55%) 45%, rgb(6 11 31 / 14%) 68%, rgb(6 11 31 / 8%)),
+    #112140 var(--portal-plaza) calc(50% + 15px) top / auto 320px no-repeat;
+}
+
+.mobile-page .portal-auth-plan-c .m-portal-login-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  margin: -88px 0 0;
+  padding: 25px var(--portal-panel-inset) 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(180deg, rgb(252 254 255 / 94%), rgb(255 255 255 / 99%) 130px, #fff 280px);
+  backdrop-filter: blur(10px);
+}
+
+.mobile-page:not(.m-shot) .portal-auth-plan-c .m-portal-login-card h2 {
+  color: var(--portal-text);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.mobile-page .portal-auth-plan-c .m-portal-intro {
+  margin: 4px 0 10px;
+  color: var(--portal-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.mobile-page .m-supplier-account-registration.portal-auth-plan-c .m-portal-intro {
+  margin-bottom: 15px;
+}
+
+.portal-auth-section-title {
+  margin: 0 0 8px;
+  color: var(--portal-text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 22px;
+}
+
+.portal-registration-identity {
+  display: grid;
+  gap: 8px 12px;
+  margin: 0 0 15px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eceff5;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.portal-registration-identity > div {
+  min-width: 0;
+}
+
+.portal-registration-identity dt {
+  margin-bottom: 6px;
+  color: var(--portal-text);
+  font-weight: 500;
+}
+
+.portal-registration-identity dd {
+  display: flex;
+  align-items: center;
+  min-height: var(--portal-control-height);
+  margin: 0;
+  padding: 6px 16px;
+  border: 1px solid var(--portal-border);
+  border-radius: var(--portal-radius);
+  background: #e2e6f0;
+  color: var(--portal-secondary);
+}
+
+.mobile-page .portal-auth-plan-c .m-portal-form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mobile-page .portal-auth-plan-c .m-portal-form .m-field {
+  margin: 0;
+  background: transparent;
+}
+
+.mobile-page .portal-auth-plan-c .m-portal-form .m-field > label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 20px;
+  margin: 0 0 6px;
+  padding-left: 0;
+  color: var(--portal-text);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.mobile-page:not(.m-shot) .portal-auth-plan-c .m-field > label em {
+  position: static;
+  order: 1;
+  margin: 0;
+  color: #ec221f;
+}
+
+.portal-auth-plan-c .m-field > label .m-help {
+  order: 2;
+}
+
+.mobile-page .portal-auth-plan-c .m-portal-form .m-field input {
+  height: var(--portal-control-height);
+  min-height: var(--portal-control-height);
+  padding-block: 0;
+  padding-left: 16px;
+  border-color: var(--portal-border);
+  border-radius: var(--portal-radius);
+  background: #fff;
+  color: var(--portal-text);
+  font-size: 14px;
+  text-align: left;
+  scroll-margin-bottom: 90px;
+}
+
+.mobile-page .portal-auth-plan-c .m-portal-form .m-field input::placeholder {
+  color: #848b99;
+}
+
+.mobile-page .portal-auth-plan-c .m-portal-form .m-field input[aria-invalid="true"] {
+  border-color: #ec221f;
+}
+
+.mobile-page .portal-auth-plan-c .m-field-control > :is(.m-password-toggle, .m-field-clear) {
+  height: var(--portal-control-height);
+}
+
+.mobile-page .portal-auth-plan-c .m-captcha-field {
+  grid-template-columns: minmax(0, 1fr) 84px auto;
+  gap: 8px;
+  margin: 0;
+  align-items: start;
+}
+
+.mobile-page .portal-auth-plan-c .m-captcha-field .m-field {
+  align-self: start;
+}
+
+.mobile-page .portal-auth-plan-c .m-captcha-field .m-captcha {
+  width: 100%;
+  height: var(--portal-control-height);
+  margin-top: 26px;
+  align-self: start;
+  border: 1px solid var(--portal-border);
+  border-radius: var(--portal-radius);
+  background: var(--portal-captcha-lines) center / 94px 46px no-repeat #f2f5fa;
+  color: var(--portal-text);
+  font: 700 17px/42px Arial, sans-serif;
+  letter-spacing: 0.16em;
+}
+
+.mobile-page .portal-auth-plan-c .m-captcha-field > button {
+  min-width: 44px;
+  width: auto;
+  height: var(--portal-control-height);
+  min-height: 0;
+  margin-top: 26px;
+  align-self: start;
+  color: var(--portal-link);
+}
+
+.portal-auth-plan-c .m-captcha-field .m-field-error {
+  position: static;
+}
+
+.mobile-page .portal-auth-plan-c .m-password-requirement {
+  margin: -5px 0 0;
+}
+
+.mobile-page .portal-auth-plan-c .m-login-email-code {
+  align-items: start;
+}
+
+.mobile-page .portal-auth-plan-c .m-login-email-code .m-send-code {
+  min-height: var(--portal-control-height);
+  margin: 26px 0 0;
+  padding: 0;
+  white-space: nowrap;
+}
+
+.mobile-page .portal-auth-plan-c .m-forgot-link {
+  align-self: flex-end;
+  min-width: 60px;
+  margin: 0;
+  color: var(--portal-link) !important;
+}
+
+.portal-auth-plan-c .portal-auth-actions {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  margin: auto calc(-1 * var(--portal-panel-inset)) 0;
+  padding: 11px var(--portal-panel-inset) max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid #dde3ed;
+  background: rgb(255 255 255 / 96%);
+}
+
+.mobile-page .portal-auth-plan-c .m-login-button {
+  height: 46px;
+  border-radius: var(--portal-radius);
+  background: var(--portal-blue) !important;
+  color: #fff !important;
+  font-weight: 500;
+}
+
+.mobile-page .portal-auth-plan-c .m-login-button:hover {
+  background: var(--portal-link) !important;
+}
+
+@media (min-width: 880px) {
+  body:not(.m-screenshot-comparing) .m-preview-nav:has(~ .mobile-page .portal-auth-desktop) {
+    display: none;
+  }
+
+  body:not(.m-screenshot-comparing) .mobile-page:has(.portal-auth-desktop) {
+    max-width: none;
+  }
+
+  body:not(.m-screenshot-comparing) .mobile-page:not(.m-shot) .m-portal-login.portal-auth-desktop {
+    --portal-control-height: 42px;
+    --portal-panel-inset: clamp(24px, 3vw, 43px);
+    padding: var(--portal-desktop-padding);
+    background: var(--portal-desktop-backdrop);
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop > .portal-auth-brand {
+    min-height: 0;
+    background: none;
+  }
+
+  body:not(.m-screenshot-comparing) .mobile-page .portal-auth-desktop .m-portal-login-card {
+    display: block;
+    margin: 0;
+    padding: 20px var(--portal-panel-inset);
+    border: 1px solid rgb(255 255 255 / 95%);
+    border-radius: 16px;
+    background: var(--portal-glass);
+    backdrop-filter: blur(16px);
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop .portal-registration-identity {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom-color: rgb(255 255 255 / 80%);
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop .portal-registration-account-title {
+    margin-bottom: 0;
+  }
+
+  body:not(.m-screenshot-comparing) .mobile-page .portal-auth-desktop .m-portal-form .m-field input:not([aria-invalid="true"]) {
+    border-color: transparent;
+  }
+
+  body:not(.m-screenshot-comparing) .mobile-page .portal-auth-desktop .m-captcha-field {
+    grid-template-columns: minmax(0, 1fr) 94px auto;
+    gap: 12px;
+  }
+
+  body:not(.m-screenshot-comparing) .mobile-page .portal-auth-desktop .m-captcha-field .m-captcha {
+    border: 0;
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop .portal-auth-actions {
+    position: static;
+    margin: 8px 0 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+}
+
+@media (max-width: 560px) and (max-height: 700px) {
+  .portal-auth-plan-c .portal-auth-actions {
+    position: static;
+  }
+
+  body:not(.m-screenshot-comparing):has(#root .portal-auth-plan-c) .m-screenshot-toggle {
+    position: absolute;
+    inset: 8px 104px auto auto;
+  }
+
+  body:not(.m-screenshot-comparing):has(#root .m-preview-nav[data-map-access="true"] ~ .mobile-page .portal-auth-plan-c) .m-screenshot-toggle {
+    top: 53px;
+  }
+}
