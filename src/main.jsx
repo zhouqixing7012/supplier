@@ -15,7 +15,9 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Toaster } from '@/components/ui/sonner';
+import { PortalAuthBrand } from './components/portal-auth-brand.jsx';
 import './styles.css';
+import './styles/portal-auth-plan-c.css';
 import { savePortalAccount } from './pc/portal-session.js';
 
 const screens = ['login', 'email', 'upgrade', 'forgot'];
@@ -59,11 +61,12 @@ function BrandPanel() {
   );
 }
 
-function AuthShell({ title, subtitle, icon, children }) {
+function AuthShell({ title, subtitle, icon, planC = false, children }) {
   return (
-    <main className="auth-shell">
+    <main className={planC ? 'auth-shell portal-auth-plan-c portal-auth-desktop' : 'auth-shell'}>
       <BrandPanel />
-      <section className="auth-panel">
+      {planC && <PortalAuthBrand />}
+      <section className={planC ? 'auth-panel portal-auth-glass' : 'auth-panel'}>
         <div className="auth-card">
           <header className="auth-card-header">
             <div className="auth-icon">{icon}</div>
@@ -150,7 +153,8 @@ function LoginScreen({ go, onAccount }) {
   return (
     <AuthShell
       title="用户登录"
-      subtitle="使用供应商账号登录协同门户"
+      subtitle="Please login or register"
+      planC
       icon={<UserRound size={20} />}
     >
       <form className="auth-form" onSubmit={onSubmit}>
@@ -164,7 +168,7 @@ function LoginScreen({ go, onAccount }) {
         </FormField>
 
         <FormField label="密码" required>
-          <PasswordField value={password} onChange={setPassword} />
+          <PasswordField value={password} onChange={setPassword} placeholder="请输入登录密码" />
         </FormField>
 
         <FormField label="验证码" required>
@@ -230,38 +234,37 @@ function EmailScreen({ go, onVerified }) {
     <AuthShell
       title="安全验证"
       subtitle="请输入注册邮箱及邮箱验证码"
+      planC
       icon={<ShieldCheck size={20} />}
     >
       <form className="auth-form" onSubmit={onSubmit}>
         <FormField label="注册邮箱" required>
-          <div className="input-with-icon">
-            <Mail size={17} />
+          <div className="verify-row">
             <Input
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               placeholder="请输入注册邮箱"
               type="email"
             />
-          </div>
-        </FormField>
-
-        <FormField label="邮箱验证码" required>
-          <div className="verify-row">
-            <Input
-              value={code}
-              onChange={(event) => setCode(event.target.value)}
-              placeholder="请输入验证码"
-              maxLength={6}
-            />
             <Button
               type="button"
-              variant="outline"
+              variant="link"
+              className="auth-send-code"
               disabled={countdown > 0}
               onClick={sendCode}
             >
               {countdown > 0 ? `${countdown}s 后重发` : '获取验证码'}
             </Button>
           </div>
+        </FormField>
+
+        <FormField label="邮箱验证码" required>
+          <Input
+            value={code}
+            onChange={(event) => setCode(event.target.value)}
+            placeholder="请输入验证码"
+            maxLength={6}
+          />
         </FormField>
 
         <div className="action-row">

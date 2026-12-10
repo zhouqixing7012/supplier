@@ -1,0 +1,84 @@
+.portal-auth-plan-c {
+  --portal-blue: #145cff;
+  --portal-link: #0d42d2;
+  --portal-text: #1d2126;
+  --portal-secondary: #545b66;
+  --portal-border: #c5ccdb;
+  --portal-radius: 6px;
+  --portal-plaza: url('../assets/portal/sohu-plaza.webp');
+  --portal-captcha-lines: url('../assets/portal/captcha-lines.svg');
+  --portal-desktop-backdrop: linear-gradient(112deg, rgb(5 11 26 / 30.5%), rgb(9 17 36 / 15%) 36%, rgb(11 18 46 / 5%) 62%, rgb(15 20 41 / 6.5%) 93%),
+    #1f3054 var(--portal-plaza) center / cover no-repeat;
+  --portal-glass: linear-gradient(143deg, rgb(250 252 255 / 94%) 7.5%, rgb(245 250 255 / 88%) 47%, rgb(222 232 252 / 78%) 100%);
+  --portal-desktop-padding: 28px clamp(32px, 6.53vw, 120px) 28px clamp(32px, 6.1vw, 110px);
+}
+
+.portal-auth-brand {
+  color: #fff;
+  padding: 17px 20px;
+}
+
+.portal-auth-brand img {
+  display: block;
+  width: auto;
+  height: 32px;
+}
+
+.portal-auth-brand-title {
+  margin: 8px 0 7px;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 30px;
+}
+
+.portal-auth-brand-copy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 21px;
+}
+
+@media (min-width: 880px) {
+  body:not(.m-screenshot-comparing) .portal-auth-plan-c.portal-auth-desktop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 488px);
+    align-items: center;
+    gap: 32px;
+    min-height: 100dvh;
+    padding: var(--portal-desktop-padding);
+    background: var(--portal-desktop-backdrop);
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop > .portal-auth-brand {
+    align-self: start;
+    padding: 24px 0 0;
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop .portal-auth-brand img {
+    height: 48px;
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop .portal-auth-brand-title {
+    margin: 41px 0 24px;
+    font-size: clamp(36px, 4.31vw, 62px);
+    line-height: 1.16;
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop .portal-auth-brand-title span {
+    display: block;
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop .portal-auth-brand-copy {
+    font-size: 15px;
+    line-height: 27px;
+  }
+
+  body:not(.m-screenshot-comparing) .portal-auth-desktop .portal-auth-glass {
+    width: 100%;
+    min-height: 666px;
+    border: 1px solid rgb(255 255 255 / 95%);
+    border-radius: 16px;
+    background: var(--portal-glass);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 24px 70px rgb(9 20 48 / 27%);
+  }
+}
