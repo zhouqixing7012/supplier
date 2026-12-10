@@ -17,6 +17,21 @@ function login(api, index) {
   assert.equal(api.verifyLogin({ account, email, code }).email, email);
 }
 
+test('普通登录演示允许任意合法邮箱，账户维护继续使用场景的注册邮箱', () => {
+  const { portal } = createMobileMockApi({ allowDemoLoginEmail: true });
+  const { account, password, email } = portalDemoAccounts[1];
+  const casualEmail = 'a@b.com';
+  const credentials = portal.validateLogin({ account: '随便填', password, captcha: 'cbvs' }, 'cbvs');
+  assert.equal(credentials.account, account);
+  assert.equal(portal.sendAuthCode('bad-email', account, { login: true }).field, 'email');
+  assert.equal(portal.sendAuthCode(casualEmail, account).field, 'email');
+  const { code } = portal.sendAuthCode(casualEmail, account, { login: true });
+  assert.equal(portal.verifyLogin({ account, email: casualEmail, code: 'bad-code' }).field, 'code');
+  assert.deepEqual(portal.verifyLogin({ account, email: casualEmail, code }), { account, email });
+  assert.equal(portal.getAccount().email, email);
+  assert.equal(portal.isEmailChangeLocked(), true);
+});
+
 test('资料审批期间供应商可自助修改邮箱，审批仅写入实际变更字段', () => {
   const { management, portal } = createMobileMockApi();
   login(portal, 2);

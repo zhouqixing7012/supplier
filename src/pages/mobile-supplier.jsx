@@ -130,7 +130,10 @@ function MobileApp() {
   const [comparisonState, setComparisonState] = useState({});
   const [route, setRoute] = useState(readMobileRoute);
   const sharedDemo = !embeddedPrototype && new URLSearchParams(window.location.search).get('demo-shared') === '1';
-  const [api] = useState(() => createMobileMockApi(sharedDemo ? { demoStorage: window.localStorage } : undefined));
+  const [api] = useState(() => createMobileMockApi({
+    allowDemoLoginEmail: !sharedDemo,
+    demoStorage: sharedDemo ? window.localStorage : undefined,
+  }));
   useEffect(() => {
     if (!sharedDemo) return;
     const sync = event => api.management.refreshSharedDemo(event.key);

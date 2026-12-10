@@ -61,7 +61,7 @@ export function usePortalAuthController({ scene, shot, mapParams, portalApi, not
     if (countdown) return;
     const credentials = portalApi.validateLogin(portal, captcha);
     if (credentials.message) return showPortalError(credentials.field, credentials.message);
-    const result = portalApi.sendAuthCode(portal.email, credentials.account);
+    const result = portalApi.sendAuthCode(portal.email, credentials.account, { login: true });
     if (result.message) return showPortalError(result.field, result.message);
     setPortalErrors({});
     setCountdown(60);

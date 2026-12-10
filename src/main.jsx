@@ -20,6 +20,7 @@ import { registrationPasswordError, registrationPasswordRequirement } from './pa
 
 const screens = ['login', 'upgrade', 'forgot'];
 const captchaSamples = ['YHJV', 'KR7M', 'NB4T'];
+const demoLoginPasswords = { normal: '123456', missingEmail: '456789', upgrade: '567890' };
 
 function useHashScreen() {
   const read = () => {
@@ -166,7 +167,7 @@ function DesktopEmailFields({ form, errors, change, onSend, countdown, reset = f
   </>;
 }
 
-function LoginScreen({ go, onVerified }) {
+function LoginScreen({ go, onVerified, onUpgrade }) {
   const [form, setForm] = useState({ account: '', password: '', captcha: '', email: '', code: '' });
   const [captchaIndex, setCaptchaIndex] = useState(0);
   const captchaCode = captchaSamples[captchaIndex];
@@ -196,8 +197,7 @@ function LoginScreen({ go, onVerified }) {
       toast.warning('验证码不正确，请重新输入。');
       return null;
     }
-    const key = name.toLowerCase();
-    if (key === 'noemail') {
+    if (form.password === demoLoginPasswords.missingEmail) {
       setErrors({ account: '当前账号未维护注册邮箱' });
       toast.warning('当前账号未维护注册邮箱，暂时无法登录。', {
         description: '为保障账号安全，请联系搜狐业务对接人补充注册邮箱后重新登录。',
@@ -205,9 +205,13 @@ function LoginScreen({ go, onVerified }) {
       });
       return null;
     }
-    if (key === 'oldpwd') {
+    if (form.password === demoLoginPasswords.upgrade) {
       toast.warning('为保障账号安全，请先修改密码。');
-      go('upgrade');
+      onUpgrade(name);
+      return null;
+    }
+    if (form.password !== demoLoginPasswords.normal) {
+      setErrors({ password: '密码错误' });
       return null;
     }
     return name;
@@ -303,9 +307,9 @@ function LoginScreen({ go, onVerified }) {
   );
 }
 
-function PasswordResetScreen({ go, upgrade }) {
+function PasswordResetScreen({ go, upgrade, upgradeAccount }) {
   const [form, setForm] = useState({
-    account: upgrade ? 'oldpwd' : '', email: '', code: '', password: '', confirm: '',
+    account: upgrade ? upgradeAccount || 'oldpwd' : '', email: '', code: '', password: '', confirm: '',
   });
   const [errors, setErrors] = useState({});
   const { countdown, challenge, issue } = useDesktopEmailCode();
@@ -377,6 +381,11 @@ function PasswordResetScreen({ go, upgrade }) {
 
 function App() {
   const [screen, go] = useHashScreen();
+  const [upgradeAccount, setUpgradeAccount] = useState('');
+  const openUpgrade = account => {
+    setUpgradeAccount(account);
+    go('upgrade');
+  };
   const verify = (account) => {
     try { savePortalAccount(account); }
     catch { return toast.error('浏览器会话保存失败，请检查浏览器设置后重试。'); }
@@ -384,8 +393,8 @@ function App() {
   };
 
   const page = screen === 'login'
-    ? <LoginScreen go={go} onVerified={verify} />
-    : <PasswordResetScreen key={screen} go={go} upgrade={screen === 'upgrade'} />;
+    ? <LoginScreen go={go} onVerified={verify} onUpgrade={openUpgrade} />
+    : <PasswordResetScreen key={screen} go={go} upgrade={screen === 'upgrade'} upgradeAccount={upgradeAccount} />;
 
   return (
     <>

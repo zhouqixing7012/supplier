@@ -1190,7 +1190,7 @@ try {
     await field('验证码').fill('cbvs');
     assert.equal(await button('下一步').count(), 0);
     assert.equal(await field('邮箱验证码').getAttribute('inputmode'), 'numeric');
-    await field('注册邮箱').fill('supplier@example.com');
+    await field('注册邮箱').fill('a@b.com');
     await button('发送验证码').click();
     await field('邮箱验证码').fill('123456');
     assert.equal(await page.locator('[aria-invalid="true"]').count(), 0);

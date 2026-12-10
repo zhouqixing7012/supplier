@@ -30,7 +30,7 @@ function verifyPortalSecurityCode(issued, target, code = '', now = Date.now()) {
   return code.trim() === issued.code ? '' : '邮箱验证码错误';
 }
 
-export function createPortalMockApi(management = createMockManagement()) {
+export function createPortalMockApi(management = createMockManagement(), { allowDemoLoginEmail = false } = {}) {
   const store = { portalAccount: null };
   const demoPasswords = new Map(portalDemoAccounts.map(({ account, password }) => [account, password]));
   const supplierId = account => 'mock-' + account;
@@ -63,11 +63,11 @@ export function createPortalMockApi(management = createMockManagement()) {
       if (!selected) return { field: 'password', message: '密码错误' };
       return { account: selected, email: management.getSupplier(supplierId(selected)).email };
     },
-    sendAuthCode(email, account) {
+    sendAuthCode(email, account, { login = false } = {}) {
       const error = authEmailError(email);
       if (error) return error;
       const selected = account && findAccount(account.trim());
-      if (selected && management.getSupplier(supplierId(selected)).email !== email.trim()) {
+      if (selected && !(login && allowDemoLoginEmail) && management.getSupplier(supplierId(selected)).email !== email.trim()) {
         return { field: 'email', message: '请输入该账号当前的注册邮箱' };
       }
       return { code: demoAuthCode };
@@ -77,7 +77,9 @@ export function createPortalMockApi(management = createMockManagement()) {
       if (error) return error;
       const selected = findAccount(account.trim());
       const profile = selected && management.getSupplier(supplierId(selected));
-      if (!profile || profile.email !== email.trim()) return { field: 'email', message: '请输入该账号当前的注册邮箱' };
+      if (!profile || (!allowDemoLoginEmail && profile.email !== email.trim())) {
+        return { field: 'email', message: '请输入该账号当前的注册邮箱' };
+      }
       store.portalAccount = { account: selected, email: profile.email };
       return store.portalAccount;
     },
